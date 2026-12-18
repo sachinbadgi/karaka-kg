@@ -190,3 +190,13 @@ def test_partitioned_memory_contracts():
         .should_not_import("karaka_kg.validator", "karaka_kg.validator.*")
         .check("karaka_kg")
     )
+
+
+def test_on_demand_ingestion_isolation():
+    """Deterministic layers (schema, validator, store, svts) must never perform network/on-demand fetching."""
+    (
+        archrule("deterministic_no_network_fetch")
+        .match("karaka_kg.schema*", "karaka_kg.validator*", "karaka_kg.store*", "karaka_kg.svts*")
+        .should_not_import("urllib", "urllib.*", "http", "http.*", *BANNED_LLM_LIBS)
+        .check("karaka_kg")
+    )
