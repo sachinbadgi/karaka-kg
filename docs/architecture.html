@@ -135,6 +135,12 @@
       <strong>before</strong> any code or design change. Keep this file synchronized with <code>tests/test_architecture.py</code>.
     </div>
 
+    <div class="notice" style="border-left-color: #a855f7;">
+      <strong>Dual-Graph Mapping (<code>G_macro</code> &harr; <code>G_micro</code>):</strong>
+      In <code>karaka-kg</code>, the Dual-Graph pairs <strong><code>G_macro</code></strong> (immutable Schema/Ontology Oracle: <code>TypeRegistry</code> + <code>schemas/karaka_macro_v1.yaml</code> &mdash; analogous to <code>G_what</code>)
+      with <strong><code>G_micro</code></strong> (instance-level KG in <code>GraphStore</code> + <code>MicroGraphReader</code> &mdash; analogous to <code>G_how</code>). Every edge in <code>G_micro</code> must conform to <code>G_macro</code> and pass Gates G1&ndash;G6 + Citation Bridge I1&ndash;I5.
+    </div>
+
     <section>
       <h2>1. Detailed Component Topology &amp; Implementation Status</h2>
       <p class="subtitle">Solid green boxes = coded &amp; unit-tested. Dashed amber boxes = TODO from Docs 1–3. Solid blue arrows = allowed imports; dashed red arrows = blocked by <code>pytest-archon</code>.</p>
@@ -186,21 +192,25 @@
           <text x="52" y="294" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: validator/karaka_rules.py</text>
           <text x="52" y="310" fill="#cbd5e1" font-size="10">Gates G1–G6 (Abhihita, 1.4.1, Apavāda)</text>
 
+          <!-- Dual-Graph Highlight Banner inside SVG -->
+          <rect x="355" y="198" width="627" height="146" rx="10" fill="rgb(56 189 248 / 0.06)" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 3" />
+          <text x="370" y="212" fill="#38bdf8" font-size="10" font-weight="700">DUAL-GRAPH CORE: G_macro (Schema Oracle) &harr; G_micro (Instance KG)</text>
+
           <!-- svts (DONE) -->
-          <rect x="364" y="216" width="290" height="120" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
-          <text x="378" y="238" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.svts (2c · &lt; 350 LOC)</text>
-          <text x="378" y="258" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: svts/generator.py (Tested)</text>
-          <text x="378" y="276" fill="#cbd5e1" font-size="10.5">SVTSGenerator (k-hop walks, k=2..4)</text>
-          <text x="378" y="294" fill="#cbd5e1" font-size="10.5">MacroGraphOracle · MicroGraphReader</text>
-          <text x="378" y="312" fill="#cbd5e1" font-size="10.5">NetworkXMicroReader · SVTSTask</text>
+          <rect x="364" y="220" width="290" height="116" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="378" y="241" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.svts (2c · &lt; 350 LOC)</text>
+          <text x="378" y="260" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: svts/generator.py (Tested)</text>
+          <text x="378" y="278" fill="#cbd5e1" font-size="10.5">G_macro: MacroGraphOracle (YAML)</text>
+          <text x="378" y="295" fill="#cbd5e1" font-size="10.5">G_micro: MicroGraphReader · SVTSTask</text>
+          <text x="378" y="312" fill="#cbd5e1" font-size="10.5">SVTSGenerator (k-hop walks, k=2..4)</text>
 
           <!-- store (MIXED: graph_engine DONE, graph_store TODO) -->
-          <rect x="690" y="216" width="292" height="120" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
-          <text x="704" y="238" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.store (2b · &lt; 250 LOC)</text>
-          <text x="704" y="258" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: store/graph_engine.py (Tested)</text>
-          <text x="704" y="275" fill="#cbd5e1" font-size="10">build_kg · validate_dag · verify_liveness</text>
-          <text x="704" y="295" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: store/graph_store.py</text>
-          <text x="704" y="312" fill="#cbd5e1" font-size="10">Transactional upserts · ATTESTED_IN</text>
+          <rect x="684" y="220" width="290" height="116" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="698" y="241" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.store (2b · &lt; 250 LOC)</text>
+          <text x="698" y="260" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: store/graph_engine.py (Tested)</text>
+          <text x="698" y="276" fill="#cbd5e1" font-size="10">build_kg · validate_dag · verify_liveness</text>
+          <text x="698" y="295" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: store/graph_store.py (G_micro)</text>
+          <text x="698" y="312" fill="#cbd5e1" font-size="10">Transactional upserts · ATTESTED_IN</text>
 
           <!-- LAYER 1 -->
           <rect x="20" y="382" width="980" height="156" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
