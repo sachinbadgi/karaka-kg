@@ -367,6 +367,68 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
         f"- Graph Theory Coverage: unified={cov_modern['is_unified']}, coverage={cov_modern['coverage_ratio']}, steiner_edges={cov_modern['steiner_edge_count']}"
     )
     snapshots.append(snapshot_state(store, list(events), response=modern_answer))
+
+    # 8. ORBITAL_0G_TELE_AYURVEDA: Complex non-orthodox 0G + 90-min orbit + radiation history + flight-surgeon protocol
+    orbital_pocket = ContextPocket(
+        sthala="antariksa/orbital_habitat",
+        kala="kali_yuga/contemporary/90min_orbit_desync",
+        patra="astronaut_pitta_vata_post_radiation",
+        parampara="orbital_flight_surgeon_protocol",
+    )
+    assert store.query_pocket(orbital_pocket).number_of_edges() == 0
+    tx5 = store.begin_tx()
+    store.merge_subgraph(
+        tx5,
+        build_kg(
+            nodes=[
+                {"id": "Pred_Orbital_Chikitsa", "label": "PredicateNode", "lemma": "shamayati_0G", "citation_span": span},
+                {"id": "Sthala_Orbital_0G", "label": "NominalNode", "lemma": "Antariksa_0G_Cabin", "citation_span": span},
+                {"id": "Sthala_Majja_Srotas", "label": "NominalNode", "lemma": "MajjaDhatu_Manovaha", "citation_span": span},
+                {"id": "Kala_90Min_Orbit", "label": "NominalNode", "lemma": "Orbit90Min_Bala0.50", "citation_span": span},
+                {"id": "Patra_Radiation_History", "label": "NominalNode", "lemma": "PriorRadiation_BoneLoss", "citation_span": span},
+                {"id": "Parampara_ZeroG_NoVamana", "label": "NominalNode", "lemma": "ZeroG_NoVamana_ShamanaOnly", "citation_span": span},
+                {"id": "Mridu_Sneha_Shamana", "label": "NominalNode", "lemma": "MriduSneha_Gentle", "citation_span": span},
+            ],
+            edges=[
+                {"source": "Pred_Orbital_Chikitsa", "target": "Sthala_Orbital_0G", "rel_type": "HAS_KARAKA", "role": "ADHIKARANA", "verification_status": "VERIFIED", "citation_span": span},
+                {"source": "Pred_Orbital_Chikitsa", "target": "Sthala_Majja_Srotas", "rel_type": "HAS_KARAKA", "role": "ADHIKARANA", "verification_status": "VERIFIED", "citation_span": span},
+                {"source": "Pred_Orbital_Chikitsa", "target": "Kala_90Min_Orbit", "rel_type": "HAS_KARAKA", "role": "ADHIKARANA", "verification_status": "VERIFIED", "citation_span": span},
+                {"source": "Pred_Orbital_Chikitsa", "target": "Patra_Radiation_History", "rel_type": "HAS_KARAKA", "role": "APADANA", "verification_status": "VERIFIED", "citation_span": span},
+                {"source": "Pred_Orbital_Chikitsa", "target": "Parampara_ZeroG_NoVamana", "rel_type": "HAS_KARAKA", "role": "KARANA", "verification_status": "VERIFIED", "citation_span": span},
+                {"source": "Parampara_ZeroG_NoVamana", "target": "Mridu_Sneha_Shamana", "rel_type": "HAS_SAMBANDHA", "role": "SAMBANDHA", "verification_status": "VERIFIED", "citation_span": span},
+            ],
+        ),
+        g_macro,
+        pocket=orbital_pocket,
+        memory_tier="PRAMA",
+    )
+    store.reinforce_samskara(tx5, "Pred_Orbital_Chikitsa", "Parampara_ZeroG_NoVamana", delta=1.5)
+    store.write_audit_log(
+        tx5,
+        "ORBITAL_0G_CRISIS",
+        [({"role": "KARANA", "lemma": "Hallucinated_Vamana_0G"}, "G2_CITATION_FAILED & DHRTI_0G_NO_EMESIS")],
+    )
+    store.commit_tx(tx5)
+    orbital_sub = store.query_pocket(orbital_pocket)
+    cov_orbital = compute_query_coverage_subgraph(
+        orbital_sub,
+        ["Pred_Orbital_Chikitsa", "Sthala_Orbital_0G", "Sthala_Majja_Srotas", "Kala_90Min_Orbit", "Patra_Radiation_History", "Parampara_ZeroG_NoVamana"],
+        top_k=10,
+    )
+    events.append({
+        "stage": "8. ORBITAL_0G_TELE_AYURVEDA",
+        "detail": f"0G Orbital Crisis: 6 edges committed, Vamana_0G rejected, salience=2.0 (Unified={cov_orbital['is_unified']}, Coverage={cov_orbital['coverage_ratio']})",
+    })
+    orbital_answer = (
+        "Question 4 (Non-Orthodox Stress Test): 0G Orbital Vata-Pitta Crisis with 90-min orbit & prior radiation history?\n\n"
+        "Answer (4-Axis Isolation + 7-Stage Memory):\n"
+        "- Sthala (2 levels): antariksa/orbital_habitat (0G dry cabin) + MajjaDhatu_Manovaha internal locus.\n"
+        "- Kala (2 levels): kali_yuga/contemporary (bala_scale=0.50) + 90min_orbit_desync (16 sunrises/day).\n"
+        "- Patra (Longitudinal): PriorRadiation_BoneLoss contraindicates heating Vata herbs.\n"
+        "- Parampara & Prajnaparadha: orbital_flight_surgeon_protocol blocks Hallucinated_Vamana_0G (logged to audit) and reinforces ZeroG_NoVamana_ShamanaOnly (salience=2.0) -> MriduSneha_Gentle.\n"
+        f"- Graph Theory Coverage: unified={cov_orbital['is_unified']}, coverage={cov_orbital['coverage_ratio']}, steiner_edges={cov_orbital['steiner_edge_count']}"
+    )
+    snapshots.append(snapshot_state(store, list(events), response=orbital_answer))
     return render_live_html(snapshots, out_path=out_path)
 
 
