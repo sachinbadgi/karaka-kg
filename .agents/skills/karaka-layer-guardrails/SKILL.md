@@ -1,0 +1,20 @@
+---
+name: karaka-layer-guardrails
+description: Use when modifying any layer of karaka-kg (schema, validator, store, mapper, orchestrator) to enforce Propose->Verify->Commit DAG isolation, ArchUnit rules, and LOC budgets.
+---
+
+# karaka-kg Layer Change Guardrails
+
+1. **Respect the 4-Layer DAG:**
+   - `schema/` imports only stdlib and `pydantic`.
+   - `validator/` imports only `schema/` and stdlib (zero LLM, HTTP, or `store/`/`mapper/`/`orchestrator/` imports).
+   - `store/` imports only `schema/`, `networkx`, and stdlib (zero LLM, `mapper/`, or `orchestrator/` imports).
+   - `mapper/` imports only `schema/` and LLM/HTTP clients (never `store/` — LLM output must never write directly to the graph store).
+   - `orchestrator/` wires `schema/`, `mapper/`, `validator/`, and `store/`.
+
+2. **Enforce Provenance & Determinism:**
+   - Every `PredicateNode` and `NominalNode` must carry a `CitationSpan` and SHA-256 content-addressed `node_id`.
+   - Never persist nodes or `HAS_KARAKA` edges without passing Gates G1–G6 and `ATTESTED_IN` provenance checks.
+
+3. **Verify Before Finishing:**
+   - Run `.venv/bin/pytest tests/test_architecture.py -q` after every structural edit to confirm `pytest-archon` rules and LOC budgets pass.
