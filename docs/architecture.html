@@ -135,6 +135,15 @@
       <strong>before</strong> any code or design change. Keep this file synchronized with <code>tests/test_architecture.py</code>.
     </div>
 
+    <div class="notice" style="border-left-color: #22c55e;">
+      <strong>0. In Plain English &mdash; How <code>karaka-kg</code> Makes Decisions:</strong>
+      Think of <code>karaka-kg</code> as a <strong>three-stage truth filter</strong>:
+      <strong>(1) Propose</strong> (an AI suggests candidate facts),
+      <strong>(2) Verify</strong> (strict grammar, citation, and contradiction rules block hallucinations into an audit log), and
+      <strong>(3) Decide in Context</strong> (every fact is filed into an isolated pocket by <em>Place (Sthala) &times; Time (Kāla) &times; Person (Pātra) &times; Role-Hat (Adhikāra) &times; Norms (Paramparā)</em>).
+      In simple terms, <strong>Friction Cost</strong> measures how hard and costly it is to pick a selfish shortcut over duty: in <em>Satya Yuga</em> right vs. wrong is crystal clear (<code>1.0x</code>), whereas in <em>Kali Yuga</em> noise and temptation blur choices so bad shortcuts incur <code>4.0x</code> friction and require double-source proof (<code>min_witness_depth=2</code>).
+    </div>
+
     <div class="notice" style="border-left-color: #a855f7;">
       <strong>Dual-Graph Mapping (<code>G_macro</code> &harr; <code>G_micro</code>):</strong>
       In <code>karaka-kg</code>, the Dual-Graph pairs <strong><code>G_macro</code></strong> (immutable Schema/Ontology Oracle: <code>TypeRegistry</code> + <code>schemas/karaka_macro_v1.yaml</code> &mdash; analogous to <code>G_what</code>)
@@ -508,7 +517,7 @@
     </section>
 
     <section>
-      <h2>1e. On-Demand Ingestion &amp; Lazy Query Pipeline (Design)</h2>
+      <h2>1e. On-Demand Ingestion &amp; Closed-Loop Corroboration (Implemented &amp; Tested)</h2>
       <p class="subtitle">When a user asks a question, <code>karaka-kg</code> checks the matching <code>(Sthala, Kāla, Pātra)</code> pocket first; if sparse, it fetches external sources on demand, validates them deterministically, stores them in the right pocket, and answers from verified <code>Pramā</code>.</p>
       <div class="diagram-wrap">
         <svg viewBox="0 0 1020 175" role="img" aria-label="On-Demand Ingestion and Lazy Query Pipeline">
@@ -618,6 +627,62 @@
     </section>
 
     <section>
+      <h2>1g. Scriptural Math &amp; Reasoning Upgrades (Implemented &amp; Tested)</h2>
+      <p class="subtitle">Layer 2b upgrades in <code>graph_store.py</code> &amp; <code>graph_engine.py</code> backed by Vaiśeṣika, Nyāya, and Caraka Saṁhitā:</p>
+      <table>
+        <thead>
+          <tr><th>Upgrade</th><th>Scriptural Basis</th><th>Plain-English Meaning</th><th>Code Hook</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sāmānya&ndash;Viśeṣa Inheritance</strong></td>
+            <td>Vaiśeṣika Sūtra 1.2.3 &amp; Pāṇini <em>utsarga&ndash;apavāda</em></td>
+            <td>A specific city/era pocket inherits general rules from its parent region/era unless overridden locally.</td>
+            <td><code>query_pocket(..., inherit_samanya=True)</code></td>
+          </tr>
+          <tr>
+            <td><strong>Bādha Inhibitory Vetoes</strong></td>
+            <td>Nyāya Sūtra 1.1.5 (<em>Pratibandhaka</em>)</td>
+            <td>Hard red-line rules (e.g., no emesis in 0G, no cover-up) block forbidden actions regardless of other scores.</td>
+            <td><code>polarity="INHIBITORY"</code> &rarr; <code>inhibited_nodes</code></td>
+          </tr>
+          <tr>
+            <td><strong>Yukti Trade-Off Scoring</strong></td>
+            <td>Caraka Sūtrasthāna 11.25 &amp; Nyāya <em>Tarka</em></td>
+            <td>Weighs competing valid norms quantitatively instead of treating every connected option as equal.</td>
+            <td><code>norm_scores</code> in <code>compute_query_coverage_subgraph</code></td>
+          </tr>
+          <tr>
+            <td><strong>Pramāṇa-bāhulya &amp; Auto-Deepening</strong></td>
+            <td>Nyāya / Caraka Vimāna 4 corroboration</td>
+            <td>Single-source claims are flagged as shallow; the orchestrator automatically fetches a second trusted source.</td>
+            <td><code>witness_count</code> &amp; <code>answer_on_demand(..., min_witness_depth=2)</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>1h. Multi-Hat <code>Pātra</code> (<em>Adhikāra / Puruṣārtha</em>) &amp; Tri-Kāla + Chatur-Yuga Engine (Implemented)</h2>
+      <p class="subtitle">Layer 1 axioms in <code>models.py</code> &amp; <code>kala.py</code> with <strong>zero hardcoded weights</strong> &mdash; all Yuga values derive from <em>Manusmṛti</em> 1.81&ndash;86 (<code>4</code> Dharma pādas).</p>
+      <table>
+        <thead>
+          <tr><th>Yuga (<em>Nityaga</em>)</th><th>Dharma Pādas</th><th>Friction (<code>4/padas</code>)</th><th>Min Witness Depth</th><th>Smṛti Authority &amp; Dominant Vikāra</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>SATYA_YUGA</code></td><td>4 / 4 (1.00)</td><td><code>1.0x</code></td><td>1 source</td><td>Manu &middot; <code>SATTVA</code> &middot; Cosmic Defiance</td></tr>
+          <tr><td><code>TRETA_YUGA</code></td><td>3 / 4 (0.75)</td><td><code>1.3333x</code></td><td>1 source</td><td>Gautama &middot; <code>SATTVA_RAJAS</code> &middot; Royal Abhimāna</td></tr>
+          <tr><td><code>DVAPARA_YUGA</code></td><td>2 / 4 (0.50)</td><td><code>2.0x</code></td><td>2 sources</td><td>Śaṅkha-Likhita &middot; <code>RAJAS_TAMAS</code> &middot; Lobha Rivalry</td></tr>
+          <tr><td><code>KALI_YUGA</code></td><td>1 / 4 (0.25)</td><td><code>4.0x</code></td><td>2 sources</td><td>Parāśara &middot; <code>TAMAS_RAJAS</code> &middot; Institutional Asatya</td></tr>
+        </tbody>
+      </table>
+      <p class="subtitle" style="margin-top:0.75rem;">
+        <strong>Multi-Hat Reconciliation:</strong> <code>ContextPocket(..., adhikara=...)</code> + <code>query_patra_adhikaras()</code> lets one person wear multiple hats (e.g. Board vs. Compliance vs. Ethics), where <code>SADHARANA + DHARMA</code> (<code>3.0x</code>) outranks <code>SVADHARMA + ARTHA</code> (<code>1.0x</code>).
+        <strong>Tri-Kāla Horizon:</strong> <code>evaluate_trikala_timeline()</code> combines <em>Bhūta</em> (past), <em>Vartamāna</em> (present), and <em>Bhaviṣya</em> (future) &mdash; propagating future <em>Bādha</em> vetoes backward into present choices.
+      </p>
+    </section>
+
+    <section>
       <h2>2. Component Implementation Status (Docs 1–3)</h2>
       <div class="pill-row">
         <button class="filter-btn status-btn" type="button" data-status="all" aria-pressed="true">All Components (11)</button>
@@ -705,9 +770,9 @@
     </section>
 
     <section>
-      <h2>3. ArchUnit Rules &amp; LOC Budgets (<code>tests/test_architecture.py</code> — 7/7 Passing)</h2>
+      <h2>3. ArchUnit Rules &amp; LOC Budgets (<code>tests/test_architecture.py</code> — 9/9 Passing)</h2>
       <div class="pill-row">
-        <button class="filter-btn rule-btn" type="button" data-filter="all" aria-pressed="true">All Rules (7)</button>
+        <button class="filter-btn rule-btn" type="button" data-filter="all" aria-pressed="true">All Rules (9)</button>
         <button class="filter-btn rule-btn" type="button" data-filter="dag" aria-pressed="false">DAG Isolation</button>
         <button class="filter-btn rule-btn" type="button" data-filter="purity" aria-pressed="false">Zero-LLM Purity</button>
         <button class="filter-btn rule-btn" type="button" data-filter="budget" aria-pressed="false">LOC Budgets</button>
@@ -779,7 +844,7 @@
       <div>
         <h2>5. Verification Command</h2>
         <p class="subtitle">Run before every commit (also enforced in <code>.github/workflows/ci.yml</code>):</p>
-        <p><code>pytest -q</code> &mdash; currently <strong>16 passed</strong> (8 ArchUnit/LOC + 8 core/partitioned-memory/E2E).</p>
+        <p><code>pytest -q</code> &mdash; currently <strong>33 passed</strong> (9 ArchUnit/LOC + 24 core, Tri-Kāla, Yuga, Multi-Hat, Orbital, Maritime, Geopolitical &amp; E2E).</p>
       </div>
     </section>
   </main>
