@@ -33,7 +33,9 @@ class InMemoryGraphStore:
         if src_id not in self.graph or dst_id not in self.graph:
             raise ValueError(f"Cannot add edge {edge_type}: missing endpoint ({src_id} -> {dst_id})")
         pkey = pocket.key() if pocket else ContextPocket().key()
-        self.graph.add_edge(src_id, dst_id, rel_type=edge_type, pocket_key=pkey, memory_tier=memory_tier, salience=float(props.get("salience", 1.0)), **props)
+        prev = self.graph.get_edge_data(src_id, dst_id) or {}
+        w_cnt = int(prev.get("witness_count", 0)) + 1 if prev.get("pocket_key") == pkey else int(props.get("witness_count", 1))
+        self.graph.add_edge(src_id, dst_id, rel_type=edge_type, pocket_key=pkey, memory_tier=memory_tier, salience=float(props.get("salience", 1.0)), witness_count=w_cnt, **props)
 
     def merge_subgraph(self, tx: Dict[str, Any], external: nx.DiGraph, g_macro: TypeRegistry, pocket: Optional[ContextPocket] = None, memory_tier: MemoryTier = "PRAMA") -> int:
         """Generically ingests an external KG subgraph into a scoped pocket under G_macro conformance."""
@@ -49,16 +51,28 @@ class InMemoryGraphStore:
             s_lbl, d_lbl = str(self.graph.nodes[src].get("label", "")), str(self.graph.nodes[dst].get("label", ""))
             if not g_macro.is_valid_edge_type(s_lbl, rel, d_lbl):
                 raise ValueError(f"G_macro rejected edge ({s_lbl}, {rel}, {d_lbl})")
-            self.graph.add_edge(src, dst, **{**edata, "pocket_key": edata.get("pocket_key", pkey), "memory_tier": edata.get("memory_tier", memory_tier), "salience": float(edata.get("salience", 1.0))})
+            prev = self.graph.get_edge_data(src, dst) or {}
+            epkey = edata.get("pocket_key", pkey)
+            w_cnt = int(prev.get("witness_count", 0)) + 1 if prev.get("pocket_key") == epkey else int(edata.get("witness_count", 1))
+            self.graph.add_edge(src, dst, **{**edata, "pocket_key": epkey, "memory_tier": edata.get("memory_tier", memory_tier), "salience": float(edata.get("salience", 1.0)), "witness_count": w_cnt})
             added += 1
         return added
 
-    def query_pocket(self, pocket: ContextPocket, memory_tier: Optional[MemoryTier] = None) -> nx.DiGraph:
-        """Returns a scoped subgraph view matching the (Sthala x Kala x Patra) pocket and optional tier."""
+    def query_pocket(self, pocket: ContextPocket, memory_tier: Optional[MemoryTier] = None, inherit_samanya: bool = False) -> nx.DiGraph:
+        """Returns a scoped subgraph view; with inherit_samanya=True, inherits parent Sthala/Kala norms (Viśeṣa overrides Sāmānya)."""
         pkey = pocket.key()
+        allowed_keys = {pkey}
+        if inherit_samanya:
+            sthala_p, kala_p = pocket.sthala.split("/"), pocket.kala.split("/")
+            for i in range(1, len(sthala_p) + 1):
+                for j in range(1, len(kala_p) + 1):
+                    allowed_keys.add(ContextPocket("/".join(sthala_p[:i]), "/".join(kala_p[:j]), pocket.patra, pocket.parampara).key())
         sub = nx.DiGraph()
         for src, dst, edata in self.graph.edges(data=True):
-            if edata.get("pocket_key") == pkey and (memory_tier is None or edata.get("memory_tier") == memory_tier):
+            epkey = edata.get("pocket_key")
+            if epkey in allowed_keys and (memory_tier is None or edata.get("memory_tier") == memory_tier):
+                if (src, dst) in sub.edges() and epkey != pkey:
+                    continue
                 sub.add_node(src, **self.graph.nodes[src])
                 sub.add_node(dst, **self.graph.nodes[dst])
                 sub.add_edge(src, dst, **edata)

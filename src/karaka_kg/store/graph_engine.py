@@ -71,12 +71,27 @@ def compute_query_coverage_subgraph(
     g: nx.DiGraph,
     seed_nodes: Sequence[str],
     top_k: int = 6,
+    min_witness_depth: int = 1,
 ) -> Dict[str, Any]:
-    """Uses Personalized PageRank + Steiner Tree to measure & guarantee connected query coverage."""
+    """PageRank + Steiner Tree coverage with Bādha (inhibitory) vetoes, Yukti weights, and Pramāṇa-bāhulya depth."""
     present = [n for n in seed_nodes if n in g]
     if not present:
-        return {"is_unified": False, "coverage_ratio": 0.0, "steiner_nodes": [], "pagerank_top": []}
-    ug = g.to_undirected()
+        return {"is_unified": False, "coverage_ratio": 0.0, "steiner_nodes": [], "pagerank_top": [], "badha_vetoes": [], "norm_scores": {}, "shallow_edges": [], "meets_depth": False}
+    pos_g = nx.DiGraph()
+    pos_g.add_nodes_from(g.nodes(data=True))
+    badha_vetoes, shallow_edges = [], []
+    norm_scores: Dict[str, float] = {}
+    for u, v, d in g.edges(data=True):
+        sal, w_cnt = float(d.get("salience", 1.0)), int(d.get("witness_count", 1))
+        if d.get("polarity") == "INHIBITORY" or sal < 0:
+            badha_vetoes.append((u, v, round(abs(sal) * w_cnt, 4)))
+            norm_scores[v] = round(norm_scores.get(v, 0.0) - abs(sal) * w_cnt, 4)
+            continue
+        if w_cnt < min_witness_depth:
+            shallow_edges.append((u, v, w_cnt))
+        norm_scores[v] = round(norm_scores.get(v, 0.0) + sal * w_cnt, 4)
+        pos_g.add_edge(u, v, **d)
+    ug = pos_g.to_undirected()
     pers = {n: (1.0 / len(present) if n in present else 0.0) for n in ug.nodes()}
     pr = nx.algorithms.link_analysis.pagerank_alg._pagerank_python(ug, alpha=0.85, personalization=pers)
     ranked = [n for n, _ in sorted(pr.items(), key=lambda kv: kv[1], reverse=True)[:top_k]]
@@ -91,4 +106,9 @@ def compute_query_coverage_subgraph(
         "steiner_nodes": list(steiner.nodes()),
         "steiner_edge_count": steiner.number_of_edges(),
         "pagerank_top": [(n, round(pr[n], 4)) for n in ranked],
+        "badha_vetoes": badha_vetoes,
+        "inhibited_nodes": sorted({v for _, v, _ in badha_vetoes}),
+        "norm_scores": norm_scores,
+        "shallow_edges": shallow_edges,
+        "meets_depth": len(shallow_edges) == 0,
     }
