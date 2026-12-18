@@ -29,6 +29,16 @@ class CitationSpan:
     token_start: int
     token_end: int
 
+    @classmethod
+    def from_dict(cls, data: Dict[str, object]) -> "CitationSpan":
+        return cls(
+            corpus_id=str(data["corpus_id"]),
+            source_hash=str(data["source_hash"]),
+            line_range=str(data["line_range"]),
+            token_start=int(data.get("token_start", data.get("start_idx", 0))),  # type: ignore[arg-type]
+            token_end=int(data.get("token_end", data.get("end_idx", data.get("token_start", data.get("start_idx", 0))))),  # type: ignore[arg-type]
+        )
+
 
 @dataclass
 class RegisteredNode:

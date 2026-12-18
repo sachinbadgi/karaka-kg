@@ -44,7 +44,7 @@ class KarakaPipelineOrchestrator:
     def process_clause(self, clause_payload: Dict[str, Any], candidate_sutras: List[Dict[str, Any]]) -> Dict[str, Any]:
         raw = self.mapper.map_clause(clause_payload, candidate_sutras)
         pred_spec = raw["predicate"]
-        pred_span = CitationSpan(**pred_spec["citation_span"])
+        pred_span = CitationSpan.from_dict(pred_spec["citation_span"])
         pred_node = self.registry.register_predicate(
             span=pred_span,
             surface=pred_spec["surface_form"],
@@ -60,7 +60,7 @@ class KarakaPipelineOrchestrator:
 
         np_nodes: Dict[str, RegisteredNode] = {}
         for np_spec in raw["nominals"]:
-            np_span = CitationSpan(**np_spec["citation_span"])
+            np_span = CitationSpan.from_dict(np_spec["citation_span"])
             np_nodes[np_spec["local_ref"]] = self.registry.register_nominal(
                 span=np_span,
                 surface=np_spec["surface_form"],
@@ -82,7 +82,7 @@ class KarakaPipelineOrchestrator:
                     "role": edge["role"],
                     "sutra_ref": edge["sutra_ref"],
                     "morph_confidence": edge["morph_confidence"],
-                    "citation_span": CitationSpan(**target_node.properties["citation_span"]),
+                    "citation_span": CitationSpan.from_dict(target_node.properties["citation_span"]),
                     "predicate_span": pred_span,
                     "source_hash": pred_span.source_hash,
                 }
