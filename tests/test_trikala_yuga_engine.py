@@ -125,4 +125,21 @@ def test_behavioral_prediction_vs_normative_across_yugas() -> None:
     r_satya = evaluate_trikala_timeline(store, "satya_actor", "bhu_loka/city", TriKalaHorizon("SATYA_YUGA", "SATYA_YUGA/past", "SATYA_YUGA/now", "SATYA_YUGA/future"), compute_query_coverage_subgraph)
     r_kali = evaluate_trikala_timeline(store, "kali_actor", "bhu_loka/city", TriKalaHorizon("KALI_YUGA", "KALI_YUGA/past", "KALI_YUGA/now", "KALI_YUGA/future"), compute_query_coverage_subgraph)
     assert r_satya["predicted_behavioral_choice"] == "Dharma_Choice" and r_satya["governance_gap"] is False
+    assert r_satya["actual_decision"] == "Dharma_Choice"
     assert r_kali["predicted_behavioral_choice"] == "Ego_Shortcut" and r_kali["governance_gap"] is True
+    assert r_kali["actual_decision"] == "Dharma_Choice"  # 2-witness guardrails hold -> Dharma prevails
+
+    # Uncorroborated (1-witness) Kali Yuga pocket: shallow guardrails fail -> actual_decision flips to Ego_Shortcut
+    tx2 = store.begin_tx()
+    store.merge_subgraph(tx2, build_kg(
+        nodes=[{"id": "P_SH", "label": "PredicateNode", "citation_span": span}, {"id": "Dharma_Choice", "label": "NominalNode", "citation_span": span}],
+        edges=[{"source": "P_SH", "target": "Dharma_Choice", "rel_type": "HAS_KARAKA", "role": "KARMA", "salience": 1.0, "dharma_scope": "SADHARANA", "purusartha": "DHARMA", "citation_span": span}],
+    ), g_macro, pocket=ContextPocket(sthala="bhu_loka/city", kala="KALI_SH/now", patra="kali_shallow", adhikara="dharma"), memory_tier="PRAMA")
+    store.merge_subgraph(tx2, build_kg(
+        nodes=[{"id": "PF_SH", "label": "PredicateNode", "citation_span": span}, {"id": "Ego_Shortcut", "label": "NominalNode", "citation_span": span}],
+        edges=[{"source": "PF_SH", "target": "Ego_Shortcut", "rel_type": "HAS_KARAKA", "role": "KARMA", "polarity": "INHIBITORY", "salience": 1.0, "dharma_scope": "SADHARANA", "purusartha": "DHARMA", "citation_span": span}],
+    ), g_macro, pocket=ContextPocket(sthala="bhu_loka/city", kala="KALI_SH/future", patra="kali_shallow", adhikara="ego"), memory_tier="PRAMA")
+    store.commit_tx(tx2)
+    r_shallow = evaluate_trikala_timeline(store, "kali_shallow", "bhu_loka/city", TriKalaHorizon("KALI_YUGA", "KALI_SH/past", "KALI_SH/now", "KALI_SH/future"), compute_query_coverage_subgraph)
+    assert r_shallow["meets_yuga_depth"] is False
+    assert r_shallow["actual_decision"] == "Ego_Shortcut"

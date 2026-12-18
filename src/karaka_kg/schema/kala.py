@@ -95,6 +95,14 @@ def evaluate_trikala_timeline(
     }
     predicted_choice = max(behavioral_scores.items(), key=lambda kv: kv[1])[0] if behavioral_scores else None
     normative_top = recommended[0][0] if recommended else None
+    meets_depth = len(all_shallow) == 0
+    # Unbiased single decision: weighs Yuga impulse against actual verified guardrail depth (meets_depth)
+    guard_mult = 1.0 if meets_depth else d_ratio
+    realized_scores = {
+        n: round(behavioral_scores[n] - (abs(net_scores[n]) * guard_mult if n in all_inhibited else 0.0), 4)
+        for n in net_scores
+    }
+    actual_decision = max(realized_scores.items(), key=lambda kv: kv[1])[0] if realized_scores else None
     prajnaparadha_friction = {
         node: round(max(0.0, top_dharma - net_scores.get(node, 0.0)) * friction_mult, 4)
         for node in sorted(all_inhibited)
@@ -108,10 +116,11 @@ def evaluate_trikala_timeline(
         "inhibited_nodes": sorted(all_inhibited),
         "prajnaparadha_friction": prajnaparadha_friction,
         "shallow_edges": all_shallow,
-        "meets_yuga_depth": len(all_shallow) == 0,
+        "meets_yuga_depth": meets_depth,
         "net_trikala_scores": net_scores,
         "recommended_actions": recommended,
         "predicted_behavioral_choice": predicted_choice,
+        "actual_decision": actual_decision,
         "governance_gap": predicted_choice is not None and predicted_choice != normative_top,
     }
 
