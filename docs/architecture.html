@@ -678,7 +678,8 @@
       </table>
       <p class="subtitle" style="margin-top:0.75rem;">
         <strong>Multi-Hat Reconciliation:</strong> <code>ContextPocket(..., adhikara=...)</code> + <code>query_patra_adhikaras()</code> lets one person wear multiple hats (e.g. Board vs. Compliance vs. Ethics), where <code>SADHARANA + DHARMA</code> (<code>3.0x</code>) outranks <code>SVADHARMA + ARTHA</code> (<code>1.0x</code>).
-        <strong>Tri-Kāla Horizon:</strong> <code>evaluate_trikala_timeline()</code> combines <em>Bhūta</em> (past), <em>Vartamāna</em> (present), and <em>Bhaviṣya</em> (future) &mdash; propagating future <em>Bādha</em> vetoes backward into present choices.
+        <strong>Tri-Kāla Horizon &amp; Unbiased Decision:</strong> <code>evaluate_trikala_timeline()</code> combines <em>Bhūta</em> (past), <em>Vartamāna</em> (present), and <em>Bhaviṣya</em> (future) &mdash; propagating future <em>Bādha</em> vetoes backward and outputting <code>recommended_actions</code>, <code>predicted_behavioral_choice</code>, <code>governance_gap</code>, and <code>actual_decision</code> (weighing Yuga impulse against verified guardrail depth).
+        <strong>Pāpa&ndash;Puṇya Qualifiers:</strong> <code>evaluate_papa_punya()</code> models <em>Mānasa</em> (thought) vs. <em>Kāyika</em> (enacted) karma and Yuga-scaled <code>perception_weight</code> (<code>1.0x</code> in <em>Satya</em> &rarr; <code>0.25x</code> in <em>Kali</em>).
       </p>
     </section>
 
@@ -844,7 +845,7 @@
       <div>
         <h2>5. Verification Command</h2>
         <p class="subtitle">Run before every commit (also enforced in <code>.github/workflows/ci.yml</code>):</p>
-        <p><code>pytest -q</code> &mdash; currently <strong>33 passed</strong> (9 ArchUnit/LOC + 24 core, Tri-Kāla, Yuga, Multi-Hat, Orbital, Maritime, Geopolitical &amp; E2E).</p>
+        <p><code>pytest -q</code> &mdash; currently <strong>35 passed</strong> (9 ArchUnit/LOC + 26 core, Tri-Kāla, Yuga, Pāpa-Puṇya, Multi-Hat, Orbital, Maritime, Geopolitical &amp; E2E).</p>
       </div>
     </section>
   </main>
