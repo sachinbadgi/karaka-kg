@@ -120,7 +120,7 @@
   <header>
     <div>
       <h1>karaka-kg — Component Architecture, Status &amp; ArchUnit Governance</h1>
-      <p>Dual-Graph (G_macro / G_micro) &middot; SVTS &middot; EoG &middot; Pāṇinian Kāraka Engine &middot; 5/10 Components Coded &amp; Tested</p>
+      <p>Dual-Graph (G_macro / G_micro) &middot; SVTS &middot; EoG &middot; Downstream <code>symphony-svts</code> Bridge &middot; 6/11 Components Coded &amp; Tested</p>
     </div>
     <div class="legend">
       <span class="badge ok">&#10003; Coded &amp; Tested (Green)</span>
@@ -199,10 +199,10 @@
           <!-- svts (DONE) -->
           <rect x="364" y="220" width="290" height="116" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
           <text x="378" y="241" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.svts (2c · &lt; 350 LOC)</text>
-          <text x="378" y="260" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: svts/generator.py (Tested)</text>
+          <text x="378" y="260" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: svts/generator.py &amp; spec_emitter.py</text>
           <text x="378" y="278" fill="#cbd5e1" font-size="10.5">G_macro: MacroGraphOracle (YAML)</text>
-          <text x="378" y="295" fill="#cbd5e1" font-size="10.5">G_micro: MicroGraphReader · SVTSTask</text>
-          <text x="378" y="312" fill="#cbd5e1" font-size="10.5">SVTSGenerator (k-hop walks, k=2..4)</text>
+          <text x="378" y="295" fill="#cbd5e1" font-size="10.5">G_micro: MicroGraphReader · SVTSGenerator</text>
+          <text x="378" y="312" fill="#cbd5e1" font-size="10.5">Bridge: emit_svts_specs &rarr; symphony-svts</text>
 
           <!-- store (MIXED: graph_engine DONE, graph_store TODO) -->
           <rect x="684" y="220" width="290" height="116" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
@@ -316,8 +316,8 @@
     <section>
       <h2>2. Component Implementation Status (Docs 1–3)</h2>
       <div class="pill-row">
-        <button class="filter-btn status-btn" type="button" data-status="all" aria-pressed="true">All Components (10)</button>
-        <button class="filter-btn status-btn" type="button" data-status="done" aria-pressed="false">&#10003; Coded &amp; Tested (5)</button>
+        <button class="filter-btn status-btn" type="button" data-status="all" aria-pressed="true">All Components (11)</button>
+        <button class="filter-btn status-btn" type="button" data-status="done" aria-pressed="false">&#10003; Coded &amp; Tested (6)</button>
         <button class="filter-btn status-btn" type="button" data-status="todo" aria-pressed="false">&#9711; TODO (5)</button>
       </div>
       <table>
@@ -352,6 +352,12 @@
             <td><code>svts/generator.py</code></td>
             <td>Layer 2c</td>
             <td><code>SVTSGenerator</code> ($k$-hop walks), <code>MacroGraphOracle</code>, <code>MicroGraphReader</code>, <code>NetworkXMicroReader</code>, <code>SVTSTask</code>.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
+          </tr>
+          <tr data-status="done">
+            <td><code>svts/spec_emitter.py</code></td>
+            <td>Layer 2c</td>
+            <td>Downstream bridge: projects verified <code>G_micro</code> facts into <code>what.yaml</code> / <code>how.yaml</code> for <code>symphony-svts</code>.</td>
             <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
           <tr data-status="done">

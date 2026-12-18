@@ -14,6 +14,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+harness = [
+    "symphony-svts>=0.1.0",
+]
 dev = [
     "pytest>=8.0",
     "pytest-archon>=0.0.6",

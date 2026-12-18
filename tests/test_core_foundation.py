@@ -7,6 +7,7 @@ from karaka_kg.schema.models import CitationSpan, TypeRegistry
 from karaka_kg.schema.registry import NodeRegistry
 from karaka_kg.store.graph_engine import CycleDetectedError, build_kg, validate_entity_fsm
 from karaka_kg.svts.generator import NetworkXMicroReader, SVTSGenerator
+from karaka_kg.svts.spec_emitter import emit_svts_specs
 
 
 def test_node_registry_deterministic_ids_and_nfc():
@@ -79,3 +80,8 @@ def test_svts_generator_and_eog_reward():
     calc = EoGRewardCalculator()
     assert calc.compute_reward(task, {"N2"}, valid_hop_ratio=1.0, citation_verified=True, num_steps=2) == 1.0
     assert calc.compute_reward(task, {"WRONG"}, valid_hop_ratio=0.5, citation_verified=False, num_steps=4) < 0.2
+
+    specs = emit_svts_specs(g_micro, domain="GitaKaraka")
+    assert any(n["id"] == "Ep_P1" and n["type"] == "ApiEndpointState" for n in specs["how"]["nodes"])
+    assert any(n["id"] == "Req_P1" and n["type"] == "Requirement" for n in specs["what"]["nodes"])
+    assert len(specs["what"]["bindings"]) == 3
