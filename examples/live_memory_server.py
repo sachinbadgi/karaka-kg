@@ -285,6 +285,37 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
         f"- Verified Source: valmikiramayan.net/ayodhya/sarga19 | Repeat-query fetch: {r2['fetched_on_demand']}"
     )
     snapshots.append(snapshot_state(store, list(events), response=answer))
+
+    # Step 6: Second question — Why did Rama take Sita along? (Reuses Sthala & Kala, enriches Sita + SahadharminiDharma)
+    p_sita = ContextPocket(sthala="bhu_loka/ayodhya", kala="treta_yuga/14_years", patra="sita", parampara="sahadharmini_dharma")
+    tx3 = store.begin_tx()
+    store.merge_subgraph(
+        tx3,
+        build_kg(
+            nodes=[
+                {"id": "Patra_Sita", "label": "NominalNode", "lemma": "Sita", "citation_span": span},
+                {"id": "Norm_Sahadharmini", "label": "NominalNode", "lemma": "Sahadharmini", "citation_span": span},
+            ],
+            edges=[
+                {"source": "Patra_Sita", "target": "Norm_Sahadharmini", "rel_type": "HAS_SAMBANDHA", "verification_status": "VERIFIED", "citation_span": span},
+            ],
+        ),
+        g_macro,
+        pocket=p_sita,
+        memory_tier="PRAMA",
+    )
+    store.upsert_edge(tx3, "HAS_KARAKA", pred_id, "Patra_Sita", {"role": "KARMA", "sutra_ref": "1.4.49", "verification_status": "VERIFIED", "citation_span": span}, pocket=p_sita)
+    store.commit_tx(tx3)
+    cov_sita = compute_query_coverage_subgraph(store.graph, [pred_id, "Sthala_Dandaka", "Kala_14Yrs", "Norm_Sahadharmini"], top_k=6)
+    events.append({"stage": "6. SITA_ENRICH_AND_ANSWER", "detail": f"Reused Sthala/Kala; added Sita + Sahadharmini (Unified={cov_sita['is_unified']}, Coverage={cov_sita['coverage_ratio']})"})
+    sita_answer = (
+        "Question 2: Why did Rama take Sita along for 14-year Vanavasa?\n\n"
+        "Answer (Reused Sthala/Kala + Enriched Patra & Parampara):\n"
+        "- Reused: Ayodhya -> Dandaka (Sthala) & Treta Yuga / 14 Years (Kala) from Prama cache.\n"
+        "- Enriched Patra & Parampara: Sita (KARMA) accompanied Rama under Sahadharmini / Pativrata Dharma (Norm_Sahadharmini).\n"
+        f"- Graph Theory Coverage: unified={cov_sita['is_unified']}, coverage={cov_sita['coverage_ratio']}, steiner_edges={cov_sita['steiner_edge_count']}"
+    )
+    snapshots.append(snapshot_state(store, list(events), response=sita_answer))
     return render_live_html(snapshots, out_path=out_path)
 
 
