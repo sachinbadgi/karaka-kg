@@ -21,16 +21,21 @@ def run_federated_simulation() -> None:
         edges=[],
     )
 
-    # 2. External Sthala (Location) Micro-KG
+    # 2. External Sthala (Location) Micro-KG: Bhumi-desa (external habitat) + Deha-desa (internal body locus)
     g_sthala = build_kg(
         nodes=[
             {"id": "Sthala_Anupa", "label": "NominalNode", "citation_span": span},
             {"id": "State_KledaVriddhi", "label": "NominalNode", "citation_span": span},
             {"id": "Remedy_RukshaUshna", "label": "NominalNode", "citation_span": span},
+            {"id": "Deha_PranavahaSrotas", "label": "NominalNode", "citation_span": span},
+            {"id": "Site_UrasLocus", "label": "NominalNode", "citation_span": span},
+            {"id": "Therapy_SvedanaNasya", "label": "NominalNode", "citation_span": span},
         ],
         edges=[
             {"source": "Sthala_Anupa", "target": "State_KledaVriddhi", "rel_type": "HAS_SAMBANDHA", "verification_status": "VERIFIED", "citation_span": span},
             {"source": "State_KledaVriddhi", "target": "Remedy_RukshaUshna", "rel_type": "HAS_SAMBANDHA", "verification_status": "VERIFIED", "citation_span": span},
+            {"source": "Deha_PranavahaSrotas", "target": "Site_UrasLocus", "rel_type": "HAS_SAMBANDHA", "verification_status": "VERIFIED", "citation_span": span},
+            {"source": "Site_UrasLocus", "target": "Therapy_SvedanaNasya", "rel_type": "HAS_SAMBANDHA", "verification_status": "VERIFIED", "citation_span": span},
         ],
     )
 
@@ -68,9 +73,10 @@ def run_federated_simulation() -> None:
     e_k = store.merge_subgraph(tx, g_kala, g_macro)
     e_p = store.merge_subgraph(tx, g_patra, g_macro)
 
-    # Link Predicate -> Sthala / Kāla / Pātra roots via HAS_KARAKA
+    # Link Predicate -> Sthala (Bhumi + Deha) / Kāla / Pātra roots via HAS_KARAKA
     for target, role, sutra in (
         ("Sthala_Anupa", "ADHIKARANA", "1.4.45"),
+        ("Deha_PranavahaSrotas", "ADHIKARANA", "1.4.45"),
         ("Kala_Varsha", "ADHIKARANA", "1.4.45"),
         ("Patra_Rogi001", "KARMA", "1.4.49"),
     ):
@@ -83,9 +89,10 @@ def run_federated_simulation() -> None:
         )
     store.commit_tx(tx)
 
-    # Synthesize multi-hop SVTS reasoning tasks generically across all 3 subgraphs
+    # Synthesize multi-hop SVTS reasoning tasks generically across all subgraphs
     svts = SVTSGenerator(g_macro, NetworkXMicroReader(store.graph))
-    t_sthala = svts.synthesize_task("T_STHALA", "Sthala_Anupa", target_hops=2)
+    t_bhumi = svts.synthesize_task("T_BHUMI", "Sthala_Anupa", target_hops=2)
+    t_deha = svts.synthesize_task("T_DEHA", "Deha_PranavahaSrotas", target_hops=2)
     t_kala = svts.synthesize_task("T_KALA", "Kala_Varsha", target_hops=2)
     t_patra = svts.synthesize_task("T_PATRA", "Patra_Rogi001", target_hops=2)
     specs = emit_svts_specs(store.graph, domain="FederatedSKP")
@@ -95,7 +102,8 @@ def run_federated_simulation() -> None:
             {
                 "ingested_edges": {"sthala": e_s, "kala": e_k, "patra": e_p, "total_nodes": store.graph.number_of_nodes()},
                 "svts_paths": {
-                    "sthala": {"hops": t_sthala.hop_count, "target": sorted(t_sthala.target_node_ids)},
+                    "bhumi_desha": {"hops": t_bhumi.hop_count, "target": sorted(t_bhumi.target_node_ids)},
+                    "deha_desha": {"hops": t_deha.hop_count, "target": sorted(t_deha.target_node_ids)},
                     "kala": {"hops": t_kala.hop_count, "target": sorted(t_kala.target_node_ids)},
                     "patra": {"hops": t_patra.hop_count, "target": sorted(t_patra.target_node_ids)},
                 },
