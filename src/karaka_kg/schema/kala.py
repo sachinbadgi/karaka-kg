@@ -7,6 +7,8 @@ from typing import Any, Dict, List, Literal, Tuple
 
 KalaPhase = Literal["BHUTA", "VARTAMANA", "BHAVISYA"]
 YugaName = Literal["SATYA_YUGA", "TRETA_YUGA", "DVAPARA_YUGA", "KALI_YUGA"]
+KarmaModality = Literal["MANASA", "VACIKA", "KAYIKA"]
+KarmaPolarity = Literal["PUNYA", "PAPA"]
 
 TOTAL_DHARMA_PADAS = 4  # Manusmṛti 1.81: catuṣpād dharma
 YUGA_CYCLE: Tuple[str, ...] = ("SATYA_YUGA", "TRETA_YUGA", "DVAPARA_YUGA", "KALI_YUGA")
@@ -28,6 +30,8 @@ def build_yuga_profile(yuga: str) -> Dict[str, Any]:
         "adharma_share": 1.0 - dharma_ratio,
         "friction_multiplier": round(TOTAL_DHARMA_PADAS / padas, 4),
         "min_witness_depth": 1 if dharma_ratio > 0.5 else 2,
+        "manasa_papa_weight": 0.0 if padas == 1 else dharma_ratio,
+        "manasa_punya_weight": 1.0,
         "smrti_authority": authority,
         "dominant_guna": guna,
         "dominant_vikara": vikara,
@@ -99,4 +103,30 @@ def evaluate_trikala_timeline(
         "meets_yuga_depth": len(all_shallow) == 0,
         "net_trikala_scores": net_scores,
         "recommended_actions": recommended,
+    }
+
+
+def evaluate_papa_punya(
+    yuga: YugaName,
+    polarity: KarmaPolarity,
+    modality: KarmaModality,
+    magnitude: float = 1.0,
+) -> Dict[str, Any]:
+    """Bhāgavata 12.3 / Manusmṛti 1.81: actual karma vs. Yuga-scaled perceived importance (dharma_ratio)."""
+    prof = YUGA_PROFILES[yuga]
+    if modality == "MANASA":
+        q = float(prof["manasa_punya_weight"] if polarity == "PUNYA" else prof["manasa_papa_weight"])
+    else:
+        q = 1.0
+    signed = round((magnitude * q) if polarity == "PUNYA" else -(magnitude * q), 4)
+    perception = float(prof["dharma_ratio"])
+    return {
+        "yuga": yuga,
+        "polarity": polarity,
+        "modality": modality,
+        "qualifier": q,
+        "net_karma": signed,
+        "perception_weight": perception,
+        "perceived_karma": round(signed * perception, 4),
+        "binds": q > 0.0,
     }

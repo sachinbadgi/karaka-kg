@@ -83,3 +83,21 @@ def test_trikala_bhuta_vartamana_bhavisya_propagates_future_badha() -> None:
     rec_names = [name for name, _ in report["recommended_actions"]]
     assert "Fight_Dharma_Yuddha" in rec_names
     assert "Refuse_War_Retreat_To_Forest" not in rec_names
+
+
+def test_papa_punya_yuga_qualifiers_manasa_vs_kayika() -> None:
+    from karaka_kg.schema.kala import evaluate_papa_punya
+
+    # Satya Yuga: even mānasa pāpa binds fully (1.0)
+    satya_mp = evaluate_papa_punya("SATYA_YUGA", "PAPA", "MANASA", magnitude=2.0)
+    assert satya_mp["binds"] is True and satya_mp["net_karma"] == -2.0
+    assert satya_mp["perception_weight"] == 1.0 and satya_mp["perceived_karma"] == -2.0
+
+    # Kali Yuga: mānasa pāpa does not bind (0.0), kāyika pāpa binds (-2.0) but perceived weight drops to 0.25 (-0.5)
+    kali_mp = evaluate_papa_punya("KALI_YUGA", "PAPA", "MANASA", magnitude=2.0)
+    kali_kp = evaluate_papa_punya("KALI_YUGA", "PAPA", "KAYIKA", magnitude=2.0)
+    kali_mg = evaluate_papa_punya("KALI_YUGA", "PUNYA", "MANASA", magnitude=2.0)
+    assert kali_mp["binds"] is False and kali_mp["net_karma"] == 0.0
+    assert kali_kp["binds"] is True and kali_kp["net_karma"] == -2.0
+    assert kali_kp["perception_weight"] == 0.25 and kali_kp["perceived_karma"] == -0.5
+    assert kali_mg["binds"] is True and kali_mg["net_karma"] == 2.0
