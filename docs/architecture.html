@@ -560,6 +560,64 @@
     </section>
 
     <section>
+      <h2>1f. Scriptural Inference &amp; Graph-Theory Sufficiency (<em>Udbodhaka &rarr; Vyāpti &rarr; Yukti</em>)</h2>
+      <p class="subtitle">Ensures every incoming query is backed by <strong>mathematical sufficiency</strong> (<code>is_unified == True</code>, <code>coverage_ratio == 1.0</code>) across all 4 context axes (<em>Sthala &times; Kāla &times; Pātra &times; Paramparā</em>) before synthesizing <em>Prajñā</em>.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 1020 205" role="img" aria-label="Udbodhaka to Vyapti to Yukti Mathematical Sufficiency Diagram">
+          <defs>
+            <marker id="arrow-yukti" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#22c55e" />
+            </marker>
+          </defs>
+
+          <!-- Udbodhaka -->
+          <rect x="20" y="24" width="215" height="150" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <text x="34" y="47" fill="#38bdf8" font-size="11.5" font-weight="700">1. Udbodhaka (Nyāya Cue)</text>
+          <text x="34" y="66" fill="#f8fafc" font-size="10.5" font-weight="700">4-Axis Seed Vector</text>
+          <text x="34" y="86" fill="#cbd5e1" font-size="9.5">&bull; Sthala (Loka / Bhūmi / Deha)</text>
+          <text x="34" y="102" fill="#cbd5e1" font-size="9.5">&bull; Kāla (Yuga / Ṛtu / Avasthā)</text>
+          <text x="34" y="118" fill="#cbd5e1" font-size="9.5">&bull; Pātra (Prakṛti / History)</text>
+          <text x="34" y="134" fill="#cbd5e1" font-size="9.5">&bull; Paramparā (Societal Norms)</text>
+          <text x="34" y="158" fill="#38bdf8" font-size="9">Personalized PageRank seeds</text>
+
+          <!-- Vyapti -->
+          <rect x="275" y="24" width="215" height="150" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="289" y="47" fill="#22c55e" font-size="11.5" font-weight="700">2. Vyāpti &amp; Sufficiency Gate</text>
+          <text x="289" y="66" fill="#f8fafc" font-size="10.5" font-weight="700">Connectedness Check</text>
+          <text x="289" y="86" fill="#cbd5e1" font-size="9.5">&bull; G_macro TypeRegistry rules</text>
+          <text x="289" y="102" fill="#cbd5e1" font-size="9.5">&bull; node_connected_component</text>
+          <text x="289" y="118" fill="#cbd5e1" font-size="9.5">&bull; coverage_ratio &lt; 1.0?</text>
+          <text x="289" y="134" fill="#f59e0b" font-size="9.5">  &rarr; Trigger On-Demand Fetch</text>
+          <text x="289" y="158" fill="#22c55e" font-size="9">&#10003; store/graph_engine.py</text>
+
+          <!-- Yukti -->
+          <rect x="530" y="24" width="225" height="150" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="544" y="47" fill="#22c55e" font-size="11.5" font-weight="700">3. Yukti (Caraka 11/25)</text>
+          <text x="544" y="66" fill="#f8fafc" font-size="10.5" font-weight="700">Multi-Factor Steiner Tree</text>
+          <text x="544" y="86" fill="#cbd5e1" font-size="9.5">&bull; Bahukāraṇayogaja synthesis</text>
+          <text x="544" y="102" fill="#cbd5e1" font-size="9.5">&bull; Minimal connected subgraph</text>
+          <text x="544" y="118" fill="#cbd5e1" font-size="9.5">  bridging all active seeds</text>
+          <text x="544" y="134" fill="#cbd5e1" font-size="9.5">&bull; Zero disintegrated islands</text>
+          <text x="544" y="158" fill="#22c55e" font-size="9">&#10003; nx.approximation.steiner_tree</text>
+
+          <!-- Matra & Prajna -->
+          <rect x="795" y="24" width="205" height="150" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+          <text x="809" y="47" fill="#a855f7" font-size="11.5" font-weight="700">4. Mātrā &amp; Prajñā</text>
+          <text x="809" y="66" fill="#f8fafc" font-size="10.5" font-weight="700">Calibrated Output</text>
+          <text x="809" y="86" fill="#cbd5e1" font-size="9.5">&bull; temporal_baselines (bala_scale)</text>
+          <text x="809" y="102" fill="#cbd5e1" font-size="9.5">&bull; Saṁskāra salience weights</text>
+          <text x="809" y="118" fill="#cbd5e1" font-size="9.5">&bull; CitationSpan provenance</text>
+          <text x="809" y="134" fill="#cbd5e1" font-size="9.5">&bull; Downstream SVTS specs</text>
+          <text x="809" y="158" fill="#a855f7" font-size="9">Verified Siddhi / Answer</text>
+
+          <line x1="235" y1="99" x2="269" y2="99" stroke="#22c55e" stroke-width="2" marker-end="url(#arrow-yukti)" />
+          <line x1="490" y1="99" x2="524" y2="99" stroke="#22c55e" stroke-width="2" marker-end="url(#arrow-yukti)" />
+          <line x1="755" y1="99" x2="789" y2="99" stroke="#22c55e" stroke-width="2" marker-end="url(#arrow-yukti)" />
+        </svg>
+      </div>
+    </section>
+
+    <section>
       <h2>2. Component Implementation Status (Docs 1–3)</h2>
       <div class="pill-row">
         <button class="filter-btn status-btn" type="button" data-status="all" aria-pressed="true">All Components (11)</button>
