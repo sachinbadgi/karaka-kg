@@ -251,6 +251,69 @@
     </section>
 
     <section>
+      <h2>1b. How <code>G_macro</code> / <code>G_micro</code> Map to What / How / Who / When</h2>
+      <p class="subtitle">Visualizing how the 4 graph dimensions from <code>graph-harness</code> map onto <code>karaka-kg</code>'s Dual-Graph architecture:</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 1020 230" role="img" aria-label="Mapping What, How, Who, and When onto G_macro and G_micro">
+          <defs>
+            <marker id="arrow-map" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#38bdf8" />
+            </marker>
+          </defs>
+
+          <!-- G_macro (WHAT) -->
+          <rect x="20" y="18" width="225" height="190" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+          <text x="36" y="42" fill="#f59e0b" font-size="12" font-weight="700">G_macro  (&#8776; WHAT)</text>
+          <text x="36" y="60" fill="#f8fafc" font-size="11.5" font-weight="700">Schema &amp; Rules Oracle</text>
+          <text x="36" y="82" fill="#cbd5e1" font-size="10.5">&bull; TypeRegistry (allowed triples)</text>
+          <text x="36" y="100" fill="#cbd5e1" font-size="10.5">&bull; SutraNode (Aṣṭādhyāyī rules)</text>
+          <text x="36" y="118" fill="#cbd5e1" font-size="10.5">&bull; DhatuNode (valence frames)</text>
+          <text x="36" y="136" fill="#cbd5e1" font-size="10.5">&bull; schemas/karaka_macro_v1.yaml</text>
+          <text x="36" y="170" fill="#94a3b8" font-size="10">Defines what transitions &amp;</text>
+          <text x="36" y="184" fill="#94a3b8" font-size="10">kāraka roles are legal.</text>
+
+          <!-- G_micro (HOW) -->
+          <rect x="275" y="18" width="235" height="190" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="291" y="42" fill="#22c55e" font-size="12" font-weight="700">G_micro  (&#8776; HOW)</text>
+          <text x="291" y="60" fill="#f8fafc" font-size="11.5" font-weight="700">Instance Knowledge Graph</text>
+          <text x="291" y="82" fill="#cbd5e1" font-size="10.5">&bull; PredicateNode (Kriyā)</text>
+          <text x="291" y="100" fill="#cbd5e1" font-size="10.5">&bull; NominalNode (Subanta)</text>
+          <text x="291" y="118" fill="#cbd5e1" font-size="10.5">&bull; HAS_KARAKA / HAS_SAMBANDHA</text>
+          <text x="291" y="136" fill="#cbd5e1" font-size="10.5">&bull; Stored in GraphStore</text>
+          <text x="291" y="170" fill="#94a3b8" font-size="10">Every instance edge must</text>
+          <text x="291" y="184" fill="#94a3b8" font-size="10">instantiate a G_macro rule.</text>
+
+          <!-- G_who (WHO / WHERE) -->
+          <rect x="540" y="18" width="225" height="190" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <text x="556" y="42" fill="#38bdf8" font-size="12" font-weight="700">WHO / Provenance Overlay</text>
+          <text x="556" y="60" fill="#f8fafc" font-size="11.5" font-weight="700">Witness &amp; Attribution</text>
+          <text x="556" y="82" fill="#cbd5e1" font-size="10.5">&bull; CorpusSpanNode (edition/hash)</text>
+          <text x="556" y="100" fill="#cbd5e1" font-size="10.5">&bull; ATTESTED_IN mandatory edge</text>
+          <text x="556" y="118" fill="#cbd5e1" font-size="10.5">&bull; CitationSpan (I1–I5 invariants)</text>
+          <text x="556" y="136" fill="#cbd5e1" font-size="10.5">&bull; Agent / Mapper audit log</text>
+          <text x="556" y="170" fill="#94a3b8" font-size="10">Pins every G_micro fact to an</text>
+          <text x="556" y="184" fill="#94a3b8" font-size="10">immutable source witness.</text>
+
+          <!-- G_when (WHEN) -->
+          <rect x="795" y="18" width="205" height="190" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+          <text x="811" y="42" fill="#a855f7" font-size="12" font-weight="700">WHEN Overlay</text>
+          <text x="811" y="60" fill="#f8fafc" font-size="11.5" font-weight="700">Lifecycle &amp; Epochs</text>
+          <text x="811" y="82" fill="#cbd5e1" font-size="10.5">&bull; State Machine (INGEST &rarr;</text>
+          <text x="811" y="98" fill="#cbd5e1" font-size="10.5">  VALIDATE &rarr; COMMIT &rarr; RL)</text>
+          <text x="811" y="118" fill="#cbd5e1" font-size="10.5">&bull; Versioned YAML migrations</text>
+          <text x="811" y="136" fill="#cbd5e1" font-size="10.5">&bull; Temporal / corpus epochs</text>
+          <text x="811" y="170" fill="#94a3b8" font-size="10">Governs when transitions</text>
+          <text x="811" y="184" fill="#94a3b8" font-size="10">and policy updates occur.</text>
+
+          <!-- Connecting arrows -->
+          <line x1="245" y1="113" x2="269" y2="113" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-map)" />
+          <line x1="510" y1="113" x2="534" y2="113" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-map)" />
+          <line x1="765" y1="113" x2="789" y2="113" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-map)" />
+        </svg>
+      </div>
+    </section>
+
+    <section>
       <h2>2. Component Implementation Status (Docs 1–3)</h2>
       <div class="pill-row">
         <button class="filter-btn status-btn" type="button" data-status="all" aria-pressed="true">All Components (10)</button>
