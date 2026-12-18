@@ -153,16 +153,20 @@ def render_live_html(snapshots: List[Dict[str, Any]], out_path: str | Path = "bu
     }}
     document.getElementById('prev-btn').onclick = () => {{ idx = Math.max(0, idx - 1); render(idx); }};
     document.getElementById('next-btn').onclick = () => {{ idx = Math.min(SNAPSHOTS.length - 1, idx + 1); render(idx); }};
-    document.getElementById('play-btn').onclick = () => {{
-      if (timer) {{ clearInterval(timer); timer = null; return; }}
-      timer = setInterval(() => {{ idx = (idx + 1) % SNAPSHOTS.length; render(idx); }}, 1100);
+    const playBtn = document.getElementById('play-btn');
+    playBtn.onclick = () => {{
+      if (timer) {{ clearInterval(timer); timer = null; playBtn.textContent = 'Play Live'; return; }}
+      playBtn.textContent = 'Pause';
+      if (idx >= SNAPSHOTS.length - 1) idx = -1;
+      idx += 1;
+      render(idx);
+      timer = setInterval(() => {{
+        if (idx >= SNAPSHOTS.length - 1) {{ clearInterval(timer); timer = null; playBtn.textContent = 'Play Live'; return; }}
+        idx += 1;
+        render(idx);
+      }}, 3500);
     }};
     render(0);
-    if (location.protocol.startsWith('http')) {{
-      setInterval(async () => {{
-        try {{ const r = await fetch('/api/state'); if (r.ok) {{ SNAPSHOTS[0] = await r.json(); render(0); }} }} catch {{}}
-      }}, 1000);
-    }}
   </script>
 </body>
 </html>"""
