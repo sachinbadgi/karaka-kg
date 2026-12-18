@@ -1,0 +1,66 @@
+"""Layer 1: Canonical Kāraka Knowledge Graph models and TypeRegistry."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Dict, Literal, Set, Tuple
+
+KarakaRole = Literal["KARTA", "KARMA", "KARANA", "SAMPRADANA", "APADANA", "ADHIKARANA"]
+Prayoga = Literal["KARTARI", "KARMANI", "BHAVE"]
+Vibhakti = Literal[
+    "V1_PRATHAMA",
+    "V2_DVITIYA",
+    "V3_TRITIYA",
+    "V4_CATURTHI",
+    "V5_PANCAMI",
+    "V6_SASTHI",
+    "V7_SAPTAMI",
+    "SAMBODHANA",
+]
+
+
+@dataclass(frozen=True)
+class CitationSpan:
+    """Immutable textual witness anchor linking graph assertions to exact corpus offsets."""
+
+    corpus_id: str
+    source_hash: str
+    line_range: str
+    token_start: int
+    token_end: int
+
+
+@dataclass
+class RegisteredNode:
+    """Canonical node entry tracked by NodeRegistry prior to validator verification."""
+
+    node_id: str
+    label: str
+    natural_key: Dict[str, object]
+    properties: Dict[str, object]
+    status: Literal["STAGED", "VERIFIED", "REJECTED"] = "STAGED"
+
+
+@dataclass
+class TypeRegistry:
+    """Macro-level ontology registry for G_macro allowed node labels and edge triples."""
+
+    node_labels: Set[str] = field(
+        default_factory=lambda: {"PredicateNode", "NominalNode", "DhatuNode", "SutraNode", "CorpusSpanNode"}
+    )
+    allowed_edges: Set[Tuple[str, str, str]] = field(
+        default_factory=lambda: {
+            ("PredicateNode", "HAS_KARAKA", "NominalNode"),
+            ("NominalNode", "HAS_SAMBANDHA", "NominalNode"),
+            ("PredicateNode", "DERIVED_FROM_DHATU", "DhatuNode"),
+            ("PredicateNode", "LICENSED_BY_SUTRA", "SutraNode"),
+            ("PredicateNode", "ATTESTED_IN", "CorpusSpanNode"),
+            ("NominalNode", "ATTESTED_IN", "CorpusSpanNode"),
+        }
+    )
+
+    def is_valid_edge_type(self, src_label: str, rel_type: str, dst_label: str) -> bool:
+        return (src_label, rel_type, dst_label) in self.allowed_edges
+
+    def allowed_outgoing_relations(self, src_label: str) -> list[str]:
+        return sorted({rel for s, rel, _ in self.allowed_edges if s == src_label})
