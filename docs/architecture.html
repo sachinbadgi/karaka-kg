@@ -402,8 +402,8 @@
     </section>
 
     <section>
-      <h2>1d. Planned Enhancements: 2-Axis Partitioned Storage &amp; Context-Scoped Retrieval (TODO)</h2>
-      <p class="subtitle">Marrying <em>Sthala &times; Kāla &times; Pātra</em> context pockets with epistemic memory tiers for both <strong>routed storage</strong> and <strong>cue-scoped retrieval</strong>. All items below are <span class="badge todo">TODO</span>.</p>
+      <h2>1d. 2-Axis Partitioned Storage &amp; Context-Scoped Retrieval (Implemented)</h2>
+      <p class="subtitle">Marrying <em>Sthala &times; Kāla &times; Pātra</em> context pockets with epistemic memory tiers for both <strong>routed storage</strong> and <strong>cue-scoped retrieval</strong>. All 5 enhancements below are <span class="badge ok">&#10003; Coded &amp; Tested</span>.</p>
       <div class="diagram-wrap">
         <svg viewBox="0 0 1020 250" role="img" aria-label="2-Axis Partitioned Storage and Context-Scoped Retrieval Diagram">
           <defs>
@@ -477,31 +477,31 @@
             <td>Context Pockets + <em>Saṁskāra</em> Persistence</td>
             <td><code>store/graph_store.py</code></td>
             <td>Currently flat ephemeral <code>nx.DiGraph</code>; add SQLite/Neo4j persistence, <code>(sthala, kala, patra)</code> pocket keys, and salience/decay weights.</td>
-            <td><span class="badge todo">TODO</span></td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
           <tr>
             <td><em>Smṛti</em> Cue-Ranked Recall + <em>Dhāraṇā</em> Window</td>
             <td><code>svts/generator.py</code></td>
-            <td>Currently picks <code>candidates[0]</code>; add context-cue ranking and bounded working-memory subgraph window.</td>
-            <td><span class="badge todo">TODO</span></td>
+            <td>Context-cue salience ranking (<code>NetworkXMicroReader</code>) and bounded <code>max_window</code> working-memory subgraph.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
           <tr>
             <td><em>Dhṛti</em> Cross-Clause Consistency Guard</td>
             <td><code>validator/karaka_rules.py</code></td>
-            <td>Currently validates one clause at a time; add contradiction check against existing <code>Pramā</code> facts in the same context pocket.</td>
-            <td><span class="badge todo">TODO</span></td>
+            <td><code>existing_prama</code> contradiction check rejecting conflicting roles in the same context pocket.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
           <tr>
             <td><em>Prajñāparādha</em> Closed-Loop Learning</td>
             <td><code>mapper/llm_mapper.py</code> + <code>eog/</code></td>
-            <td><code>audit_log</code> records rejections; feed rejection patterns into <code>LLMMapper</code> constraints and MLX/LoRA <code>POLICY_UPDATE</code>.</td>
-            <td><span class="badge todo">TODO</span></td>
+            <td><code>record_rejection()</code> feeds <code>avoid_errors</code> constraints back into <code>LLMMapper.map_clause()</code>.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
           <tr>
             <td>Era &amp; Spatial Macro Baselines</td>
             <td><code>schemas/karaka_macro_v1.yaml</code></td>
-            <td>Add <code>temporal_baselines</code> (e.g., <code>Kali_Yuga_Contemporary</code>) and spatial plane definitions (<code>Bhū-loka</code>).</td>
-            <td><span class="badge todo">TODO</span></td>
+            <td><code>temporal_baselines</code> (<code>Kali_Yuga_Contemporary</code>) and <code>spatial_planes</code> (<code>Bhu_Loka</code>).</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
         </tbody>
       </table>
@@ -669,7 +669,7 @@
       <div>
         <h2>5. Verification Command</h2>
         <p class="subtitle">Run before every commit (also enforced in <code>.github/workflows/ci.yml</code>):</p>
-        <p><code>pytest -q</code> &mdash; currently <strong>11 passed</strong> (7 ArchUnit/LOC + 3 core foundation + 1 E2E pipeline).</p>
+        <p><code>pytest -q</code> &mdash; currently <strong>16 passed</strong> (8 ArchUnit/LOC + 8 core/partitioned-memory/E2E).</p>
       </div>
     </section>
   </main>

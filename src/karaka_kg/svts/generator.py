@@ -41,11 +41,12 @@ class NetworkXMicroReader:
         return str(self._g.nodes[node_id].get("label", ""))
 
     def get_outgoing_edges(self, node_id: str, rel_type: str) -> List[Dict[str, Any]]:
-        return [
+        edges = [
             {"target_id": dst, **data}
             for _, dst, data in self._g.out_edges(node_id, data=True)
             if data.get("rel_type") == rel_type
         ]
+        return sorted(edges, key=lambda e: float(e.get("salience", 1.0)), reverse=True)
 
     def sample_seed_nodes(self, limit: int) -> List[str]:
         return list(self._g.nodes())[:limit]
@@ -58,7 +59,7 @@ class SVTSGenerator:
         self.g_macro = g_macro
         self.g_micro = g_micro
 
-    def synthesize_task(self, task_id: str, seed_id: str, target_hops: int) -> SVTSTask:
+    def synthesize_task(self, task_id: str, seed_id: str, target_hops: int, max_window: int = 10) -> SVTSTask:
         current = seed_id
         path: List[Tuple[str, str, str]] = []
         citations: List[Dict[str, Any]] = []
@@ -69,7 +70,7 @@ class SVTSGenerator:
             valid_rels = self.g_macro.allowed_outgoing_relations(src_label)
             candidates = []
             for rel in valid_rels:
-                for edge in self.g_micro.get_outgoing_edges(current, rel):
+                for edge in self.g_micro.get_outgoing_edges(current, rel)[:max_window]:
                     dst = edge["target_id"]
                     if dst not in visited and edge.get("verification_status") in ("VERIFIED", "PROVISIONAL"):
                         dst_label = self.g_micro.get_node_label(dst)
@@ -77,6 +78,7 @@ class SVTSGenerator:
                             candidates.append((rel, edge))
             if not candidates:
                 break
+            candidates.sort(key=lambda item: float(item[1].get("salience", 1.0)), reverse=True)
             rel, chosen = candidates[0]
             path.append((current, rel, chosen["target_id"]))
             citations.append(chosen["citation_span"])

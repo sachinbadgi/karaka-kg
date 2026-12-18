@@ -7,6 +7,7 @@ from typing import Dict, Literal, Set, Tuple
 
 KarakaRole = Literal["KARTA", "KARMA", "KARANA", "SAMPRADANA", "APADANA", "ADHIKARANA"]
 Prayoga = Literal["KARTARI", "KARMANI", "BHAVE"]
+MemoryTier = Literal["PRAMA", "SMRTI", "SAMSKARA", "PRAJNAPARADHA"]
 Vibhakti = Literal[
     "V1_PRATHAMA",
     "V2_DVITIYA",
@@ -17,6 +18,18 @@ Vibhakti = Literal[
     "V7_SAPTAMI",
     "SAMBODHANA",
 ]
+
+
+@dataclass(frozen=True)
+class ContextPocket:
+    """2-axis Sthala x Kala x Patra scope key for partitioned storage and retrieval."""
+
+    sthala: str = "bhu_loka/sadharana"
+    kala: str = "kali_yuga/contemporary"
+    patra: str = "default"
+
+    def key(self) -> str:
+        return f"{self.sthala}|{self.kala}|{self.patra}"
 
 
 @dataclass(frozen=True)

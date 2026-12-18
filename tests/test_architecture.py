@@ -175,3 +175,18 @@ def test_lean_glue_code_budget():
 
     total_loc = _count_loc(src_dir)
     assert total_loc < 2000, f"Total karaka_kg LOC budget exceeded! Expected < 2000, found {total_loc}."
+
+
+def test_partitioned_memory_contracts():
+    """Enforce 2-axis ContextPocket + MemoryTier separation in schema/ and store/."""
+    from karaka_kg.schema.models import ContextPocket, MemoryTier
+
+    assert set(MemoryTier.__args__) == {"PRAMA", "SMRTI", "SAMSKARA", "PRAJNAPARADHA"}  # type: ignore[attr-defined]
+    pocket = ContextPocket(sthala="bhu_loka/anupa", kala="kali_yuga/varsha", patra="rogi_001")
+    assert pocket.key() == "bhu_loka/anupa|kali_yuga/varsha|rogi_001"
+    (
+        archrule("store_no_validator_dependency")
+        .match("karaka_kg.store", "karaka_kg.store.*")
+        .should_not_import("karaka_kg.validator", "karaka_kg.validator.*")
+        .check("karaka_kg")
+    )

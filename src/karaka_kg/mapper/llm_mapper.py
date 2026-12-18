@@ -25,6 +25,12 @@ class LLMMapper:
     def __init__(self, transport: Optional[Callable[[str], Dict[str, Any]]] = None, max_repairs: int = 2) -> None:
         self._transport = transport or _default_ollama_transport
         self.max_repairs = max_repairs
+        self.rejection_history: List[str] = []
+
+    def record_rejection(self, reason: str) -> None:
+        """Records a Prajñāparādha rejection reason for closed-loop prompt avoidance."""
+        if reason and reason not in self.rejection_history:
+            self.rejection_history.append(reason)
 
     @staticmethod
     def _validate_proposal_shape(proposal: Dict[str, Any]) -> Optional[str]:
@@ -38,7 +44,10 @@ class LLMMapper:
         return None
 
     def map_clause(self, clause_payload: Dict[str, Any], candidate_sutras: List[Dict[str, Any]]) -> Dict[str, Any]:
-        prompt = json.dumps({"clause": clause_payload, "candidate_sutras": candidate_sutras}, ensure_ascii=False)
+        payload: Dict[str, Any] = {"clause": clause_payload, "candidate_sutras": candidate_sutras}
+        if self.rejection_history:
+            payload["avoid_errors"] = self.rejection_history[-10:]
+        prompt = json.dumps(payload, ensure_ascii=False)
         proposal = self._transport(prompt)
         for _ in range(self.max_repairs):
             err = self._validate_proposal_shape(proposal)

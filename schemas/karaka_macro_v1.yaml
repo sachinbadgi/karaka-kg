@@ -4,6 +4,17 @@ dimensions:
   macro_schema:
     ontology_ref: "schemas/karaka_macro_v1.yaml"
     strict_type_check: true
+  temporal_baselines:
+    Kali_Yuga_Contemporary:
+      bala_scale: 0.50
+      dosage_mode: "gentle"
+    Classical_Baseline:
+      bala_scale: 1.00
+      dosage_mode: "standard"
+  spatial_planes:
+    Bhu_Loka:
+      habitats: ["Anupa", "Jangala", "Sadharana"]
+      body_loci: ["PranavahaSrotas", "AnnavahaSrotas", "RasavahaSrotas"]
   micro_store:
     backend: "networkx"
     idempotency_key: "sha256_natural_key"

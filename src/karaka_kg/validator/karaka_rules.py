@@ -29,6 +29,7 @@ class KarakaValidator:
         clause_id: str,
         predicate: Dict[str, Any],
         candidate_edges: List[Dict[str, Any]],
+        existing_prama: Dict[Tuple[str, str], str] | None = None,
     ) -> Dict[str, Any]:
         rejected: List[Tuple[Dict[str, Any], str]] = []
         audit_log: List[str] = []
@@ -111,9 +112,14 @@ class KarakaValidator:
                 seen_unique.add(role)
             g5_passed.append(edge)
 
-        # G6: Calibrated Confidence Scoring
+        # G6: Calibrated Confidence Scoring & Dhṛti Cross-Clause Contradiction Guard
         committed: List[Dict[str, Any]] = []
+        prama_map = existing_prama or {}
         for edge in g5_passed:
+            prior_role = prama_map.get((str(edge["predicate_id"]), str(edge.get("target_node_id", ""))))
+            if prior_role is not None and prior_role != edge["role"]:
+                rejected.append((edge, f"DHRTI_CONTRADICTION_{prior_role}"))
+                continue
             w_witness = 1.0 if edge["verification_status"] == "VERIFIED" else 0.70
             w_rule = 1.0 if self.sutra_index.get(edge["sutra_ref"], {}).get("is_apavada") else 0.90
             final_conf = round(float(edge["morph_confidence"]) * w_witness * w_rule, 4)
