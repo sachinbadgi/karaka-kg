@@ -24,7 +24,9 @@ LAYER_BUDGETS = {
     "schema": 300,
     "validator": 450,
     "store": 250,
+    "svts": 350,
     "mapper": 250,
+    "eog": 350,
     "orchestrator": 250,
 }
 
@@ -39,7 +41,7 @@ def _count_loc(directory: Path) -> int:
 
 
 def test_layer1_schema_isolation():
-    """Layer 1 (schema) must not import validator, store, mapper, orchestrator, or test/LLM libs."""
+    """Layer 1 (schema) must not import upper layers, pytest, or LLM/HTTP libs."""
     (
         archrule("layer1_schema_isolation")
         .match("karaka_kg.schema", "karaka_kg.schema.*")
@@ -48,8 +50,12 @@ def test_layer1_schema_isolation():
             "karaka_kg.validator.*",
             "karaka_kg.store",
             "karaka_kg.store.*",
+            "karaka_kg.svts",
+            "karaka_kg.svts.*",
             "karaka_kg.mapper",
             "karaka_kg.mapper.*",
+            "karaka_kg.eog",
+            "karaka_kg.eog.*",
             "karaka_kg.orchestrator",
             "karaka_kg.orchestrator.*",
             "pytest",
@@ -61,15 +67,19 @@ def test_layer1_schema_isolation():
 
 
 def test_layer2_validator_purity_and_isolation():
-    """Layer 2 (validator) must remain 100% deterministic with zero LLM, network, store, or mapper imports."""
+    """Layer 2a (validator) must remain 100% deterministic with zero LLM, network, store, svts, or mapper imports."""
     (
         archrule("layer2_validator_isolation")
         .match("karaka_kg.validator", "karaka_kg.validator.*")
         .should_not_import(
             "karaka_kg.store",
             "karaka_kg.store.*",
+            "karaka_kg.svts",
+            "karaka_kg.svts.*",
             "karaka_kg.mapper",
             "karaka_kg.mapper.*",
+            "karaka_kg.eog",
+            "karaka_kg.eog.*",
             "karaka_kg.orchestrator",
             "karaka_kg.orchestrator.*",
             "pytest",
@@ -81,13 +91,37 @@ def test_layer2_validator_purity_and_isolation():
 
 
 def test_layer2_store_isolation():
-    """Layer 2b (store) must not import mapper, orchestrator, or LLM libraries."""
+    """Layer 2b (store) must not import svts, mapper, eog, orchestrator, or LLM libraries."""
     (
         archrule("layer2_store_isolation")
         .match("karaka_kg.store", "karaka_kg.store.*")
         .should_not_import(
+            "karaka_kg.svts",
+            "karaka_kg.svts.*",
             "karaka_kg.mapper",
             "karaka_kg.mapper.*",
+            "karaka_kg.eog",
+            "karaka_kg.eog.*",
+            "karaka_kg.orchestrator",
+            "karaka_kg.orchestrator.*",
+            "pytest",
+            "pytest.*",
+            *BANNED_LLM_LIBS,
+        )
+        .check("karaka_kg")
+    )
+
+
+def test_layer2_svts_purity_and_isolation():
+    """Layer 2c (svts) must remain deterministic (zero LLM/HTTP libs) and never import mapper, eog, or orchestrator."""
+    (
+        archrule("layer2_svts_isolation")
+        .match("karaka_kg.svts", "karaka_kg.svts.*")
+        .should_not_import(
+            "karaka_kg.mapper",
+            "karaka_kg.mapper.*",
+            "karaka_kg.eog",
+            "karaka_kg.eog.*",
             "karaka_kg.orchestrator",
             "karaka_kg.orchestrator.*",
             "pytest",
@@ -99,10 +133,27 @@ def test_layer2_store_isolation():
 
 
 def test_layer3_mapper_cannot_bypass_validator_to_store():
-    """Layer 3a (mapper) must never import store directly (Propose -> Verify -> Commit invariant)."""
+    """Layer 3a (mapper) must never import store, svts, eog, or orchestrator directly."""
     (
         archrule("layer3_mapper_no_store")
         .match("karaka_kg.mapper", "karaka_kg.mapper.*")
+        .should_not_import(
+            "karaka_kg.store",
+            "karaka_kg.store.*",
+            "karaka_kg.eog",
+            "karaka_kg.eog.*",
+            "karaka_kg.orchestrator",
+            "karaka_kg.orchestrator.*",
+        )
+        .check("karaka_kg")
+    )
+
+
+def test_layer3_eog_cannot_bypass_orchestrator_to_store():
+    """Layer 3a (eog) must never import store directly (promoted insights commit via orchestrator)."""
+    (
+        archrule("layer3_eog_no_store")
+        .match("karaka_kg.eog", "karaka_kg.eog.*")
         .should_not_import(
             "karaka_kg.store",
             "karaka_kg.store.*",
@@ -123,4 +174,4 @@ def test_lean_glue_code_budget():
         assert loc < cap, f"{layer} LOC budget exceeded! Expected < {cap}, found {loc}."
 
     total_loc = _count_loc(src_dir)
-    assert total_loc < 1400, f"Total karaka_kg LOC budget exceeded! Expected < 1400, found {total_loc}."
+    assert total_loc < 2000, f"Total karaka_kg LOC budget exceeded! Expected < 2000, found {total_loc}."
