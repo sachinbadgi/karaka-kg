@@ -5,9 +5,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Protocol, Tuple
 
-from karaka_kg.schema.models import CitationSpan, RegisteredNode
+from karaka_kg.schema.models import CitationSpan, ContextPocket, MemoryTier, RegisteredNode, TypeRegistry
 from karaka_kg.schema.registry import NodeRegistry
-from karaka_kg.svts.generator import SVTSGenerator, SVTSTask
+from karaka_kg.svts.generator import NetworkXMicroReader, SVTSGenerator, SVTSTask
 from karaka_kg.validator.karaka_rules import KarakaValidator
 
 
@@ -17,8 +17,9 @@ class LLMMapperProtocol(Protocol):
 
 class GraphStoreProtocol(Protocol):
     def begin_tx(self) -> Any: ...
-    def upsert_node(self, tx: Any, node: RegisteredNode) -> None: ...
-    def upsert_edge(self, tx: Any, edge_type: str, src_id: str, dst_id: str, props: Dict[str, Any]) -> None: ...
+    def upsert_node(self, tx: Any, node: RegisteredNode, pocket: Optional[ContextPocket] = None, memory_tier: MemoryTier = "PRAMA") -> None: ...
+    def upsert_edge(self, tx: Any, edge_type: str, src_id: str, dst_id: str, props: Dict[str, Any], pocket: Optional[ContextPocket] = None, memory_tier: MemoryTier = "PRAMA") -> None: ...
+    def query_pocket(self, pocket: ContextPocket, memory_tier: Optional[MemoryTier] = None) -> Any: ...
     def write_audit_log(self, tx: Any, clause_id: str, rejected: List[Tuple[Dict[str, Any], str]]) -> None: ...
     def commit_tx(self, tx: Any) -> str: ...
     def rollback_tx(self, tx: Any) -> None: ...
@@ -41,7 +42,12 @@ class KarakaPipelineOrchestrator:
         self.graph_store = graph_store
         self.svts_generator = svts_generator
 
-    def process_clause(self, clause_payload: Dict[str, Any], candidate_sutras: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def process_clause(
+        self,
+        clause_payload: Dict[str, Any],
+        candidate_sutras: List[Dict[str, Any]],
+        pocket: Optional[ContextPocket] = None,
+    ) -> Dict[str, Any]:
         raw = self.mapper.map_clause(clause_payload, candidate_sutras)
         pred_spec = raw["predicate"]
         pred_span = CitationSpan.from_dict(pred_spec["citation_span"])
@@ -104,7 +110,7 @@ class KarakaPipelineOrchestrator:
 
             for nid, node in committed_nodes.items():
                 self.registry.mark_verified(nid)
-                self.graph_store.upsert_node(tx, node)
+                self.graph_store.upsert_node(tx, node, pocket=pocket, memory_tier="PRAMA")
 
             now_iso = datetime.now(timezone.utc).isoformat()
             for edge in report["committed_edges"]:
@@ -124,6 +130,8 @@ class KarakaPipelineOrchestrator:
                         "citation_span": edge["citation_span"].__dict__,
                         "validated_at": now_iso,
                     },
+                    pocket=pocket,
+                    memory_tier="PRAMA",
                 )
 
             if report["rejected_edges"]:
@@ -142,3 +150,38 @@ class KarakaPipelineOrchestrator:
         except Exception:
             self.graph_store.rollback_tx(tx)
             raise
+
+    def answer_on_demand(
+        self,
+        clause_id: str,
+        pocket: ContextPocket,
+        fetcher: Any,
+        source_url: str,
+        corpus_id: str,
+        candidate_sutras: List[Dict[str, Any]],
+        min_edges: int = 1,
+    ) -> Dict[str, Any]:
+        """Checks pocket first; on miss, fetches verified source, validates, stores, and queries."""
+        sub = self.graph_store.query_pocket(pocket, memory_tier="PRAMA")
+        fetched = False
+        if sub.number_of_edges() < min_edges:
+            doc_data = fetcher.fetch(source_url, corpus_id, pocket)
+            if hasattr(self.validator.corpus_store, "register_lines"):
+                self.validator.corpus_store.register_lines(corpus_id, doc_data["lines"], doc_data["sha256"])
+            self.process_clause(
+                {"clause_id": clause_id, "tokens": doc_data["lines"][0], "source_hash": doc_data["sha256"]},
+                candidate_sutras,
+                pocket=pocket,
+            )
+            sub = self.graph_store.query_pocket(pocket, memory_tier="PRAMA")
+            fetched = True
+
+        svts = SVTSGenerator(TypeRegistry(), NetworkXMicroReader(sub))
+        seeds = [n for n, d in sub.nodes(data=True) if d.get("label") == "PredicateNode"]
+        tasks = [svts.synthesize_task(f"JIT_{clause_id}_{i}", s, target_hops=2) for i, s in enumerate(seeds)]
+        return {
+            "pocket_key": pocket.key(),
+            "fetched_on_demand": fetched,
+            "edge_count": sub.number_of_edges(),
+            "svts_tasks": tasks,
+        }
