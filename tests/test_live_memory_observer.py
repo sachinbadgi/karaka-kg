@@ -15,5 +15,6 @@ def test_live_memory_html_generation(tmp_path: Path):
     assert "bhu_loka/ayodhya|treta_yuga/14_years|context" in text
     assert "ikshvaku_dharma" in text
     assert "sahadharmini_dharma" in text
+    assert "modern_constitutional_autonomy" in text
     assert "POPULATE_SKP_AND_PARAMPARA" in text
     assert "14-year Vanavasa" in text

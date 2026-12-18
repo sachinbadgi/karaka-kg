@@ -316,6 +316,57 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
         f"- Graph Theory Coverage: unified={cov_sita['is_unified']}, coverage={cov_sita['coverage_ratio']}, steiner_edges={cov_sita['steiner_edge_count']}"
     )
     snapshots.append(snapshot_state(store, list(events), response=sita_answer))
+
+    # 7. MODERN_DAY_COUNTERFACTUAL: Present-day (kali_yuga/contemporary) pocket isolation & norms
+    modern_pocket = ContextPocket(
+        sthala="bhu_loka/modern_india",
+        kala="kali_yuga/contemporary",
+        patra="rama_and_sita",
+        parampara="modern_constitutional_autonomy",
+    )
+    assert store.query_pocket(modern_pocket).number_of_edges() == 0
+    tx4 = store.begin_tx()
+    store.merge_subgraph(
+        tx4,
+        build_kg(
+            nodes=[
+                {"id": "Pred_Modern_Decision", "label": "PredicateNode", "lemma": "decision", "citation_span": span},
+                {"id": "Modern_India", "label": "NominalNode", "lemma": "ModernIndia", "citation_span": span},
+                {"id": "Kali_Yuga_Contemporary", "label": "NominalNode", "lemma": "KaliYugaContemporary", "citation_span": span},
+                {"id": "MutualConsent", "label": "NominalNode", "lemma": "MutualConsent", "citation_span": span},
+                {"id": "IndividualAutonomy", "label": "NominalNode", "lemma": "IndividualAutonomy", "citation_span": span},
+            ],
+            edges=[
+                {"source": "Pred_Modern_Decision", "target": "Modern_India", "rel_type": "HAS_KARAKA", "role": "ADHIKARANA", "verification_status": "VERIFIED", "citation_span": span},
+                {"source": "Pred_Modern_Decision", "target": "Kali_Yuga_Contemporary", "rel_type": "HAS_KARAKA", "role": "ADHIKARANA", "verification_status": "VERIFIED", "citation_span": span},
+                {"source": "Pred_Modern_Decision", "target": "MutualConsent", "rel_type": "HAS_KARAKA", "role": "KARANA", "verification_status": "VERIFIED", "citation_span": span},
+                {"source": "MutualConsent", "target": "IndividualAutonomy", "rel_type": "HAS_SAMBANDHA", "role": "SAMBANDHA", "verification_status": "VERIFIED", "citation_span": span},
+            ],
+        ),
+        g_macro,
+        pocket=modern_pocket,
+        memory_tier="PRAMA",
+    )
+    store.commit_tx(tx4)
+    modern_sub = store.query_pocket(modern_pocket)
+    cov_modern = compute_query_coverage_subgraph(
+        modern_sub,
+        ["Pred_Modern_Decision", "Modern_India", "Kali_Yuga_Contemporary", "MutualConsent", "IndividualAutonomy"],
+        top_k=8,
+    )
+    events.append({
+        "stage": "7. MODERN_DAY_COUNTERFACTUAL",
+        "detail": f"kali_yuga/contemporary + modern_constitutional_autonomy (0 leakage; Unified={cov_modern['is_unified']}, Coverage={cov_modern['coverage_ratio']})",
+    })
+    modern_answer = (
+        "Question 3 (Present-Day Counterfactual): What changes if the same situation arises today (kali_yuga/contemporary)?\n\n"
+        "Answer (ContextPocket Isolation + Modern Norms):\n"
+        "- Pocket Isolation: Treta Yuga Ikshvaku & Sahadharmini Dharma norms remain quarantined in treta_yuga (0 leakage into kali_yuga/contemporary).\n"
+        "- Modern Sthala/Kala/Parampara: bhu_loka/modern_india | kali_yuga/contemporary | modern_constitutional_autonomy.\n"
+        "- Decision: Under IndividualAutonomy & MutualConsent, parental command cannot compel a 14-year forest exile or spousal accompaniment; any relocation requires mutual adult consent.\n"
+        f"- Graph Theory Coverage: unified={cov_modern['is_unified']}, coverage={cov_modern['coverage_ratio']}, steiner_edges={cov_modern['steiner_edge_count']}"
+    )
+    snapshots.append(snapshot_state(store, list(events), response=modern_answer))
     return render_live_html(snapshots, out_path=out_path)
 
 
