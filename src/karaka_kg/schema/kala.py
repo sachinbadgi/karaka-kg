@@ -8,15 +8,35 @@ from typing import Any, Dict, List, Literal, Tuple
 KalaPhase = Literal["BHUTA", "VARTAMANA", "BHAVISYA"]
 YugaName = Literal["SATYA_YUGA", "TRETA_YUGA", "DVAPARA_YUGA", "KALI_YUGA"]
 
+TOTAL_DHARMA_PADAS = 4  # Manusmṛti 1.81: catuṣpād dharma
 YUGA_CYCLE: Tuple[str, ...] = ("SATYA_YUGA", "TRETA_YUGA", "DVAPARA_YUGA", "KALI_YUGA")
-YUGA_PROFILES: Dict[str, Dict[str, Any]] = {
-    "SATYA_YUGA": {"dharma_padas": 4, "dharma_ratio": 1.00, "apaddharma_urgency": 0.25, "smrti_authority": "MANU", "min_witness_depth": 1},
-    "TRETA_YUGA": {"dharma_padas": 3, "dharma_ratio": 0.75, "apaddharma_urgency": 0.50, "smrti_authority": "GAUTAMA", "min_witness_depth": 1},
-    "DVAPARA_YUGA": {"dharma_padas": 2, "dharma_ratio": 0.50, "apaddharma_urgency": 0.75, "smrti_authority": "SANKHA_LIKHITA", "min_witness_depth": 2},
-    "KALI_YUGA": {"dharma_padas": 1, "dharma_ratio": 0.25, "apaddharma_urgency": 1.00, "smrti_authority": "PARASARA", "min_witness_depth": 2},
+_YUGA_SCRIPTURAL_FACTS: Dict[str, Tuple[int, str, str, str]] = {
+    "SATYA_YUGA": (4, "MANU", "SATTVA", "COSMIC_DEFIANCE"),
+    "TRETA_YUGA": (3, "GAUTAMA", "SATTVA_RAJAS", "ROYAL_ABHIMANA"),
+    "DVAPARA_YUGA": (2, "SANKHA_LIKHITA", "RAJAS_TAMAS", "LOBHA_RIVALRY"),
+    "KALI_YUGA": (1, "PARASARA", "TAMAS_RAJAS", "INSTITUTIONAL_ASATYA"),
 }
-# Yoga Sūtra 3.13-3.16: Pariṇāma-traya across Bhūta (atīta), Vartamāna, and Bhaviṣya (anāgata)
-KALA_PHASE_WEIGHT: Dict[str, float] = {"BHUTA": 1.25, "VARTAMANA": 1.50, "BHAVISYA": 1.25}
+
+
+def build_yuga_profile(yuga: str) -> Dict[str, Any]:
+    """Derives all Yuga metrics directly from Manusmṛti 1.81-86 pāda count (no arbitrary constants)."""
+    padas, authority, guna, vikara = _YUGA_SCRIPTURAL_FACTS[yuga]
+    dharma_ratio = padas / TOTAL_DHARMA_PADAS
+    return {
+        "dharma_padas": padas,
+        "dharma_ratio": dharma_ratio,
+        "adharma_share": 1.0 - dharma_ratio,
+        "friction_multiplier": round(TOTAL_DHARMA_PADAS / padas, 4),
+        "min_witness_depth": 1 if dharma_ratio > 0.5 else 2,
+        "smrti_authority": authority,
+        "dominant_guna": guna,
+        "dominant_vikara": vikara,
+    }
+
+
+YUGA_PROFILES: Dict[str, Dict[str, Any]] = {y: build_yuga_profile(y) for y in YUGA_CYCLE}
+# Yoga Sūtra 3.13-3.16: Pariṇāma-traya across Bhūta, Vartamāna, and Bhaviṣya
+KALA_PHASE_WEIGHT: Dict[str, float] = {p: 1.0 for p in ("BHUTA", "VARTAMANA", "BHAVISYA")}
 
 
 @dataclass(frozen=True)
@@ -42,9 +62,10 @@ def evaluate_trikala_timeline(
     horizon: TriKalaHorizon,
     coverage_fn: Any,
 ) -> Dict[str, Any]:
-    """Caraka 11.25 tri-kālā Yukti: integrates Bhūta, Vartamāna, Bhaviṣya + Manusmṛti 1.85 Yuga scaling."""
+    """Caraka 11.25 tri-kālā Yukti + Manusmṛti 1.85 Yuga scaling + Caraka Śārīra 1.102 Prajñāparādha divergence."""
     yuga_meta = YUGA_PROFILES[horizon.yuga]
     req_depth = int(yuga_meta["min_witness_depth"])
+    friction_mult = float(yuga_meta["friction_multiplier"])
     phase_reports: Dict[str, Dict[str, Any]] = {}
     all_inhibited: set[str] = set()
     net_scores: Dict[str, float] = {}
@@ -54,15 +75,18 @@ def evaluate_trikala_timeline(
         sub = store.query_patra_adhikaras(patra, sthala=sthala, kala=epoch)
         seeds = list(sub.nodes())
         cov = coverage_fn(sub, seeds, min_witness_depth=req_depth) if seeds else {"norm_scores": {}, "inhibited_nodes": [], "shallow_edges": []}
-        w = KALA_PHASE_WEIGHT[phase]
-        scaled = {k: round(v * w, 4) for k, v in cov.get("norm_scores", {}).items()}
-        for k, v in scaled.items():
-            net_scores[k] = round(net_scores.get(k, 0.0) + v, 4)
+        for k, v in cov.get("norm_scores", {}).items():
+            net_scores[k] = round(net_scores.get(k, 0.0) + float(v), 4)
         all_inhibited.update(cov.get("inhibited_nodes", []))
         all_shallow.extend(cov.get("shallow_edges", []))
-        phase_reports[phase] = {"epoch": epoch, "nodes": sub.number_of_nodes(), "edges": sub.number_of_edges(), "scores": scaled}
+        phase_reports[phase] = {"epoch": epoch, "nodes": sub.number_of_nodes(), "edges": sub.number_of_edges(), "scores": cov.get("norm_scores", {})}
 
     recommended = sorted([(k, v) for k, v in net_scores.items() if k not in all_inhibited and v > 0], key=lambda kv: kv[1], reverse=True)
+    top_dharma = recommended[0][1] if recommended else 0.0
+    prajnaparadha_friction = {
+        node: round(max(0.0, top_dharma - net_scores.get(node, 0.0)) * friction_mult, 4)
+        for node in sorted(all_inhibited)
+    }
     return {
         "yuga": horizon.yuga,
         "yuga_profile": yuga_meta,
@@ -70,6 +94,7 @@ def evaluate_trikala_timeline(
         "next_yuga": horizon.next_yuga(),
         "phases": phase_reports,
         "inhibited_nodes": sorted(all_inhibited),
+        "prajnaparadha_friction": prajnaparadha_friction,
         "shallow_edges": all_shallow,
         "meets_yuga_depth": len(all_shallow) == 0,
         "net_trikala_scores": net_scores,

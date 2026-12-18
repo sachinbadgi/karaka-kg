@@ -10,8 +10,10 @@ from karaka_kg.store.graph_store import InMemoryGraphStore
 
 def test_yuga_cycle_dharma_step_down_and_authorities() -> None:
     assert [YUGA_PROFILES[y]["dharma_padas"] for y in ("SATYA_YUGA", "TRETA_YUGA", "DVAPARA_YUGA", "KALI_YUGA")] == [4, 3, 2, 1]
+    assert [YUGA_PROFILES[y]["friction_multiplier"] for y in ("SATYA_YUGA", "TRETA_YUGA", "DVAPARA_YUGA", "KALI_YUGA")] == [1.0, 1.3333, 2.0, 4.0]
     assert YUGA_PROFILES["TRETA_YUGA"]["smrti_authority"] == "GAUTAMA"
     assert YUGA_PROFILES["KALI_YUGA"]["smrti_authority"] == "PARASARA"
+    assert YUGA_PROFILES["KALI_YUGA"]["dominant_vikara"] == "INSTITUTIONAL_ASATYA"
     assert YUGA_PROFILES["KALI_YUGA"]["min_witness_depth"] == 2
 
     h = TriKalaHorizon("KALI_YUGA", "past", "present", "future")
@@ -77,6 +79,7 @@ def test_trikala_bhuta_vartamana_bhavisya_propagates_future_badha() -> None:
     assert report["yuga_profile"]["dharma_padas"] == 2
     assert report["meets_yuga_depth"] is True
     assert "Refuse_War_Retreat_To_Forest" in report["inhibited_nodes"]
+    assert report["prajnaparadha_friction"]["Refuse_War_Retreat_To_Forest"] > 0.0
     rec_names = [name for name, _ in report["recommended_actions"]]
     assert "Fight_Dharma_Yuddha" in rec_names
     assert "Refuse_War_Retreat_To_Forest" not in rec_names
