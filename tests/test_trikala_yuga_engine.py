@@ -1,0 +1,82 @@
+"""Tests for scriptural Tri-Kāla (Yoga Sūtra 3.13-3.16, Caraka 11.25) & Chatur-Yuga engine."""
+
+from __future__ import annotations
+
+from karaka_kg.schema.kala import TriKalaHorizon, YUGA_PROFILES, evaluate_trikala_timeline
+from karaka_kg.schema.models import ContextPocket, TypeRegistry
+from karaka_kg.store.graph_engine import build_kg, compute_query_coverage_subgraph
+from karaka_kg.store.graph_store import InMemoryGraphStore
+
+
+def test_yuga_cycle_dharma_step_down_and_authorities() -> None:
+    assert [YUGA_PROFILES[y]["dharma_padas"] for y in ("SATYA_YUGA", "TRETA_YUGA", "DVAPARA_YUGA", "KALI_YUGA")] == [4, 3, 2, 1]
+    assert YUGA_PROFILES["TRETA_YUGA"]["smrti_authority"] == "GAUTAMA"
+    assert YUGA_PROFILES["KALI_YUGA"]["smrti_authority"] == "PARASARA"
+    assert YUGA_PROFILES["KALI_YUGA"]["min_witness_depth"] == 2
+
+    h = TriKalaHorizon("KALI_YUGA", "past", "present", "future")
+    assert h.prior_yugas() == ["SATYA_YUGA", "TRETA_YUGA", "DVAPARA_YUGA"]
+    assert h.next_yuga() == "SATYA_YUGA"
+
+
+def test_trikala_bhuta_vartamana_bhavisya_propagates_future_badha() -> None:
+    store = InMemoryGraphStore()
+    g_macro = TypeRegistry()
+    span = {"corpus_id": "mahabharata_trikala", "line_range": "1", "token_start": 0, "token_end": 0}
+    horizon = TriKalaHorizon(
+        yuga="DVAPARA_YUGA",
+        bhuta_epoch="dvapara_yuga/udyoga_parva",
+        vartamana_epoch="dvapara_yuga/kurukshetra_day1",
+        bhavisya_epoch="dvapara_yuga/post_war_consequence",
+    )
+
+    tx = store.begin_tx()
+    # Corroborate twice to satisfy DVAPARA_YUGA min_witness_depth=2
+    for _ in range(2):
+        # BHUTA (Past): Diplomacy exhausted
+        p_past = ContextPocket(sthala="bhu_loka/kurukshetra", kala=horizon.bhuta_epoch, patra="arjuna", adhikara="udyoga_diplomacy")
+        store.merge_subgraph(tx, build_kg(
+            nodes=[
+                {"id": "Pred_Past", "label": "PredicateNode", "lemma": "yatate", "citation_span": span},
+                {"id": "Prior_Peace_Missions_Exhausted", "label": "NominalNode", "lemma": "PeaceExhausted", "citation_span": span},
+            ],
+            edges=[{"source": "Pred_Past", "target": "Prior_Peace_Missions_Exhausted", "rel_type": "HAS_KARAKA", "role": "APADANA", "salience": 1.0, "dharma_scope": "SADHARANA", "purusartha": "DHARMA", "citation_span": span}],
+        ), g_macro, pocket=p_past, memory_tier="PRAMA")
+
+        # VARTAMANA (Present): Fight_Dharma_Yuddha vs Refuse_War_Retreat_To_Forest
+        p_now = ContextPocket(sthala="bhu_loka/kurukshetra", kala=horizon.vartamana_epoch, patra="arjuna", adhikara="kshatriya_present")
+        store.merge_subgraph(tx, build_kg(
+            nodes=[
+                {"id": "Pred_Now", "label": "PredicateNode", "lemma": "yudhyate", "citation_span": span},
+                {"id": "Fight_Dharma_Yuddha", "label": "NominalNode", "lemma": "DharmaYuddha", "citation_span": span},
+                {"id": "Refuse_War_Retreat_To_Forest", "label": "NominalNode", "lemma": "Retreat", "citation_span": span},
+            ],
+            edges=[
+                {"source": "Pred_Now", "target": "Fight_Dharma_Yuddha", "rel_type": "HAS_KARAKA", "role": "KARMA", "salience": 1.0, "dharma_scope": "SVADHARMA", "purusartha": "DHARMA", "citation_span": span},
+                {"source": "Pred_Now", "target": "Refuse_War_Retreat_To_Forest", "rel_type": "HAS_KARAKA", "role": "KARMA", "salience": 1.0, "dharma_scope": "SVADHARMA", "purusartha": "KAMA", "citation_span": span},
+            ],
+        ), g_macro, pocket=p_now, memory_tier="PRAMA")
+
+        # BHAVISYA (Future consequence): Retreat causes Adharma victory -> Bādha veto propagates backward
+        p_fut = ContextPocket(sthala="bhu_loka/kurukshetra", kala=horizon.bhavisya_epoch, patra="arjuna", adhikara="lokasamgraha_foresight")
+        store.merge_subgraph(tx, build_kg(
+            nodes=[
+                {"id": "Pred_Fut", "label": "PredicateNode", "lemma": "bhavisyati", "citation_span": span},
+                {"id": "Uphold_Lokasamgraha", "label": "NominalNode", "lemma": "Lokasamgraha", "citation_span": span},
+                {"id": "Refuse_War_Retreat_To_Forest", "label": "NominalNode", "lemma": "Retreat", "citation_span": span},
+            ],
+            edges=[
+                {"source": "Pred_Fut", "target": "Uphold_Lokasamgraha", "rel_type": "HAS_KARAKA", "role": "SAMPRADANA", "salience": 1.0, "dharma_scope": "APADDHARMA", "purusartha": "DHARMA", "citation_span": span},
+                {"source": "Pred_Fut", "target": "Refuse_War_Retreat_To_Forest", "rel_type": "HAS_KARAKA", "role": "KARMA", "polarity": "INHIBITORY", "salience": 1.0, "dharma_scope": "APADDHARMA", "purusartha": "DHARMA", "citation_span": span},
+            ],
+        ), g_macro, pocket=p_fut, memory_tier="PRAMA")
+    store.commit_tx(tx)
+
+    report = evaluate_trikala_timeline(store, "arjuna", "bhu_loka/kurukshetra", horizon, compute_query_coverage_subgraph)
+    assert report["yuga"] == "DVAPARA_YUGA"
+    assert report["yuga_profile"]["dharma_padas"] == 2
+    assert report["meets_yuga_depth"] is True
+    assert "Refuse_War_Retreat_To_Forest" in report["inhibited_nodes"]
+    rec_names = [name for name, _ in report["recommended_actions"]]
+    assert "Fight_Dharma_Yuddha" in rec_names
+    assert "Refuse_War_Retreat_To_Forest" not in rec_names
