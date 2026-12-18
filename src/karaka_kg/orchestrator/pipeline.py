@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional, Protocol, Tuple
 
 from karaka_kg.schema.models import CitationSpan, ContextPocket, MemoryTier, RegisteredNode, TypeRegistry
 from karaka_kg.schema.registry import NodeRegistry
-from karaka_kg.store.graph_engine import compute_query_coverage_subgraph
+from karaka_kg.store.graph_engine import compute_query_coverage_subgraph, evaluate_pratipaksa
 from karaka_kg.svts.generator import NetworkXMicroReader, SVTSGenerator, SVTSTask
 from karaka_kg.validator.karaka_rules import KarakaValidator
 
@@ -153,45 +153,39 @@ class KarakaPipelineOrchestrator:
             raise
 
     def answer_on_demand(
-        self,
-        clause_id: str,
-        pocket: ContextPocket,
-        fetcher: Any,
-        source_url: str,
-        corpus_id: str,
-        candidate_sutras: List[Dict[str, Any]],
-        min_edges: int = 1,
-        min_witness_depth: int = 1,
-        corroboration_sources: Optional[List[Tuple[str, str]]] = None,
-        inherit_samanya: bool = False,
+        self, clause_id: str, pocket: ContextPocket, fetcher: Any, source_url: str, corpus_id: str,
+        candidate_sutras: List[Dict[str, Any]], min_edges: int = 1, min_witness_depth: int = 1,
+        corroboration_sources: Optional[List[Tuple[str, str]]] = None, inherit_samanya: bool = False,
+        expected_roles: Tuple[str, ...] = (), desacara_sources: Optional[List[Tuple[str, str]]] = None,
     ) -> Dict[str, Any]:
-        """Checks pocket first; on miss or shallow witness depth, fetches, validates, and deepens."""
-        q_kw: Dict[str, Any] = {"memory_tier": "PRAMA"}
-        if inherit_samanya:
-            q_kw["inherit_samanya"] = True
+        """Nyāya Saṁśaya -> Parīkṣā -> Nirṇaya: fetches on miss, shallow depth, missing Deśācāra, or Anupalabdhi."""
+        q_kw: Dict[str, Any] = {"memory_tier": "PRAMA", **({"inherit_samanya": True} if inherit_samanya else {})}
         sub = self.graph_store.query_pocket(pocket, **q_kw)
-        fetched = False
-        corroboration_fetches = 0
+        fetched, corroboration_fetches, desacara_fetches = False, 0, 0
 
-        def _ingest(cid: str, url: str, corp: str) -> None:
-            doc_data = fetcher.fetch(url, corp, pocket)
+        def _ingest(cid: str, url: str, corp: str, pkt: ContextPocket = pocket, tier: str = "APTA_VAKYA") -> None:
+            doc_data = fetcher.fetch(url, corp, pkt, source_tier=tier) if "source_tier" in getattr(fetcher.fetch, "__code__", type("", (), {"co_varnames": ()})()).co_varnames else fetcher.fetch(url, corp, pkt)
             if hasattr(self.validator.corpus_store, "register_lines"):
                 self.validator.corpus_store.register_lines(corp, doc_data["lines"], doc_data["sha256"])
-            self.process_clause(
-                {"clause_id": cid, "tokens": doc_data["lines"][0], "source_hash": doc_data["sha256"]},
-                candidate_sutras,
-                pocket=pocket,
-            )
+            self.process_clause({"clause_id": cid, "tokens": doc_data["lines"][0], "source_hash": doc_data["sha256"]}, candidate_sutras, pocket=pkt)
 
         if sub.number_of_edges() < min_edges:
             _ingest(clause_id, source_url, corpus_id)
             sub = self.graph_store.query_pocket(pocket, **q_kw)
             fetched = True
 
+        if desacara_sources:
+            des_pkt = ContextPocket(pocket.sthala, pocket.kala, pocket.patra, pocket.parampara, pocket.adhikara, norm_origin="DESACARA")
+            if self.graph_store.query_pocket(des_pkt).number_of_edges() == 0:
+                for idx, (d_url, d_corp) in enumerate(desacara_sources):
+                    _ingest(f"{clause_id}_DES_{idx}", d_url, d_corp, pkt=des_pkt, tier="LOKA_PRAVADA")
+                    desacara_fetches += 1
+
+        doubts = self.detect_anupalabdhi_samsaya(pocket, expected_roles, persist=True) if expected_roles else []
         seeds = [n for n, d in sub.nodes(data=True) if d.get("label") == "PredicateNode"]
-        cov = compute_query_coverage_subgraph(sub, seeds, min_witness_depth=min_witness_depth) if seeds else {"meets_depth": True, "shallow_edges": [], "norm_scores": {}}
+        cov = compute_query_coverage_subgraph(sub, seeds, min_witness_depth=min_witness_depth) if seeds else {"meets_depth": True, "is_complete": True, "shallow_edges": [], "norm_scores": {}}
         for idx, (extra_url, extra_corp) in enumerate(corroboration_sources or []):
-            if cov.get("meets_depth", True):
+            if cov.get("is_complete", cov.get("meets_depth", True)):
                 break
             _ingest(f"{clause_id}_CORR_{idx}", extra_url, extra_corp)
             corroboration_fetches += 1
@@ -199,15 +193,68 @@ class KarakaPipelineOrchestrator:
             seeds = [n for n, d in sub.nodes(data=True) if d.get("label") == "PredicateNode"]
             cov = compute_query_coverage_subgraph(sub, seeds, min_witness_depth=min_witness_depth) if seeds else cov
 
-        svts = SVTSGenerator(TypeRegistry(), NetworkXMicroReader(sub))
-        tasks = [svts.synthesize_task(f"JIT_{clause_id}_{i}", s, target_hops=2) for i, s in enumerate(seeds)]
+        tasks = [SVTSGenerator(TypeRegistry(), NetworkXMicroReader(sub)).synthesize_task(f"JIT_{clause_id}_{i}", s, target_hops=2) for i, s in enumerate(seeds)]
         return {
-            "pocket_key": pocket.key(),
-            "fetched_on_demand": fetched,
-            "corroboration_fetches": corroboration_fetches,
-            "edge_count": sub.number_of_edges(),
-            "meets_depth": cov.get("meets_depth", True),
-            "shallow_edges": cov.get("shallow_edges", []),
-            "norm_scores": cov.get("norm_scores", {}),
-            "svts_tasks": tasks,
+            "pocket_key": pocket.key(), "fetched_on_demand": fetched, "corroboration_fetches": corroboration_fetches,
+            "desacara_fetches": desacara_fetches, "edge_count": sub.number_of_edges(),
+            "meets_depth": cov.get("meets_depth", True), "is_complete": cov.get("is_complete", True),
+            "samsaya_doubts": doubts, "pratipaksa_passed": all(evaluate_pratipaksa(sub, s)["passes_tarka"] for s in seeds),
+            "shallow_edges": cov.get("shallow_edges", []), "norm_scores": cov.get("norm_scores", {}), "svts_tasks": tasks,
         }
+
+    def detect_anupalabdhi_samsaya(self, pocket: ContextPocket, expected_roles: Tuple[str, ...], persist: bool = False) -> List[Dict[str, Any]]:
+        """Nyāya Anupalabdhi: flags PredicateNodes missing expected Kāraka witnesses as structured Saṁśaya."""
+        sub = self.graph_store.query_pocket(pocket, memory_tier="PRAMA")
+        doubts: List[Dict[str, Any]] = []
+        tx = self.graph_store.begin_tx() if persist else None
+        try:
+            for nid, nd in sub.nodes(data=True):
+                if nd.get("label") != "PredicateNode":
+                    continue
+                present_roles = {str(ed.get("role", "")) for _, _, ed in sub.out_edges(nid, data=True)}
+                missing = [r for r in expected_roles if r not in present_roles]
+                if missing:
+                    doubts.append({"predicate_id": nid, "pocket_key": pocket.key(), "memory_tier": "SAMSAYA", "missing_roles": missing})
+                    if tx is not None:
+                        for role in missing:
+                            dst_id = f"ANUPALABDHI:{role}"
+                            self.graph_store.upsert_node(tx, RegisteredNode(node_id=dst_id, label="NominalNode", natural_key={"role": role}, properties={"surface_form": f"Missing {role}", "citation_span": nd.get("citation_span")}), pocket=pocket, memory_tier="SAMSAYA")
+                            self.graph_store.upsert_edge(tx, "HAS_KARAKA", nid, dst_id, {"role": role}, pocket=pocket, memory_tier="SAMSAYA")
+            if tx is not None:
+                self.graph_store.commit_tx(tx)
+        except Exception:
+            if tx is not None:
+                self.graph_store.rollback_tx(tx)
+            raise
+        return doubts
+
+    def assimilate_vyapti_to_samanya(self, min_pockets: int = 2) -> List[Dict[str, Any]]:
+        """Nididhyāsana / Vyāpti-Graha: promotes counter-example-free cross-pocket PRAMA invariants to Sāmānya."""
+        g = getattr(self.graph_store, "graph", None)
+        if g is None:
+            return []
+        buckets: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
+        for u, v, d in g.edges(data=True):
+            if d.get("memory_tier") != "PRAMA":
+                continue
+            key = (str(g.nodes[u].get("lemma", "")), str(d.get("role", "")), str(g.nodes[v].get("lemma", "")))
+            entry = buckets.setdefault(key, {"pockets": set(), "targets": set(), "span": g.nodes[u].get("citation_span")})
+            entry["pockets"].add(str(d.get("pocket_key", "")))
+            entry["targets"].add(v)
+        promoted: List[Dict[str, Any]] = []
+        samanya = ContextPocket()
+        tx = self.graph_store.begin_tx()
+        try:
+            for pat, info in buckets.items():
+                if len(info["pockets"]) >= min_pockets and all(evaluate_pratipaksa(g, t)["passes_tarka"] for t in info["targets"]):
+                    pid, nid = f"VYAPTI_P:{pat[0]}:{pat[1]}", f"VYAPTI_N:{pat[2]}"
+                    span = info["span"] or {"corpus_id": "vyapti_samanya"}
+                    self.graph_store.upsert_node(tx, RegisteredNode(pid, "PredicateNode", {"vyapti": pat[0]}, {"lemma": pat[0], "citation_span": span}), pocket=samanya, memory_tier="SAMSKARA")
+                    self.graph_store.upsert_node(tx, RegisteredNode(nid, "NominalNode", {"vyapti": pat[2]}, {"lemma": pat[2], "citation_span": span}), pocket=samanya, memory_tier="SAMSKARA")
+                    self.graph_store.upsert_edge(tx, "HAS_KARAKA", pid, nid, {"role": pat[1], "exemplified_by": sorted(info["targets"])}, pocket=samanya, memory_tier="SAMSKARA")
+                    promoted.append({"pattern": pat, "pockets": len(info["pockets"]), "exemplars": sorted(info["targets"])})
+            self.graph_store.commit_tx(tx)
+        except Exception:
+            self.graph_store.rollback_tx(tx)
+            raise
+        return promoted

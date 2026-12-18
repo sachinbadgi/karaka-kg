@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Sequence, Tuple, Union
 import networkx as nx
-from karaka_kg.schema.models import DHARMA_SCOPE_WEIGHT, PURUSARTHA_WEIGHT
+from karaka_kg.schema.models import DHARMA_SCOPE_WEIGHT, PRAMANA_WEIGHT, PURUSARTHA_WEIGHT
 
 
 class CycleDetectedError(ValueError):
@@ -80,11 +80,16 @@ def compute_query_coverage_subgraph(
         return {"is_unified": False, "coverage_ratio": 0.0, "steiner_nodes": [], "pagerank_top": [], "badha_vetoes": [], "norm_scores": {}, "shallow_edges": [], "meets_depth": False}
     pos_g = nx.DiGraph()
     pos_g.add_nodes_from(g.nodes(data=True))
-    badha_vetoes, shallow_edges = [], []
+    badha_vetoes, shallow_edges, samsaya_edges, vikalpa_edges = [], [], [], []
     norm_scores: Dict[str, float] = {}
     for u, v, d in g.edges(data=True):
         sal, w_cnt = float(d.get("salience", 1.0)), int(d.get("witness_count", 1))
-        d_w = DHARMA_SCOPE_WEIGHT.get(str(d.get("dharma_scope", "SVADHARMA")), 1.0) * PURUSARTHA_WEIGHT.get(str(d.get("purusartha", "ARTHA")), 1.0)
+        p_w = PRAMANA_WEIGHT.get(str(d.get("pramana_type", "APTA_VAKYA")), 1.0)
+        d_w = DHARMA_SCOPE_WEIGHT.get(str(d.get("dharma_scope", "SVADHARMA")), 1.0) * PURUSARTHA_WEIGHT.get(str(d.get("purusartha", "ARTHA")), 1.0) * p_w
+        if d.get("memory_tier") == "SAMSAYA":
+            samsaya_edges.append((u, v, str(d.get("role", "ANUPALABDHI"))))
+        if d.get("memory_tier") == "VIKALPA":
+            vikalpa_edges.append((u, v, str(d.get("role", "VIKALPA"))))
         if d.get("polarity") == "INHIBITORY" or sal < 0:
             badha_vetoes.append((u, v, round(abs(sal) * w_cnt * d_w, 4)))
             norm_scores[v] = round(norm_scores.get(v, 0.0) - abs(sal) * w_cnt * d_w, 4)
@@ -113,4 +118,19 @@ def compute_query_coverage_subgraph(
         "norm_scores": norm_scores,
         "shallow_edges": shallow_edges,
         "meets_depth": len(shallow_edges) == 0,
+        "samsaya_edges": samsaya_edges,
+        "has_unresolved_doubt": len(samsaya_edges) > 0,
+        "vikalpa_edges": vikalpa_edges,
+        "has_vikalpa_ungrounded": len(vikalpa_edges) > 0,
+        "is_complete": (len(reachable_seeds) == len(seed_nodes)) and not shallow_edges and not samsaya_edges and not vikalpa_edges,
     }
+
+
+def evaluate_pratipaksa(g: nx.DiGraph, candidate_node_id: str) -> Dict[str, Any]:
+    """Nyāya Tarka / Yoga Sūtra 2.33 Pratipakṣa stress-test on counter-claims targeting a candidate."""
+    counters = [
+        (u, d.get("memory_tier", "PRAMA"), d.get("polarity", "POSITIVE"))
+        for u, v, d in g.edges(data=True)
+        if v == candidate_node_id and (d.get("polarity") == "INHIBITORY" or d.get("memory_tier") in ("SAMSAYA", "VIKALPA"))
+    ]
+    return {"candidate_id": candidate_node_id, "counter_claims": counters, "counter_claim_count": len(counters), "passes_tarka": len(counters) == 0}

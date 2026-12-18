@@ -1,0 +1,86 @@
+harness_version: "1.0"
+framework: "eog-paninian-dual-graph"
+domain: "maharashtra-pune-sangli-farmland-search"
+snapshot_ref: "examples/pune_sangli_kg_snapshot.json"
+
+dimensions:
+  macro_schema:
+    ontology_ref: "schemas/karaka_macro_v1.yaml"
+    strict_type_check: true
+  micro_store:
+    backend: "networkx-prama-lpg"
+    idempotency_key: "sha256_natural_key"
+    min_witness_depth: 2
+  svts:
+    min_hops: 1
+    max_hops: 4
+    require_citation_grounding: true
+    allow_cycles: false
+  validation:
+    gates: ["G1", "G2", "G3", "G4", "G5", "G6"]
+    citation_invariants: ["I1", "I2", "I3", "I4", "I5"]
+    min_confidence: 0.50
+  rl_loop:
+    model_runtime: "ollama-qwen4"
+    reward_weights:
+      accuracy: 0.50
+      schema_validity: 0.20
+      citation_grounding: 0.20
+      efficiency: 0.10
+  ux:
+    channel: "ui"
+    engine: "playwright"
+    workbench_ref: "examples/farmland_ux_workbench.html"
+    required_screens: ["CONFIGURATOR", "CORRIDOR_MAP", "SHORTLIST_CARDS", "DILIGENCE_DRAWER", "BADHA_ALERTS"]
+  personas_rbac:
+    roles: ["PrimaryBuyer", "CoBuyerMother", "LegalAdvocate", "BrokerPartner", "SystemAdmin"]
+    entitlements:
+      PrimaryBuyer: ["config:write", "shortlist:read", "diligence:read"]
+      CoBuyerMother: ["shortlist:read", "deed:approve", "diligence:read"]
+      LegalAdvocate: ["diligence:read", "diligence:signoff"]
+      BrokerPartner: ["listing:submit"]
+      SystemAdmin: ["*"]
+  app_dimensions:
+    api_contract: "openapi-v3.1"
+    persistence: "sqlite-postgis"
+    async_crawler: "queued-retry-with-captcha-fallback"
+    pii_redaction: "STRICT_PAN_AADHAAR_MASKED"
+
+state_machine:
+  initial: "AUTH_CHECK"
+  terminal: "DONE"
+  states:
+    - "AUTH_CHECK"
+    - "RBAC_ENFORCE"
+    - "INGEST"
+    - "MAP_PROPOSAL"
+    - "REPAIR_SCHEMA"
+    - "STAGE_REGISTRY"
+    - "VALIDATE_GATES"
+    - "COMMIT_MICRO"
+    - "SVTS_SYNTHESIZE"
+    - "RL_ROLLOUT"
+    - "SCORE_ORACLE"
+    - "POLICY_UPDATE"
+    - "UX_RENDER"
+    - "UX_VERIFY"
+    - "LOG_REJECTED"
+    - "ABORT_INVALID"
+    - "DONE"
+  transitions:
+    AUTH_CHECK: ["RBAC_ENFORCE", "ABORT_INVALID"]
+    RBAC_ENFORCE: ["INGEST", "ABORT_INVALID"]
+    INGEST: ["MAP_PROPOSAL"]
+    MAP_PROPOSAL: ["STAGE_REGISTRY", "REPAIR_SCHEMA"]
+    REPAIR_SCHEMA: ["STAGE_REGISTRY", "ABORT_INVALID"]
+    STAGE_REGISTRY: ["VALIDATE_GATES"]
+    VALIDATE_GATES: ["COMMIT_MICRO", "LOG_REJECTED"]
+    COMMIT_MICRO: ["SVTS_SYNTHESIZE"]
+    SVTS_SYNTHESIZE: ["RL_ROLLOUT"]
+    RL_ROLLOUT: ["SCORE_ORACLE"]
+    SCORE_ORACLE: ["POLICY_UPDATE"]
+    POLICY_UPDATE: ["UX_RENDER"]
+    UX_RENDER: ["UX_VERIFY"]
+    UX_VERIFY: ["DONE"]
+    LOG_REJECTED: ["DONE"]
+    ABORT_INVALID: ["DONE"]

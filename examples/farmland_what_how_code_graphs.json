@@ -1,0 +1,1237 @@
+{
+  "what_graph": {
+    "nodes": [
+      {
+        "id": "DOMAIN:karaka_kg_property",
+        "label": "DomainOracleRef",
+        "domain": "property_search",
+        "snapshot_ref": "examples/pune_sangli_kg_snapshot.json",
+        "kg_nodes": 286,
+        "kg_edges": 285
+      },
+      {
+        "id": "SLA:API_P95_500MS",
+        "label": "NonFunctionalSLA",
+        "metric": "p95_latency_ms",
+        "target": 500
+      },
+      {
+        "id": "SLA:REG_4_MONTHS",
+        "label": "StatutorySLA",
+        "metric": "registration_window_months",
+        "target": 4
+      },
+      {
+        "id": "PERSONA:PrimaryBuyer",
+        "label": "Persona",
+        "role": "PrimaryBuyer"
+      },
+      {
+        "id": "ENTITLEMENT:config:write",
+        "label": "Entitlement",
+        "permission": "config:write"
+      },
+      {
+        "id": "ENTITLEMENT:shortlist:read",
+        "label": "Entitlement",
+        "permission": "shortlist:read"
+      },
+      {
+        "id": "ENTITLEMENT:diligence:read",
+        "label": "Entitlement",
+        "permission": "diligence:read"
+      },
+      {
+        "id": "PERSONA:CoBuyerMother",
+        "label": "Persona",
+        "role": "CoBuyerMother"
+      },
+      {
+        "id": "ENTITLEMENT:deed:approve",
+        "label": "Entitlement",
+        "permission": "deed:approve"
+      },
+      {
+        "id": "PERSONA:LegalAdvocate",
+        "label": "Persona",
+        "role": "LegalAdvocate"
+      },
+      {
+        "id": "ENTITLEMENT:diligence:signoff",
+        "label": "Entitlement",
+        "permission": "diligence:signoff"
+      },
+      {
+        "id": "PERSONA:BrokerPartner",
+        "label": "Persona",
+        "role": "BrokerPartner"
+      },
+      {
+        "id": "ENTITLEMENT:listing:submit",
+        "label": "Entitlement",
+        "permission": "listing:submit"
+      },
+      {
+        "id": "PERSONA:SystemAdmin",
+        "label": "Persona",
+        "role": "SystemAdmin"
+      },
+      {
+        "id": "ENTITLEMENT:*",
+        "label": "Entitlement",
+        "permission": "*"
+      },
+      {
+        "id": "UX_SCREEN:CONFIGURATOR",
+        "label": "UXScreen",
+        "screen": "CONFIGURATOR"
+      },
+      {
+        "id": "UX_SCREEN:CORRIDOR_MAP",
+        "label": "UXScreen",
+        "screen": "CORRIDOR_MAP"
+      },
+      {
+        "id": "UX_SCREEN:SHORTLIST_CARDS",
+        "label": "UXScreen",
+        "screen": "SHORTLIST_CARDS"
+      },
+      {
+        "id": "UX_SCREEN:DILIGENCE_DRAWER",
+        "label": "UXScreen",
+        "screen": "DILIGENCE_DRAWER"
+      },
+      {
+        "id": "UX_SCREEN:BADHA_ALERTS",
+        "label": "UXScreen",
+        "screen": "BADHA_ALERTS"
+      },
+      {
+        "id": "JOURNEY:ConfigureSearch",
+        "label": "UserJourney"
+      },
+      {
+        "id": "JOURNEY:ExploreCorridorMap",
+        "label": "UserJourney"
+      },
+      {
+        "id": "JOURNEY:ViewShortlist",
+        "label": "UserJourney"
+      },
+      {
+        "id": "JOURNEY:InspectDiligence",
+        "label": "UserJourney"
+      },
+      {
+        "id": "JOURNEY:ApproveJointDeed",
+        "label": "UserJourney"
+      },
+      {
+        "id": "JOURNEY:SignOffTSR",
+        "label": "UserJourney"
+      },
+      {
+        "id": "JOURNEY:SubmitListing",
+        "label": "UserJourney"
+      }
+    ],
+    "edges": [
+      {
+        "src": "PERSONA:PrimaryBuyer",
+        "dst": "ENTITLEMENT:config:write",
+        "rel_type": "HAS_ENTITLEMENT"
+      },
+      {
+        "src": "PERSONA:PrimaryBuyer",
+        "dst": "ENTITLEMENT:shortlist:read",
+        "rel_type": "HAS_ENTITLEMENT"
+      },
+      {
+        "src": "PERSONA:PrimaryBuyer",
+        "dst": "ENTITLEMENT:diligence:read",
+        "rel_type": "HAS_ENTITLEMENT"
+      },
+      {
+        "src": "PERSONA:CoBuyerMother",
+        "dst": "ENTITLEMENT:shortlist:read",
+        "rel_type": "HAS_ENTITLEMENT"
+      },
+      {
+        "src": "PERSONA:CoBuyerMother",
+        "dst": "ENTITLEMENT:deed:approve",
+        "rel_type": "HAS_ENTITLEMENT"
+      },
+      {
+        "src": "PERSONA:CoBuyerMother",
+        "dst": "ENTITLEMENT:diligence:read",
+        "rel_type": "HAS_ENTITLEMENT"
+      },
+      {
+        "src": "PERSONA:LegalAdvocate",
+        "dst": "ENTITLEMENT:diligence:read",
+        "rel_type": "HAS_ENTITLEMENT"
+      },
+      {
+        "src": "PERSONA:LegalAdvocate",
+        "dst": "ENTITLEMENT:diligence:signoff",
+        "rel_type": "HAS_ENTITLEMENT"
+      },
+      {
+        "src": "PERSONA:BrokerPartner",
+        "dst": "ENTITLEMENT:listing:submit",
+        "rel_type": "HAS_ENTITLEMENT"
+      },
+      {
+        "src": "PERSONA:SystemAdmin",
+        "dst": "ENTITLEMENT:*",
+        "rel_type": "HAS_ENTITLEMENT"
+      },
+      {
+        "src": "JOURNEY:ConfigureSearch",
+        "dst": "ENTITLEMENT:config:write",
+        "rel_type": "REQUIRES_ENTITLEMENT"
+      },
+      {
+        "src": "JOURNEY:ConfigureSearch",
+        "dst": "UX_SCREEN:CONFIGURATOR",
+        "rel_type": "RENDERS_ON"
+      },
+      {
+        "src": "JOURNEY:ConfigureSearch",
+        "dst": "DOMAIN:karaka_kg_property",
+        "rel_type": "CONSULTS_DOMAIN_KG"
+      },
+      {
+        "src": "JOURNEY:ExploreCorridorMap",
+        "dst": "ENTITLEMENT:shortlist:read",
+        "rel_type": "REQUIRES_ENTITLEMENT"
+      },
+      {
+        "src": "JOURNEY:ExploreCorridorMap",
+        "dst": "UX_SCREEN:CORRIDOR_MAP",
+        "rel_type": "RENDERS_ON"
+      },
+      {
+        "src": "JOURNEY:ExploreCorridorMap",
+        "dst": "DOMAIN:karaka_kg_property",
+        "rel_type": "CONSULTS_DOMAIN_KG"
+      },
+      {
+        "src": "JOURNEY:ViewShortlist",
+        "dst": "ENTITLEMENT:shortlist:read",
+        "rel_type": "REQUIRES_ENTITLEMENT"
+      },
+      {
+        "src": "JOURNEY:ViewShortlist",
+        "dst": "UX_SCREEN:SHORTLIST_CARDS",
+        "rel_type": "RENDERS_ON"
+      },
+      {
+        "src": "JOURNEY:ViewShortlist",
+        "dst": "DOMAIN:karaka_kg_property",
+        "rel_type": "CONSULTS_DOMAIN_KG"
+      },
+      {
+        "src": "JOURNEY:InspectDiligence",
+        "dst": "ENTITLEMENT:diligence:read",
+        "rel_type": "REQUIRES_ENTITLEMENT"
+      },
+      {
+        "src": "JOURNEY:InspectDiligence",
+        "dst": "UX_SCREEN:DILIGENCE_DRAWER",
+        "rel_type": "RENDERS_ON"
+      },
+      {
+        "src": "JOURNEY:InspectDiligence",
+        "dst": "DOMAIN:karaka_kg_property",
+        "rel_type": "CONSULTS_DOMAIN_KG"
+      },
+      {
+        "src": "JOURNEY:ApproveJointDeed",
+        "dst": "ENTITLEMENT:deed:approve",
+        "rel_type": "REQUIRES_ENTITLEMENT"
+      },
+      {
+        "src": "JOURNEY:ApproveJointDeed",
+        "dst": "UX_SCREEN:DILIGENCE_DRAWER",
+        "rel_type": "RENDERS_ON"
+      },
+      {
+        "src": "JOURNEY:ApproveJointDeed",
+        "dst": "DOMAIN:karaka_kg_property",
+        "rel_type": "CONSULTS_DOMAIN_KG"
+      },
+      {
+        "src": "JOURNEY:SignOffTSR",
+        "dst": "ENTITLEMENT:diligence:signoff",
+        "rel_type": "REQUIRES_ENTITLEMENT"
+      },
+      {
+        "src": "JOURNEY:SignOffTSR",
+        "dst": "UX_SCREEN:DILIGENCE_DRAWER",
+        "rel_type": "RENDERS_ON"
+      },
+      {
+        "src": "JOURNEY:SignOffTSR",
+        "dst": "DOMAIN:karaka_kg_property",
+        "rel_type": "CONSULTS_DOMAIN_KG"
+      },
+      {
+        "src": "JOURNEY:SubmitListing",
+        "dst": "ENTITLEMENT:listing:submit",
+        "rel_type": "REQUIRES_ENTITLEMENT"
+      },
+      {
+        "src": "JOURNEY:SubmitListing",
+        "dst": "UX_SCREEN:BADHA_ALERTS",
+        "rel_type": "RENDERS_ON"
+      },
+      {
+        "src": "JOURNEY:SubmitListing",
+        "dst": "DOMAIN:karaka_kg_property",
+        "rel_type": "CONSULTS_DOMAIN_KG"
+      }
+    ]
+  },
+  "how_graph": {
+    "nodes": [
+      {
+        "id": "STATE:AUTH_CHECK",
+        "label": "HarnessState",
+        "state": "AUTH_CHECK"
+      },
+      {
+        "id": "STATE:RBAC_ENFORCE",
+        "label": "HarnessState",
+        "state": "RBAC_ENFORCE"
+      },
+      {
+        "id": "STATE:INGEST",
+        "label": "HarnessState",
+        "state": "INGEST"
+      },
+      {
+        "id": "STATE:MAP_PROPOSAL",
+        "label": "HarnessState",
+        "state": "MAP_PROPOSAL"
+      },
+      {
+        "id": "STATE:REPAIR_SCHEMA",
+        "label": "HarnessState",
+        "state": "REPAIR_SCHEMA"
+      },
+      {
+        "id": "STATE:STAGE_REGISTRY",
+        "label": "HarnessState",
+        "state": "STAGE_REGISTRY"
+      },
+      {
+        "id": "STATE:VALIDATE_GATES",
+        "label": "HarnessState",
+        "state": "VALIDATE_GATES"
+      },
+      {
+        "id": "STATE:COMMIT_MICRO",
+        "label": "HarnessState",
+        "state": "COMMIT_MICRO"
+      },
+      {
+        "id": "STATE:SVTS_SYNTHESIZE",
+        "label": "HarnessState",
+        "state": "SVTS_SYNTHESIZE"
+      },
+      {
+        "id": "STATE:RL_ROLLOUT",
+        "label": "HarnessState",
+        "state": "RL_ROLLOUT"
+      },
+      {
+        "id": "STATE:SCORE_ORACLE",
+        "label": "HarnessState",
+        "state": "SCORE_ORACLE"
+      },
+      {
+        "id": "STATE:POLICY_UPDATE",
+        "label": "HarnessState",
+        "state": "POLICY_UPDATE"
+      },
+      {
+        "id": "STATE:UX_RENDER",
+        "label": "HarnessState",
+        "state": "UX_RENDER"
+      },
+      {
+        "id": "STATE:UX_VERIFY",
+        "label": "HarnessState",
+        "state": "UX_VERIFY"
+      },
+      {
+        "id": "STATE:LOG_REJECTED",
+        "label": "HarnessState",
+        "state": "LOG_REJECTED"
+      },
+      {
+        "id": "STATE:ABORT_INVALID",
+        "label": "HarnessState",
+        "state": "ABORT_INVALID"
+      },
+      {
+        "id": "STATE:DONE",
+        "label": "HarnessState",
+        "state": "DONE"
+      },
+      {
+        "id": "API:/api/v1/config",
+        "label": "ApiEndpoint",
+        "method": "PUT",
+        "contract": "openapi-v3.1"
+      },
+      {
+        "id": "API:/api/v1/search",
+        "label": "ApiEndpoint",
+        "method": "POST",
+        "contract": "openapi-v3.1"
+      },
+      {
+        "id": "API:/api/v1/shortlist",
+        "label": "ApiEndpoint",
+        "method": "GET",
+        "contract": "openapi-v3.1"
+      },
+      {
+        "id": "API:/api/v1/diligence/{parcel_id}",
+        "label": "ApiEndpoint",
+        "method": "GET",
+        "contract": "openapi-v3.1"
+      },
+      {
+        "id": "DB:SQLite_PostGIS_Parcels",
+        "label": "DataStore",
+        "engine": "sqlite-postgis"
+      },
+      {
+        "id": "DB:BlobStore_7_12_PDFs",
+        "label": "DataStore",
+        "engine": "object_store"
+      },
+      {
+        "id": "DB:AuditLog_Immutable",
+        "label": "DataStore",
+        "engine": "append_only_log"
+      },
+      {
+        "id": "WORKER:PortalCrawlerQueue",
+        "label": "AsyncWorker",
+        "policy": "queued-retry-with-captcha-fallback"
+      },
+      {
+        "id": "WORKER:Marathi7_12_OCR",
+        "label": "AsyncWorker",
+        "engine": "pymupdf_tesseract"
+      },
+      {
+        "id": "SEC:JWT_RBAC_Guard",
+        "label": "SecurityMiddleware",
+        "mode": "role_scope_enforced"
+      },
+      {
+        "id": "SEC:PAN_Aadhaar_Redactor",
+        "label": "SecurityMiddleware",
+        "mode": "STRICT_PAN_AADHAAR_MASKED"
+      },
+      {
+        "id": "ADAPTER:KarakaPropertyDomainAdapter",
+        "label": "DomainAdapter",
+        "consumes": "karaka-kg",
+        "predicates": 79
+      }
+    ],
+    "edges": [
+      {
+        "src": "STATE:AUTH_CHECK",
+        "dst": "STATE:RBAC_ENFORCE",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:AUTH_CHECK",
+        "dst": "STATE:ABORT_INVALID",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:RBAC_ENFORCE",
+        "dst": "STATE:INGEST",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:RBAC_ENFORCE",
+        "dst": "STATE:ABORT_INVALID",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:INGEST",
+        "dst": "STATE:MAP_PROPOSAL",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:MAP_PROPOSAL",
+        "dst": "STATE:STAGE_REGISTRY",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:MAP_PROPOSAL",
+        "dst": "STATE:REPAIR_SCHEMA",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:REPAIR_SCHEMA",
+        "dst": "STATE:STAGE_REGISTRY",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:REPAIR_SCHEMA",
+        "dst": "STATE:ABORT_INVALID",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:STAGE_REGISTRY",
+        "dst": "STATE:VALIDATE_GATES",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:VALIDATE_GATES",
+        "dst": "STATE:COMMIT_MICRO",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:VALIDATE_GATES",
+        "dst": "STATE:LOG_REJECTED",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:COMMIT_MICRO",
+        "dst": "STATE:SVTS_SYNTHESIZE",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:SVTS_SYNTHESIZE",
+        "dst": "STATE:RL_ROLLOUT",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:RL_ROLLOUT",
+        "dst": "STATE:SCORE_ORACLE",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:SCORE_ORACLE",
+        "dst": "STATE:POLICY_UPDATE",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:POLICY_UPDATE",
+        "dst": "STATE:UX_RENDER",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:UX_RENDER",
+        "dst": "STATE:UX_VERIFY",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:UX_VERIFY",
+        "dst": "STATE:DONE",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:LOG_REJECTED",
+        "dst": "STATE:DONE",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "STATE:ABORT_INVALID",
+        "dst": "STATE:DONE",
+        "rel_type": "FSM_TRANSITION"
+      },
+      {
+        "src": "API:/api/v1/search",
+        "dst": "SEC:JWT_RBAC_Guard",
+        "rel_type": "PROTECTED_BY"
+      },
+      {
+        "src": "API:/api/v1/diligence/{parcel_id}",
+        "dst": "SEC:PAN_Aadhaar_Redactor",
+        "rel_type": "FILTERS_PII_VIA"
+      },
+      {
+        "src": "API:/api/v1/search",
+        "dst": "ADAPTER:KarakaPropertyDomainAdapter",
+        "rel_type": "VALIDATES_VIA"
+      },
+      {
+        "src": "API:/api/v1/shortlist",
+        "dst": "DB:SQLite_PostGIS_Parcels",
+        "rel_type": "QUERIES"
+      },
+      {
+        "src": "API:/api/v1/diligence/{parcel_id}",
+        "dst": "DB:BlobStore_7_12_PDFs",
+        "rel_type": "READS_ARTIFACT"
+      },
+      {
+        "src": "WORKER:PortalCrawlerQueue",
+        "dst": "WORKER:Marathi7_12_OCR",
+        "rel_type": "PIPES_TO"
+      },
+      {
+        "src": "WORKER:Marathi7_12_OCR",
+        "dst": "ADAPTER:KarakaPropertyDomainAdapter",
+        "rel_type": "INGESTS_INTO"
+      },
+      {
+        "src": "ADAPTER:KarakaPropertyDomainAdapter",
+        "dst": "DB:AuditLog_Immutable",
+        "rel_type": "LOGS_REJECTS_TO"
+      }
+    ]
+  },
+  "how_code_graph": {
+    "nodes": [
+      {
+        "id": "DOMAIN:karaka_kg_property",
+        "label": "AppComponent"
+      },
+      {
+        "id": "MODULE:examples/property_search_kg.py",
+        "label": "CodeModule",
+        "path": "examples/property_search_kg.py",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "SYMBOL:examples/property_search_kg.py::build_property_search_kg",
+        "label": "CodeSymbol",
+        "symbol": "build_property_search_kg",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "TEST:tests/test_farmland_graph_harness.py",
+        "label": "TestSuite",
+        "path": "tests/test_farmland_graph_harness.py",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "MODULE:src/karaka_kg/orchestrator/pipeline.py",
+        "label": "CodeModule",
+        "path": "src/karaka_kg/orchestrator/pipeline.py",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "SYMBOL:src/karaka_kg/orchestrator/pipeline.py::KarakaPipelineOrchestrator",
+        "label": "CodeSymbol",
+        "symbol": "KarakaPipelineOrchestrator",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "TEST:tests/test_pipeline_e2e.py",
+        "label": "TestSuite",
+        "path": "tests/test_pipeline_e2e.py",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "MODULE:src/karaka_kg/validator/karaka_rules.py",
+        "label": "CodeModule",
+        "path": "src/karaka_kg/validator/karaka_rules.py",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "SYMBOL:src/karaka_kg/validator/karaka_rules.py::KarakaValidator",
+        "label": "CodeSymbol",
+        "symbol": "KarakaValidator",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "MODULE:src/karaka_kg/schema/kala.py",
+        "label": "CodeModule",
+        "path": "src/karaka_kg/schema/kala.py",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "SYMBOL:src/karaka_kg/schema/kala.py::evaluate_trikala_timeline",
+        "label": "CodeSymbol",
+        "symbol": "evaluate_trikala_timeline",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "TEST:tests/test_trikala_yuga_engine.py",
+        "label": "TestSuite",
+        "path": "tests/test_trikala_yuga_engine.py",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "ADAPTER:KarakaPropertyDomainAdapter",
+        "label": "AppComponent"
+      },
+      {
+        "id": "MODULE:examples/farmland_graph_harness.py",
+        "label": "CodeModule",
+        "path": "examples/farmland_graph_harness.py",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "SYMBOL:examples/farmland_graph_harness.py::run_farmland_graph_harness",
+        "label": "CodeSymbol",
+        "symbol": "run_farmland_graph_harness",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "UX_SCREEN:CONFIGURATOR",
+        "label": "AppComponent"
+      },
+      {
+        "id": "MODULE:examples/farmland_ux_workbench.html",
+        "label": "CodeModule",
+        "path": "examples/farmland_ux_workbench.html",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "SYMBOL:examples/farmland_ux_workbench.html::ROLE_ENTITLEMENTS",
+        "label": "CodeSymbol",
+        "symbol": "ROLE_ENTITLEMENTS",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "TEST:tests/test_farmland_ux_playwright.py",
+        "label": "TestSuite",
+        "path": "tests/test_farmland_ux_playwright.py",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "UX_SCREEN:CORRIDOR_MAP",
+        "label": "AppComponent"
+      },
+      {
+        "id": "SYMBOL:examples/farmland_ux_workbench.html::renderWorkbench",
+        "label": "CodeSymbol",
+        "symbol": "renderWorkbench",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "UX_SCREEN:SHORTLIST_CARDS",
+        "label": "AppComponent"
+      },
+      {
+        "id": "UX_SCREEN:DILIGENCE_DRAWER",
+        "label": "AppComponent"
+      },
+      {
+        "id": "SYMBOL:examples/farmland_ux_workbench.html::inspectParcel",
+        "label": "CodeSymbol",
+        "symbol": "inspectParcel",
+        "status": "IMPLEMENTED"
+      },
+      {
+        "id": "UX_SCREEN:BADHA_ALERTS",
+        "label": "AppComponent"
+      },
+      {
+        "id": "API:/api/v1/search",
+        "label": "AppComponent"
+      },
+      {
+        "id": "MODULE:app/api/routes.py",
+        "label": "CodeModule",
+        "path": "app/api/routes.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "SYMBOL:app/api/routes.py::search_farmland_handler",
+        "label": "CodeSymbol",
+        "symbol": "search_farmland_handler",
+        "status": "PLANNED"
+      },
+      {
+        "id": "TEST:tests/test_api_contracts.py",
+        "label": "TestSuite",
+        "path": "tests/test_api_contracts.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "API:/api/v1/config",
+        "label": "AppComponent"
+      },
+      {
+        "id": "SYMBOL:app/api/routes.py::update_engine_config_handler",
+        "label": "CodeSymbol",
+        "symbol": "update_engine_config_handler",
+        "status": "PLANNED"
+      },
+      {
+        "id": "API:/api/v1/shortlist",
+        "label": "AppComponent"
+      },
+      {
+        "id": "SYMBOL:app/api/routes.py::get_ranked_shortlist_handler",
+        "label": "CodeSymbol",
+        "symbol": "get_ranked_shortlist_handler",
+        "status": "PLANNED"
+      },
+      {
+        "id": "API:/api/v1/diligence/{parcel_id}",
+        "label": "AppComponent"
+      },
+      {
+        "id": "SYMBOL:app/api/routes.py::get_parcel_diligence_handler",
+        "label": "CodeSymbol",
+        "symbol": "get_parcel_diligence_handler",
+        "status": "PLANNED"
+      },
+      {
+        "id": "DB:SQLite_PostGIS_Parcels",
+        "label": "AppComponent"
+      },
+      {
+        "id": "MODULE:app/db/models.py",
+        "label": "CodeModule",
+        "path": "app/db/models.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "SYMBOL:app/db/models.py::ParcelRepository",
+        "label": "CodeSymbol",
+        "symbol": "ParcelRepository",
+        "status": "PLANNED"
+      },
+      {
+        "id": "TEST:tests/test_persistence.py",
+        "label": "TestSuite",
+        "path": "tests/test_persistence.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "DB:BlobStore_7_12_PDFs",
+        "label": "AppComponent"
+      },
+      {
+        "id": "MODULE:app/db/blob_store.py",
+        "label": "CodeModule",
+        "path": "app/db/blob_store.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "SYMBOL:app/db/blob_store.py::SatbaraBlobRepository",
+        "label": "CodeSymbol",
+        "symbol": "SatbaraBlobRepository",
+        "status": "PLANNED"
+      },
+      {
+        "id": "DB:AuditLog_Immutable",
+        "label": "AppComponent"
+      },
+      {
+        "id": "MODULE:app/db/audit_log.py",
+        "label": "CodeModule",
+        "path": "app/db/audit_log.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "SYMBOL:app/db/audit_log.py::ImmutableAuditRepository",
+        "label": "CodeSymbol",
+        "symbol": "ImmutableAuditRepository",
+        "status": "PLANNED"
+      },
+      {
+        "id": "WORKER:PortalCrawlerQueue",
+        "label": "AppComponent"
+      },
+      {
+        "id": "MODULE:app/crawlers/portal_worker.py",
+        "label": "CodeModule",
+        "path": "app/crawlers/portal_worker.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "SYMBOL:app/crawlers/portal_worker.py::PortalCrawlerJob",
+        "label": "CodeSymbol",
+        "symbol": "PortalCrawlerJob",
+        "status": "PLANNED"
+      },
+      {
+        "id": "TEST:tests/test_crawler_retry.py",
+        "label": "TestSuite",
+        "path": "tests/test_crawler_retry.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "WORKER:Marathi7_12_OCR",
+        "label": "AppComponent"
+      },
+      {
+        "id": "MODULE:app/crawlers/ocr_parser.py",
+        "label": "CodeModule",
+        "path": "app/crawlers/ocr_parser.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "SYMBOL:app/crawlers/ocr_parser.py::MarathiSatbaraOCRWorker",
+        "label": "CodeSymbol",
+        "symbol": "MarathiSatbaraOCRWorker",
+        "status": "PLANNED"
+      },
+      {
+        "id": "SEC:JWT_RBAC_Guard",
+        "label": "AppComponent"
+      },
+      {
+        "id": "MODULE:app/security/rbac_middleware.py",
+        "label": "CodeModule",
+        "path": "app/security/rbac_middleware.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "SYMBOL:app/security/rbac_middleware.py::enforce_role_entitlement",
+        "label": "CodeSymbol",
+        "symbol": "enforce_role_entitlement",
+        "status": "PLANNED"
+      },
+      {
+        "id": "TEST:tests/test_rbac_api.py",
+        "label": "TestSuite",
+        "path": "tests/test_rbac_api.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "SEC:PAN_Aadhaar_Redactor",
+        "label": "AppComponent"
+      },
+      {
+        "id": "MODULE:app/security/pii_redactor.py",
+        "label": "CodeModule",
+        "path": "app/security/pii_redactor.py",
+        "status": "PLANNED"
+      },
+      {
+        "id": "SYMBOL:app/security/pii_redactor.py::redact_pan_aadhaar_fields",
+        "label": "CodeSymbol",
+        "symbol": "redact_pan_aadhaar_fields",
+        "status": "PLANNED"
+      }
+    ],
+    "edges": [
+      {
+        "src": "DOMAIN:karaka_kg_property",
+        "dst": "SYMBOL:examples/property_search_kg.py::build_property_search_kg",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:examples/property_search_kg.py::build_property_search_kg",
+        "dst": "MODULE:examples/property_search_kg.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:examples/property_search_kg.py::build_property_search_kg",
+        "dst": "TEST:tests/test_farmland_graph_harness.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "DOMAIN:karaka_kg_property",
+        "dst": "SYMBOL:src/karaka_kg/orchestrator/pipeline.py::KarakaPipelineOrchestrator",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:src/karaka_kg/orchestrator/pipeline.py::KarakaPipelineOrchestrator",
+        "dst": "MODULE:src/karaka_kg/orchestrator/pipeline.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:src/karaka_kg/orchestrator/pipeline.py::KarakaPipelineOrchestrator",
+        "dst": "TEST:tests/test_pipeline_e2e.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "DOMAIN:karaka_kg_property",
+        "dst": "SYMBOL:src/karaka_kg/validator/karaka_rules.py::KarakaValidator",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:src/karaka_kg/validator/karaka_rules.py::KarakaValidator",
+        "dst": "MODULE:src/karaka_kg/validator/karaka_rules.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:src/karaka_kg/validator/karaka_rules.py::KarakaValidator",
+        "dst": "TEST:tests/test_pipeline_e2e.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "DOMAIN:karaka_kg_property",
+        "dst": "SYMBOL:src/karaka_kg/schema/kala.py::evaluate_trikala_timeline",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:src/karaka_kg/schema/kala.py::evaluate_trikala_timeline",
+        "dst": "MODULE:src/karaka_kg/schema/kala.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:src/karaka_kg/schema/kala.py::evaluate_trikala_timeline",
+        "dst": "TEST:tests/test_trikala_yuga_engine.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "ADAPTER:KarakaPropertyDomainAdapter",
+        "dst": "SYMBOL:examples/farmland_graph_harness.py::run_farmland_graph_harness",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_graph_harness.py::run_farmland_graph_harness",
+        "dst": "MODULE:examples/farmland_graph_harness.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_graph_harness.py::run_farmland_graph_harness",
+        "dst": "TEST:tests/test_farmland_graph_harness.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "UX_SCREEN:CONFIGURATOR",
+        "dst": "SYMBOL:examples/farmland_ux_workbench.html::ROLE_ENTITLEMENTS",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_ux_workbench.html::ROLE_ENTITLEMENTS",
+        "dst": "MODULE:examples/farmland_ux_workbench.html",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_ux_workbench.html::ROLE_ENTITLEMENTS",
+        "dst": "TEST:tests/test_farmland_ux_playwright.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "UX_SCREEN:CORRIDOR_MAP",
+        "dst": "SYMBOL:examples/farmland_ux_workbench.html::renderWorkbench",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_ux_workbench.html::renderWorkbench",
+        "dst": "MODULE:examples/farmland_ux_workbench.html",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_ux_workbench.html::renderWorkbench",
+        "dst": "TEST:tests/test_farmland_ux_playwright.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "UX_SCREEN:SHORTLIST_CARDS",
+        "dst": "SYMBOL:examples/farmland_ux_workbench.html::renderWorkbench",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_ux_workbench.html::renderWorkbench",
+        "dst": "MODULE:examples/farmland_ux_workbench.html",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_ux_workbench.html::renderWorkbench",
+        "dst": "TEST:tests/test_farmland_ux_playwright.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "UX_SCREEN:DILIGENCE_DRAWER",
+        "dst": "SYMBOL:examples/farmland_ux_workbench.html::inspectParcel",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_ux_workbench.html::inspectParcel",
+        "dst": "MODULE:examples/farmland_ux_workbench.html",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_ux_workbench.html::inspectParcel",
+        "dst": "TEST:tests/test_farmland_ux_playwright.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "UX_SCREEN:BADHA_ALERTS",
+        "dst": "SYMBOL:examples/farmland_ux_workbench.html::renderWorkbench",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_ux_workbench.html::renderWorkbench",
+        "dst": "MODULE:examples/farmland_ux_workbench.html",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:examples/farmland_ux_workbench.html::renderWorkbench",
+        "dst": "TEST:tests/test_farmland_ux_playwright.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "API:/api/v1/search",
+        "dst": "SYMBOL:app/api/routes.py::search_farmland_handler",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:app/api/routes.py::search_farmland_handler",
+        "dst": "MODULE:app/api/routes.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:app/api/routes.py::search_farmland_handler",
+        "dst": "TEST:tests/test_api_contracts.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "API:/api/v1/config",
+        "dst": "SYMBOL:app/api/routes.py::update_engine_config_handler",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:app/api/routes.py::update_engine_config_handler",
+        "dst": "MODULE:app/api/routes.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:app/api/routes.py::update_engine_config_handler",
+        "dst": "TEST:tests/test_api_contracts.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "API:/api/v1/shortlist",
+        "dst": "SYMBOL:app/api/routes.py::get_ranked_shortlist_handler",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:app/api/routes.py::get_ranked_shortlist_handler",
+        "dst": "MODULE:app/api/routes.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:app/api/routes.py::get_ranked_shortlist_handler",
+        "dst": "TEST:tests/test_api_contracts.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "API:/api/v1/diligence/{parcel_id}",
+        "dst": "SYMBOL:app/api/routes.py::get_parcel_diligence_handler",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:app/api/routes.py::get_parcel_diligence_handler",
+        "dst": "MODULE:app/api/routes.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:app/api/routes.py::get_parcel_diligence_handler",
+        "dst": "TEST:tests/test_api_contracts.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "DB:SQLite_PostGIS_Parcels",
+        "dst": "SYMBOL:app/db/models.py::ParcelRepository",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:app/db/models.py::ParcelRepository",
+        "dst": "MODULE:app/db/models.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:app/db/models.py::ParcelRepository",
+        "dst": "TEST:tests/test_persistence.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "DB:BlobStore_7_12_PDFs",
+        "dst": "SYMBOL:app/db/blob_store.py::SatbaraBlobRepository",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:app/db/blob_store.py::SatbaraBlobRepository",
+        "dst": "MODULE:app/db/blob_store.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:app/db/blob_store.py::SatbaraBlobRepository",
+        "dst": "TEST:tests/test_persistence.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "DB:AuditLog_Immutable",
+        "dst": "SYMBOL:app/db/audit_log.py::ImmutableAuditRepository",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:app/db/audit_log.py::ImmutableAuditRepository",
+        "dst": "MODULE:app/db/audit_log.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:app/db/audit_log.py::ImmutableAuditRepository",
+        "dst": "TEST:tests/test_persistence.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "WORKER:PortalCrawlerQueue",
+        "dst": "SYMBOL:app/crawlers/portal_worker.py::PortalCrawlerJob",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:app/crawlers/portal_worker.py::PortalCrawlerJob",
+        "dst": "MODULE:app/crawlers/portal_worker.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:app/crawlers/portal_worker.py::PortalCrawlerJob",
+        "dst": "TEST:tests/test_crawler_retry.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "WORKER:Marathi7_12_OCR",
+        "dst": "SYMBOL:app/crawlers/ocr_parser.py::MarathiSatbaraOCRWorker",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:app/crawlers/ocr_parser.py::MarathiSatbaraOCRWorker",
+        "dst": "MODULE:app/crawlers/ocr_parser.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:app/crawlers/ocr_parser.py::MarathiSatbaraOCRWorker",
+        "dst": "TEST:tests/test_crawler_retry.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "SEC:JWT_RBAC_Guard",
+        "dst": "SYMBOL:app/security/rbac_middleware.py::enforce_role_entitlement",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:app/security/rbac_middleware.py::enforce_role_entitlement",
+        "dst": "MODULE:app/security/rbac_middleware.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:app/security/rbac_middleware.py::enforce_role_entitlement",
+        "dst": "TEST:tests/test_rbac_api.py",
+        "rel_type": "VERIFIED_BY"
+      },
+      {
+        "src": "SEC:PAN_Aadhaar_Redactor",
+        "dst": "SYMBOL:app/security/pii_redactor.py::redact_pan_aadhaar_fields",
+        "rel_type": "IMPLEMENTED_BY"
+      },
+      {
+        "src": "SYMBOL:app/security/pii_redactor.py::redact_pan_aadhaar_fields",
+        "dst": "MODULE:app/security/pii_redactor.py",
+        "rel_type": "DEFINED_IN"
+      },
+      {
+        "src": "SYMBOL:app/security/pii_redactor.py::redact_pan_aadhaar_fields",
+        "dst": "TEST:tests/test_rbac_api.py",
+        "rel_type": "VERIFIED_BY"
+      }
+    ],
+    "dag_valid": true
+  }
+}

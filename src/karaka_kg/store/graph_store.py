@@ -67,6 +67,8 @@ class InMemoryGraphStore:
             for i in range(1, len(sthala_p) + 1):
                 for j in range(1, len(kala_p) + 1):
                     allowed_keys.add(ContextPocket("/".join(sthala_p[:i]), "/".join(kala_p[:j]), pocket.patra, pocket.parampara).key())
+                    if pocket.norm_origin != "SASTRA":
+                        allowed_keys.add(ContextPocket("/".join(sthala_p[:i]), "/".join(kala_p[:j]), pocket.patra, pocket.parampara, norm_origin=pocket.norm_origin).key())
         sub = nx.DiGraph()
         for src, dst, edata in self.graph.edges(data=True):
             epkey = edata.get("pocket_key")
@@ -123,6 +125,15 @@ class InMemoryGraphStore:
 
     def write_audit_log(self, tx: Dict[str, Any], clause_id: str, rejected: List[Tuple[Dict[str, Any], str]]) -> None:
         self.audit_log.append({"tx_id": tx["tx_id"], "clause_id": clause_id, "rejected": rejected})
+
+    def apply_kala_maryada_decay(self, decay_factor: float = 0.5) -> int:
+        """Yoga Sūtra 1.11 / 3.13 Kāla-Maryādā: decays uncorroborated SMRTI or LOKA_PRAVADA salience."""
+        count = 0
+        for _, _, d in self.graph.edges(data=True):
+            if d.get("memory_tier") == "SMRTI" or d.get("pramana_type") == "LOKA_PRAVADA":
+                d["salience"] = round(float(d.get("salience", 1.0)) * decay_factor, 4)
+                count += 1
+        return count
 
     def commit_tx(self, tx: Dict[str, Any]) -> str:
         return str(tx["tx_id"])

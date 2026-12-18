@@ -658,6 +658,48 @@
             <td>Single-source claims are flagged as shallow; the orchestrator automatically fetches a second trusted source.</td>
             <td><code>witness_count</code> &amp; <code>answer_on_demand(..., min_witness_depth=2)</code></td>
           </tr>
+          <tr>
+            <td><strong>Anupalabdhi &amp; Saṁśaya (Doubt Tier)</strong></td>
+            <td>Nyāya Sūtra 1.1.23 &amp; Bhāṭṭa Mīmāṁsā</td>
+            <td>Missing expected witnesses (silence on paper) raise structured <code>SAMSAYA</code> doubt instead of passing as safe.</td>
+            <td><code>MemoryTier = "SAMSAYA"</code> &amp; <code>detect_anupalabdhi_samsaya()</code></td>
+          </tr>
+          <tr>
+            <td><strong>Pramāṇa Authority Hierarchy</strong></td>
+            <td>Nyāya Sūtra 1.1.3 &amp; Caraka Vimāna 4</td>
+            <td>Direct inspection (<code>PRATYAKSA</code> 1.5x) outranks statutory records (<code>APTA_VAKYA</code> 1.0x) and forum heuristics (<code>LOKA_PRAVADA</code> 0.5x).</td>
+            <td><code>PramanaType</code> &amp; <code>PRAMANA_WEIGHT</code></td>
+          </tr>
+          <tr>
+            <td><strong>Deśācāra &amp; Lokācāra Pocket Scope</strong></td>
+            <td>Manusmṛti 8.41, 8.46 &amp; Yājñavalkya 1.343</td>
+            <td>Pairs written law (<code>SASTRA</code>) with regional (<code>DESACARA</code>), family (<code>KULACARA</code>), and guild (<code>SRENI</code>) customs in any domain.</td>
+            <td><code>ContextPocket(..., norm_origin=...)</code></td>
+          </tr>
+          <tr>
+            <td><strong>Vikalpa (Vastu-Śūnya) Guard</strong></td>
+            <td>Pātañjala Yoga Sūtra 1.6, 1.9</td>
+            <td>Flags paper/verbal constructs lacking direct <code>PRATYAKSA</code> substance as <code>VIKALPA</code> rather than grounded truth.</td>
+            <td><code>MemoryTier = "VIKALPA"</code> &amp; <code>vikalpa_edges</code></td>
+          </tr>
+          <tr>
+            <td><strong>Pratipakṣa / Tarka Stress-Test</strong></td>
+            <td>Nyāya Sūtra 1.1.40 &amp; Yoga Sūtra 2.33</td>
+            <td>Surfaces unrefuted counter-claims (<em>Pratipakṣa</em>) against any candidate action before synthesis.</td>
+            <td><code>evaluate_pratipaksa()</code> in <code>graph_engine.py</code></td>
+          </tr>
+          <tr>
+            <td><strong>Kāla-Maryādā (Smṛti-Bhraṁśa Decay)</strong></td>
+            <td>Yoga Sūtra 1.11, 3.13</td>
+            <td>Decays stale, uncorroborated <code>SMRTI</code>/<code>LOKA_PRAVADA</code> salience over <code>Kāla</code> epochs.</td>
+            <td><code>apply_kala_maryada_decay()</code> in <code>graph_store.py</code></td>
+          </tr>
+          <tr>
+            <td><strong>Nididhyāsana (Vyāpti-Graha Promotion)</strong></td>
+            <td>Nyāya <em>Bhūyo-darśana</em> &amp; Vedānta <em>Nididhyāsana</em></td>
+            <td>Distills recurring counter-example-free <code>PRAMA</code> invariants across pockets into parent <code>Sāmānya</code> (<code>SAMSKARA</code>) core concepts.</td>
+            <td><code>assimilate_vyapti_to_samanya()</code> in <code>pipeline.py</code></td>
+          </tr>
         </tbody>
       </table>
     </section>

@@ -7,21 +7,14 @@ from typing import Dict, Literal, Set, Tuple
 
 KarakaRole = Literal["KARTA", "KARMA", "KARANA", "SAMPRADANA", "APADANA", "ADHIKARANA"]
 Prayoga = Literal["KARTARI", "KARMANI", "BHAVE"]
-MemoryTier = Literal["PRAMA", "SMRTI", "SAMSKARA", "PRAJNAPARADHA"]
+MemoryTier = Literal["PRAMA", "SMRTI", "SAMSKARA", "SAMSAYA", "VIKALPA", "PRAJNAPARADHA"]
+PramanaType = Literal["PRATYAKSA", "APTA_VAKYA", "ANUMANA", "LOKA_PRAVADA"]
 DharmaScope = Literal["SADHARANA", "SVADHARMA", "APADDHARMA"]
 Purusartha = Literal["DHARMA", "ARTHA", "KAMA", "MOKSA"]
 DHARMA_SCOPE_WEIGHT: Dict[str, float] = {"SADHARANA": 2.0, "APADDHARMA": 1.5, "SVADHARMA": 1.0}
 PURUSARTHA_WEIGHT: Dict[str, float] = {"DHARMA": 1.5, "MOKSA": 1.25, "ARTHA": 1.0, "KAMA": 0.75}
-Vibhakti = Literal[
-    "V1_PRATHAMA",
-    "V2_DVITIYA",
-    "V3_TRITIYA",
-    "V4_CATURTHI",
-    "V5_PANCAMI",
-    "V6_SASTHI",
-    "V7_SAPTAMI",
-    "SAMBODHANA",
-]
+PRAMANA_WEIGHT: Dict[str, float] = {"PRATYAKSA": 1.5, "APTA_VAKYA": 1.0, "ANUMANA": 0.75, "LOKA_PRAVADA": 0.5}
+Vibhakti = Literal["V1_PRATHAMA", "V2_DVITIYA", "V3_TRITIYA", "V4_CATURTHI", "V5_PANCAMI", "V6_SASTHI", "V7_SAPTAMI", "SAMBODHANA"]
 
 
 @dataclass(frozen=True)
@@ -33,11 +26,14 @@ class ContextPocket:
     patra: str = "default"
     parampara: str = "default"
     adhikara: str = "default"
+    norm_origin: str = "SASTRA"
 
     def key(self) -> str:
         base = f"{self.sthala}|{self.kala}|{self.patra}"
         if self.adhikara != "default":
             base = f"{base}@{self.adhikara}"
+        if self.norm_origin != "SASTRA":
+            base = f"{base}#{self.norm_origin}"
         return f"{base}|{self.parampara}" if self.parampara != "default" else base
 
 
