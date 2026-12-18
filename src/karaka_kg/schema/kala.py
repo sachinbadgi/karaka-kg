@@ -87,6 +87,14 @@ def evaluate_trikala_timeline(
 
     recommended = sorted([(k, v) for k, v in net_scores.items() if k not in all_inhibited and v > 0], key=lambda kv: kv[1], reverse=True)
     top_dharma = recommended[0][1] if recommended else 0.0
+    d_ratio, a_share = float(yuga_meta["dharma_ratio"]), float(yuga_meta["adharma_share"])
+    # Behavioral prediction: in lower Yugas, Dharma perception shrinks (d_ratio) while Adharma/ego temptation grows (a_share)
+    behavioral_scores = {
+        node: round(abs(score) * a_share if node in all_inhibited else score * d_ratio, 4)
+        for node, score in net_scores.items()
+    }
+    predicted_choice = max(behavioral_scores.items(), key=lambda kv: kv[1])[0] if behavioral_scores else None
+    normative_top = recommended[0][0] if recommended else None
     prajnaparadha_friction = {
         node: round(max(0.0, top_dharma - net_scores.get(node, 0.0)) * friction_mult, 4)
         for node in sorted(all_inhibited)
@@ -103,30 +111,15 @@ def evaluate_trikala_timeline(
         "meets_yuga_depth": len(all_shallow) == 0,
         "net_trikala_scores": net_scores,
         "recommended_actions": recommended,
+        "predicted_behavioral_choice": predicted_choice,
+        "governance_gap": predicted_choice is not None and predicted_choice != normative_top,
     }
 
 
-def evaluate_papa_punya(
-    yuga: YugaName,
-    polarity: KarmaPolarity,
-    modality: KarmaModality,
-    magnitude: float = 1.0,
-) -> Dict[str, Any]:
+def evaluate_papa_punya(yuga: YugaName, polarity: KarmaPolarity, modality: KarmaModality, magnitude: float = 1.0) -> Dict[str, Any]:
     """Bhāgavata 12.3 / Manusmṛti 1.81: actual karma vs. Yuga-scaled perceived importance (dharma_ratio)."""
     prof = YUGA_PROFILES[yuga]
-    if modality == "MANASA":
-        q = float(prof["manasa_punya_weight"] if polarity == "PUNYA" else prof["manasa_papa_weight"])
-    else:
-        q = 1.0
+    q = float(prof["manasa_punya_weight"] if polarity == "PUNYA" else prof["manasa_papa_weight"]) if modality == "MANASA" else 1.0
     signed = round((magnitude * q) if polarity == "PUNYA" else -(magnitude * q), 4)
     perception = float(prof["dharma_ratio"])
-    return {
-        "yuga": yuga,
-        "polarity": polarity,
-        "modality": modality,
-        "qualifier": q,
-        "net_karma": signed,
-        "perception_weight": perception,
-        "perceived_karma": round(signed * perception, 4),
-        "binds": q > 0.0,
-    }
+    return {"yuga": yuga, "polarity": polarity, "modality": modality, "qualifier": q, "net_karma": signed, "perception_weight": perception, "perceived_karma": round(signed * perception, 4), "binds": q > 0.0}

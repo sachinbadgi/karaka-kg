@@ -101,3 +101,28 @@ def test_papa_punya_yuga_qualifiers_manasa_vs_kayika() -> None:
     assert kali_kp["binds"] is True and kali_kp["net_karma"] == -2.0
     assert kali_kp["perception_weight"] == 0.25 and kali_kp["perceived_karma"] == -0.5
     assert kali_mg["binds"] is True and kali_mg["net_karma"] == 2.0
+
+
+def test_behavioral_prediction_vs_normative_across_yugas() -> None:
+    store = InMemoryGraphStore()
+    g_macro = TypeRegistry()
+    span = {"corpus_id": "yuga_shift", "line_range": "1", "token_start": 0, "token_end": 0}
+    tx = store.begin_tx()
+    for yuga, patra, depth in (("SATYA_YUGA", "satya_actor", 1), ("KALI_YUGA", "kali_actor", 2)):
+        for _ in range(depth):
+            p1 = ContextPocket(sthala="bhu_loka/city", kala=f"{yuga}/now", patra=patra, adhikara="dharma")
+            store.merge_subgraph(tx, build_kg(
+                nodes=[{"id": f"P_{yuga}", "label": "PredicateNode", "citation_span": span}, {"id": "Dharma_Choice", "label": "NominalNode", "citation_span": span}],
+                edges=[{"source": f"P_{yuga}", "target": "Dharma_Choice", "rel_type": "HAS_KARAKA", "role": "KARMA", "salience": 1.0, "dharma_scope": "SADHARANA", "purusartha": "DHARMA", "citation_span": span}],
+            ), g_macro, pocket=p1, memory_tier="PRAMA")
+            p2 = ContextPocket(sthala="bhu_loka/city", kala=f"{yuga}/future", patra=patra, adhikara="ego")
+            store.merge_subgraph(tx, build_kg(
+                nodes=[{"id": f"PF_{yuga}", "label": "PredicateNode", "citation_span": span}, {"id": "Ego_Shortcut", "label": "NominalNode", "citation_span": span}],
+                edges=[{"source": f"PF_{yuga}", "target": "Ego_Shortcut", "rel_type": "HAS_KARAKA", "role": "KARMA", "polarity": "INHIBITORY", "salience": 1.0, "dharma_scope": "SADHARANA", "purusartha": "DHARMA", "citation_span": span}],
+            ), g_macro, pocket=p2, memory_tier="PRAMA")
+    store.commit_tx(tx)
+
+    r_satya = evaluate_trikala_timeline(store, "satya_actor", "bhu_loka/city", TriKalaHorizon("SATYA_YUGA", "SATYA_YUGA/past", "SATYA_YUGA/now", "SATYA_YUGA/future"), compute_query_coverage_subgraph)
+    r_kali = evaluate_trikala_timeline(store, "kali_actor", "bhu_loka/city", TriKalaHorizon("KALI_YUGA", "KALI_YUGA/past", "KALI_YUGA/now", "KALI_YUGA/future"), compute_query_coverage_subgraph)
+    assert r_satya["predicted_behavioral_choice"] == "Dharma_Choice" and r_satya["governance_gap"] is False
+    assert r_kali["predicted_behavioral_choice"] == "Ego_Shortcut" and r_kali["governance_gap"] is True
