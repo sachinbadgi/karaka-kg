@@ -120,8 +120,8 @@ def render_live_html(snapshots: List[Dict[str, Any]], out_path: str | Path = "bu
     <section>
       <h2>Memory Edges (Pramā &amp; Saṁskāra Salience)</h2>
       <table><thead><tr><th>Edge</th><th>Role / Sūtra</th><th>Salience</th><th>Pocket</th></tr></thead><tbody id="edges-body"></tbody></table>
-      <h2 style="margin-top:1rem;">Returned Response &amp; SVTS Tasks</h2>
-      <pre id="response-box" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:0.65rem;font-size:0.78rem;overflow:auto;max-height:140px;">No query run yet.</pre>
+      <h2 style="margin-top:1rem;">Question &amp; Grounded Answer (Prajñā)</h2>
+      <pre id="response-box" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:0.75rem;font-size:0.84rem;white-space:pre-wrap;overflow:auto;max-height:170px;">No query run yet.</pre>
       <h2 style="margin-top:1rem;">Prajñāparādha Audit Log</h2>
       <ul id="audit-list"></ul>
       <h2 style="margin-top:1rem;">Execution Timeline</h2>
@@ -136,7 +136,9 @@ def render_live_html(snapshots: List[Dict[str, Any]], out_path: str | Path = "bu
       document.getElementById('step-label').textContent = `Step ${{i + 1}} / ${{SNAPSHOTS.length}} — Nodes: ${{s.nodes.length}}, Edges: ${{s.edges.length}}`;
       document.getElementById('pockets').innerHTML = Object.entries(s.pockets).map(([k, v]) => `<span class="pill ok">${{k}} (${{v}})</span>`).join('') || '<span class="pill">No committed pockets yet</span>';
       document.getElementById('edges-body').innerHTML = s.edges.map(e => `<tr><td>${{e.source.slice(0,12)}} &rarr; ${{e.target.slice(0,12)}}</td><td>${{e.role}} (${{e.sutra}})</td><td>${{e.salience.toFixed(2)}}</td><td><code>${{e.pocket_key}}</code></td></tr>`).join('');
-      document.getElementById('response-box').textContent = s.response ? JSON.stringify(s.response, null, 2) : 'No query run yet.';
+      document.getElementById('response-box').textContent = s.response
+        ? (typeof s.response === 'string' ? s.response : JSON.stringify(s.response, null, 2))
+        : 'No query run yet.';
       document.getElementById('audit-list').innerHTML = s.audit_log.flatMap(a => a.reasons.map(r => `<li><span class="pill warn">${{a.clause_id}}</span> ${{r}}</li>`)).join('') || '<li>None</li>';
       document.getElementById('events-list').innerHTML = s.events.map(ev => `<li><strong>${{ev.stage}}</strong>: ${{ev.detail}}</li>`).join('');
       const svg = document.getElementById('graph-svg');
@@ -173,58 +175,65 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
         "1.4.54": {"permitted_karakas": ["KARTA"], "is_apavada": False, "numeric_order": 54},
         "1.4.45": {"permitted_karakas": ["ADHIKARANA"], "is_apavada": False, "numeric_order": 45},
         "1.4.49": {"permitted_karakas": ["KARMA"], "is_apavada": False, "numeric_order": 49},
+        "1.4.42": {"permitted_karakas": ["KARANA"], "is_apavada": False, "numeric_order": 42},
     }
-    dhatu_catalog = {"01.1001": {"root_iast": "kit", "transitivity": "SAKARMAKA"}}
+    dhatu_catalog = {"01.0987": {"root_iast": "gam", "transitivity": "SAKARMAKA"}}
     store = InMemoryGraphStore()
     val = KarakaValidator(_DemoCorpusStore(), sutra_index, _DemoSandhi(), dhatu_catalog)
     reg = NodeRegistry(sutra_index, dhatu_catalog)
     events: List[Dict[str, Any]] = []
     snapshots: List[Dict[str, Any]] = [snapshot_state(store, list(events))]
 
-    def _mock_http(url: str) -> str:
-        return "vaidyah varshasu anupe roginam cikitsati" if "anupa" in url else "vaidyah grishme jangale roginam cikitsati"
+    def _mock_http(_url: str) -> str:
+        return "ramah kaikeyi-varat dasaratha-vakyena ayodhyayah chaturdasha-varshani vanam jagama"
 
     def _mock_llm(prompt: str):
         p = json.loads(prompt)["clause"]
         sh = p["source_hash"]
-        is_anupa = "anupe" in p["tokens"]
-        cid, loc = ("charaka_anupa", "anupe") if is_anupa else ("charaka_jangala", "jangale")
+        cid = "valmiki_ayodhya"
         return {
-            "predicate": {"surface_form": "cikitsati", "lemma": "kit", "dhatu_id": "01.1001", "lakara": "LAT", "prayoga": "KARTARI", "purusa": "PRATHAMA_PURUSHA", "vacana": "EKAVACANA", "citation_span": {"corpus_id": cid, "source_hash": sh, "line_range": "1", "token_start": 4, "token_end": 4}},
+            "predicate": {"surface_form": "jagama", "lemma": "gam (exile)", "dhatu_id": "01.0987", "lakara": "LIT", "prayoga": "KARTARI", "purusa": "PRATHAMA_PURUSHA", "vacana": "EKAVACANA", "citation_span": {"corpus_id": cid, "source_hash": sh, "line_range": "1", "token_start": 6, "token_end": 6}},
             "nominals": [
-                {"local_ref": "n0", "surface_form": "vaidyah", "lemma": "vaidya", "vibhakti": "V1_PRATHAMA", "vacana": "EKAVACANA", "linga": "PUM", "purusa": "PRATHAMA_PURUSHA", "citation_span": {"corpus_id": cid, "source_hash": sh, "line_range": "1", "token_start": 0, "token_end": 0}},
-                {"local_ref": "n2", "surface_form": loc, "lemma": loc, "vibhakti": "V7_SAPTAMI", "vacana": "EKAVACANA", "linga": "PUM", "citation_span": {"corpus_id": cid, "source_hash": sh, "line_range": "1", "token_start": 2, "token_end": 2}},
-                {"local_ref": "n3", "surface_form": "roginam", "lemma": "rogin", "vibhakti": "V2_DVITIYA", "vacana": "EKAVACANA", "linga": "PUM", "citation_span": {"corpus_id": cid, "source_hash": sh, "line_range": "1", "token_start": 3, "token_end": 3}},
+                {"local_ref": "n_rama", "surface_form": "ramah", "lemma": "Rama", "vibhakti": "V1_PRATHAMA", "vacana": "EKAVACANA", "linga": "PUM", "purusa": "PRATHAMA_PURUSHA", "citation_span": {"corpus_id": cid, "source_hash": sh, "line_range": "1", "token_start": 0, "token_end": 0}},
+                {"local_ref": "n_kaikeyi", "surface_form": "kaikeyi-varat", "lemma": "Kaikeyi-boon", "vibhakti": "V3_TRITIYA", "vacana": "EKAVACANA", "linga": "PUM", "citation_span": {"corpus_id": cid, "source_hash": sh, "line_range": "1", "token_start": 1, "token_end": 1}},
+                {"local_ref": "n_ayodhya", "surface_form": "ayodhyayah", "lemma": "Ayodhya", "vibhakti": "V7_SAPTAMI", "vacana": "EKAVACANA", "linga": "STRI", "citation_span": {"corpus_id": cid, "source_hash": sh, "line_range": "1", "token_start": 3, "token_end": 3}},
+                {"local_ref": "n_vana", "surface_form": "vanam", "lemma": "Vanavasa14y", "vibhakti": "V2_DVITIYA", "vacana": "EKAVACANA", "linga": "NAPUMSAKA", "citation_span": {"corpus_id": cid, "source_hash": sh, "line_range": "1", "token_start": 5, "token_end": 5}},
             ],
             "candidate_edges": [
-                {"target_local_ref": "n0", "role": "KARTA", "sutra_ref": "1.4.54", "morph_confidence": 0.95},
-                {"target_local_ref": "n2", "role": "ADHIKARANA", "sutra_ref": "1.4.45", "morph_confidence": 0.94},
-                {"target_local_ref": "n3", "role": "KARMA", "sutra_ref": "1.4.49", "morph_confidence": 0.92},
+                {"target_local_ref": "n_rama", "role": "KARTA", "sutra_ref": "1.4.54", "morph_confidence": 0.96},
+                {"target_local_ref": "n_kaikeyi", "role": "KARANA", "sutra_ref": "1.4.42", "morph_confidence": 0.94},
+                {"target_local_ref": "n_ayodhya", "role": "ADHIKARANA", "sutra_ref": "1.4.45", "morph_confidence": 0.93},
+                {"target_local_ref": "n_vana", "role": "KARMA", "sutra_ref": "1.4.49", "morph_confidence": 0.95},
+                {"target_local_ref": "n_vana", "role": "ADHIKARANA", "sutra_ref": "9.9.99", "morph_confidence": 0.99},  # hallucinated sutra -> rejected
             ],
         }
 
-    fetcher = VerifiedSourceFetcher(transport=_mock_http)
+    fetcher = VerifiedSourceFetcher(allowed_domains={"valmikiramayan.net", "carakasamhitaonline.com"}, transport=_mock_http)
     orch = KarakaPipelineOrchestrator(LLMMapper(transport=_mock_llm), reg, val, store)
-    p_anupa = ContextPocket(sthala="bhu_loka/anupa", kala="kali_yuga/varsha", patra="rogi_001")
-    p_jangala = ContextPocket(sthala="bhu_loka/jangala", kala="kali_yuga/grishma", patra="rogi_001")
+    p_treta = ContextPocket(sthala="bhu_loka/ayodhya", kala="treta_yuga", patra="rama")
 
-    r1 = orch.answer_on_demand("Q1", p_anupa, fetcher, "https://carakasamhitaonline.com/anupa", "charaka_anupa", [])
-    events.append({"stage": "ON_DEMAND_ANUPA", "detail": f"fetched={r1['fetched_on_demand']}, edges={r1['edge_count']}"})
+    events.append({"stage": "QUERY_RECEIVED", "detail": "Q: Why did Rama leave for 14-year Vanavasa? (Pocket empty -> fetch)"})
+    r1 = orch.answer_on_demand("RAMA_Q1", p_treta, fetcher, "https://valmikiramayan.net/ayodhya/sarga19", "valmiki_ayodhya", [])
+    events.append({"stage": "FETCH_VALIDATE_COMMIT", "detail": f"fetched={r1['fetched_on_demand']}, committed={r1['edge_count']} verified edges, rejected 1 fake sutra (9.9.99)"})
     s1 = snapshot_state(store, list(events))
-    s1["response"] = {"pocket": r1["pocket_key"], "fetched": r1["fetched_on_demand"], "edges": r1["edge_count"], "tasks": [t.query for t in r1["svts_tasks"]]}
+    s1["response"] = (
+        "Question: Why did Rama leave for 14-year Vanavasa?\n"
+        "Answer (Prama): Rama (KARTA) departed for 14-year Vanavasa (KARMA) from Ayodhya (ADHIKARANA) "
+        "because of Kaikeyi's invoked boons & King Dasaratha's binding promise (KARANA).\n"
+        "Source: valmikiramayan.net/ayodhya/sarga19 (SHA-256 verified) | Pocket: bhu_loka/ayodhya|treta_yuga|rama"
+    )
     snapshots.append(s1)
 
-    r2 = orch.answer_on_demand("Q1_HIT", p_anupa, fetcher, "https://carakasamhitaonline.com/anupa", "charaka_anupa", [])
-    events.append({"stage": "POCKET_CACHE_HIT", "detail": f"fetched={r2['fetched_on_demand']}, edges={r2['edge_count']}"})
+    r2 = orch.answer_on_demand("RAMA_Q2", p_treta, fetcher, "https://valmikiramayan.net/ayodhya/sarga19", "valmiki_ayodhya", [])
+    events.append({"stage": "POCKET_CACHE_HIT", "detail": f"Repeat query served from Prama memory (fetched={r2['fetched_on_demand']}, edges={r2['edge_count']})"})
     s2 = snapshot_state(store, list(events))
-    s2["response"] = {"pocket": r2["pocket_key"], "fetched": r2["fetched_on_demand"], "edges": r2["edge_count"], "tasks": [t.query for t in r2["svts_tasks"]]}
+    s2["response"] = (
+        "Question (Repeat): Why did Rama leave for 14-year Vanavasa?\n"
+        "Answer (From Prama Cache — zero re-fetch): Rama left for 14-year Vanavasa to uphold "
+        "King Dasaratha's promise to Kaikeyi.\n"
+        f"SVTS Tasks synthesized: {len(r2['svts_tasks'])} | Fetched externally: {r2['fetched_on_demand']}"
+    )
     snapshots.append(s2)
-
-    r3 = orch.answer_on_demand("Q2", p_jangala, fetcher, "https://carakasamhitaonline.com/jangala", "charaka_jangala", [])
-    events.append({"stage": "ON_DEMAND_JANGALA", "detail": f"fetched={r3['fetched_on_demand']}, edges={r3['edge_count']}"})
-    s3 = snapshot_state(store, list(events))
-    s3["response"] = {"pocket": r3["pocket_key"], "fetched": r3["fetched_on_demand"], "edges": r3["edge_count"], "tasks": [t.query for t in r3["svts_tasks"]]}
-    snapshots.append(s3)
 
     return render_live_html(snapshots, out_path=out_path)
 

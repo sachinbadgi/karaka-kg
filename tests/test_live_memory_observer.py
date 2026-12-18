@@ -11,6 +11,6 @@ def test_live_memory_html_generation(tmp_path: Path):
     out = run_demo_and_export(tmp_path / "live_memory.html")
     assert out.exists()
     text = out.read_text(encoding="utf-8")
-    assert "bhu_loka/anupa|kali_yuga/varsha|rogi_001" in text
-    assert "bhu_loka/jangala|kali_yuga/grishma|rogi_001" in text
+    assert "bhu_loka/ayodhya|treta_yuga|rama" in text
     assert "POCKET_CACHE_HIT" in text
+    assert "14-year Vanavasa" in text
