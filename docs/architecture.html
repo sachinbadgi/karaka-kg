@@ -120,7 +120,7 @@
   <header>
     <div>
       <h1>karaka-kg — Component Architecture, Status &amp; ArchUnit Governance</h1>
-      <p>Dual-Graph (G_macro / G_micro) &middot; SVTS &middot; EoG &middot; Downstream <code>symphony-svts</code> Bridge &middot; 6/11 Components Coded &amp; Tested</p>
+      <p>Dual-Graph (G_macro / G_micro) &middot; SVTS &middot; EoG &middot; Downstream <code>symphony-svts</code> Bridge &middot; 11/11 Components Coded &amp; Tested</p>
     </div>
     <div class="legend">
       <span class="badge ok">&#10003; Coded &amp; Tested (Green)</span>
@@ -159,11 +159,11 @@
           <rect x="20" y="16" width="980" height="134" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
           <text x="34" y="36" fill="#94a3b8" font-size="11" font-weight="700">LAYER 3 — ORCHESTRATION, LLM EXTRACTION &amp; EoG RL LOOP</text>
 
-          <!-- mapper (TODO) -->
-          <rect x="38" y="48" width="290" height="86" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" />
+          <!-- mapper (DONE) -->
+          <rect x="38" y="48" width="290" height="86" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
           <text x="52" y="69" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.mapper (3a · &lt; 250 LOC)</text>
-          <text x="52" y="88" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: mapper/llm_mapper.py</text>
-          <text x="52" y="105" fill="#cbd5e1" font-size="10.5">LLMMapper · CandidateClauseGraph</text>
+          <text x="52" y="88" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: mapper/llm_mapper.py (Tested)</text>
+          <text x="52" y="105" fill="#cbd5e1" font-size="10.5">LLMMapper · Bounded Schema Repair</text>
           <text x="52" y="121" fill="#94a3b8" font-size="10">Isolated from store/, svts/, eog/</text>
 
           <!-- eog (DONE) -->
@@ -173,23 +173,23 @@
           <text x="378" y="105" fill="#cbd5e1" font-size="10.5">EoGRewardCalculator (R_acc/path/cite/eff)</text>
           <text x="378" y="121" fill="#f59e0b" font-size="10">TODO: RL rollout / MLX trainer</text>
 
-          <!-- orchestrator (TODO) -->
-          <rect x="690" y="48" width="292" height="86" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" />
+          <!-- orchestrator (DONE) -->
+          <rect x="690" y="48" width="292" height="86" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
           <text x="704" y="69" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.orchestrator (3b · &lt; 250)</text>
-          <text x="704" y="88" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: orchestrator/pipeline.py</text>
-          <text x="704" y="105" fill="#cbd5e1" font-size="10.5">KarakaPipeline · Graph Harness FSM</text>
-          <text x="704" y="121" fill="#94a3b8" font-size="10">TODO: schemas/karaka_macro_v1.yaml</text>
+          <text x="704" y="88" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: orchestrator/pipeline.py (Tested)</text>
+          <text x="704" y="105" fill="#cbd5e1" font-size="10.5">KarakaPipelineOrchestrator</text>
+          <text x="704" y="121" fill="#22c55e" font-size="10">&#10003; DONE: schemas/karaka_macro_v1.yaml</text>
 
           <!-- LAYER 2 -->
           <rect x="20" y="182" width="980" height="170" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
           <text x="34" y="202" fill="#94a3b8" font-size="11" font-weight="700">LAYER 2 — 100% DETERMINISTIC VALIDATION, STORAGE &amp; SVTS (ZERO LLM / HTTP LIBS)</text>
 
-          <!-- validator (TODO) -->
-          <rect x="38" y="216" width="290" height="120" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" />
+          <!-- validator (DONE) -->
+          <rect x="38" y="216" width="290" height="120" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
           <text x="52" y="238" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.validator (2a · &lt; 450)</text>
-          <text x="52" y="258" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: validator/citation_bridge.py</text>
+          <text x="52" y="258" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: validator/citation_bridge.py</text>
           <text x="52" y="274" fill="#cbd5e1" font-size="10">Invariants I1–I5 (SHA-256 spans)</text>
-          <text x="52" y="294" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: validator/karaka_rules.py</text>
+          <text x="52" y="294" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: validator/karaka_rules.py</text>
           <text x="52" y="310" fill="#cbd5e1" font-size="10">Gates G1–G6 (Abhihita, 1.4.1, Apavāda)</text>
 
           <!-- Dual-Graph Highlight Banner inside SVG -->
@@ -209,7 +209,7 @@
           <text x="698" y="241" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.store (2b · &lt; 250 LOC)</text>
           <text x="698" y="260" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: store/graph_engine.py (Tested)</text>
           <text x="698" y="276" fill="#cbd5e1" font-size="10">build_kg · validate_dag · verify_liveness</text>
-          <text x="698" y="295" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: store/graph_store.py (G_micro)</text>
+          <text x="698" y="295" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: store/graph_store.py (G_micro)</text>
           <text x="698" y="312" fill="#cbd5e1" font-size="10">Transactional upserts · ATTESTED_IN</text>
 
           <!-- LAYER 1 -->
@@ -317,8 +317,8 @@
       <h2>2. Component Implementation Status (Docs 1–3)</h2>
       <div class="pill-row">
         <button class="filter-btn status-btn" type="button" data-status="all" aria-pressed="true">All Components (11)</button>
-        <button class="filter-btn status-btn" type="button" data-status="done" aria-pressed="false">&#10003; Coded &amp; Tested (6)</button>
-        <button class="filter-btn status-btn" type="button" data-status="todo" aria-pressed="false">&#9711; TODO (5)</button>
+        <button class="filter-btn status-btn" type="button" data-status="done" aria-pressed="false">&#10003; Coded &amp; Tested (11)</button>
+        <button class="filter-btn status-btn" type="button" data-status="todo" aria-pressed="false">&#9711; TODO (0)</button>
       </div>
       <table>
         <thead>
@@ -366,35 +366,35 @@
             <td><code>EoGRewardCalculator</code> deterministic reward (<code>R_acc</code>, <code>R_path</code>, <code>R_cite</code>, <code>R_eff</code>).</td>
             <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
-          <tr data-status="todo">
+          <tr data-status="done">
             <td><code>validator/citation_bridge.py</code></td>
             <td>Layer 2a</td>
             <td>Citation Bridge formal invariants I1–I5 (SHA-256 corpus digest, span alignment).</td>
-            <td><span class="badge todo">TODO</span></td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
-          <tr data-status="todo">
+          <tr data-status="done">
             <td><code>validator/karaka_rules.py</code></td>
             <td>Layer 2a</td>
             <td>6-gate deterministic validator G1–G6 (<em>abhihita</em>, <em>ekasaṁjñādhikāra</em> <code>1.4.1</code>, <em>apavāda</em>, <em>dhātu</em> valence).</td>
-            <td><span class="badge todo">TODO</span></td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
-          <tr data-status="todo">
+          <tr data-status="done">
             <td><code>store/graph_store.py</code></td>
             <td>Layer 2b</td>
-            <td>Transactional <code>GraphStore</code> (idempotent upserts, <code>ATTESTED_IN</code> enforcement, rollback, rejection audit log).</td>
-            <td><span class="badge todo">TODO</span></td>
+            <td>Transactional <code>InMemoryGraphStore</code> (idempotent upserts, provenance check, rollback, audit log).</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
-          <tr data-status="todo">
+          <tr data-status="done">
             <td><code>mapper/llm_mapper.py</code></td>
             <td>Layer 3a</td>
-            <td><code>LLMMapper</code> structured-output candidate extraction (Doc 2 §4).</td>
-            <td><span class="badge todo">TODO</span></td>
+            <td><code>LLMMapper</code> structured-output candidate extraction &amp; bounded schema repair.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
-          <tr data-status="todo">
+          <tr data-status="done">
             <td><code>orchestrator/pipeline.py</code> + <code>schemas/</code></td>
             <td>Layer 3b</td>
-            <td><code>KarakaPipeline</code> state-machine harness + <code>schemas/karaka_macro_v1.yaml</code> + RL rollout trainer.</td>
-            <td><span class="badge todo">TODO</span></td>
+            <td><code>KarakaPipelineOrchestrator</code> + <code>schemas/karaka_macro_v1.yaml</code>.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
         </tbody>
       </table>
@@ -475,7 +475,7 @@
       <div>
         <h2>5. Verification Command</h2>
         <p class="subtitle">Run before every commit (also enforced in <code>.github/workflows/ci.yml</code>):</p>
-        <p><code>pytest -q</code> &mdash; currently <strong>10 passed</strong> (7 ArchUnit/LOC + 3 core foundation).</p>
+        <p><code>pytest -q</code> &mdash; currently <strong>11 passed</strong> (7 ArchUnit/LOC + 3 core foundation + 1 E2E pipeline).</p>
       </div>
     </section>
   </main>

@@ -1,0 +1,38 @@
+harness_version: "1.0"
+framework: "eog-paninian-dual-graph"
+dimensions:
+  macro_schema:
+    ontology_ref: "schemas/karaka_macro_v1.yaml"
+    strict_type_check: true
+  micro_store:
+    backend: "networkx"
+    idempotency_key: "sha256_natural_key"
+  svts:
+    min_hops: 2
+    max_hops: 4
+    require_citation_grounding: true
+    allow_cycles: false
+  validation:
+    gates: ["G1", "G2", "G3", "G4", "G5", "G6"]
+    citation_invariants: ["I1", "I2", "I3", "I4", "I5"]
+    min_confidence: 0.50
+  rl_loop:
+    model_runtime: "mlx"
+    reward_weights:
+      accuracy: 0.50
+      schema_validity: 0.20
+      citation_grounding: 0.20
+      efficiency: 0.10
+  state_machine:
+    initial: "INGEST"
+    transitions:
+      INGEST: ["MAP_PROPOSAL"]
+      MAP_PROPOSAL: ["STAGE_REGISTRY", "REPAIR_SCHEMA"]
+      REPAIR_SCHEMA: ["STAGE_REGISTRY", "ABORT_INVALID"]
+      STAGE_REGISTRY: ["VALIDATE_GATES"]
+      VALIDATE_GATES: ["COMMIT_MICRO", "LOG_REJECTED"]
+      COMMIT_MICRO: ["SVTS_SYNTHESIZE"]
+      SVTS_SYNTHESIZE: ["RL_ROLLOUT"]
+      RL_ROLLOUT: ["SCORE_ORACLE"]
+      SCORE_ORACLE: ["POLICY_UPDATE"]
+      POLICY_UPDATE: ["INGEST"]
