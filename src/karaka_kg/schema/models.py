@@ -22,14 +22,16 @@ Vibhakti = Literal[
 
 @dataclass(frozen=True)
 class ContextPocket:
-    """2-axis Sthala x Kala x Patra scope key for partitioned storage and retrieval."""
+    """Multi-axis Sthala x Kala x Patra (x Parampara) scope key for partitioned storage and retrieval."""
 
     sthala: str = "bhu_loka/sadharana"
     kala: str = "kali_yuga/contemporary"
     patra: str = "default"
+    parampara: str = "default"
 
     def key(self) -> str:
-        return f"{self.sthala}|{self.kala}|{self.patra}"
+        base = f"{self.sthala}|{self.kala}|{self.patra}"
+        return f"{base}|{self.parampara}" if self.parampara != "default" else base
 
 
 @dataclass(frozen=True)

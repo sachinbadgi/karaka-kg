@@ -194,9 +194,10 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
     events.append({"stage": "1. QUERY_RECEIVED", "detail": "Q: Why did Rama leave for 14-year Vanavasa? (All pockets empty)"})
     snapshots: List[Dict[str, Any]] = [snapshot_state(store, list(events))]
 
-    # Step 2: Populate Sthala (Ayodhya -> Dandakaranya) & Kala (Treta Yuga + 14-year span + Rajyabhisheka eve)
+    # Step 2: Populate Sthala, Kala, and Parampara (Societal Norms)
     p_sthala = ContextPocket(sthala="bhu_loka/ayodhya", kala="treta_yuga", patra="context")
     p_kala = ContextPocket(sthala="bhu_loka/ayodhya", kala="treta_yuga/14_years", patra="context")
+    p_parampara = ContextPocket(sthala="bhu_loka/ayodhya", kala="treta_yuga", patra="society", parampara="ikshvaku_dharma")
     span = {"corpus_id": "valmiki_ayodhya", "line_range": "1", "token_start": 0, "token_end": 0}
     tx = store.begin_tx()
     store.merge_subgraph(tx, build_kg(
@@ -213,8 +214,15 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
         ],
         edges=[{"source": "Kala_Treta", "target": "Kala_14Yrs", "rel_type": "HAS_SAMBANDHA", "verification_status": "VERIFIED", "citation_span": span}],
     ), g_macro, pocket=p_kala, memory_tier="PRAMA")
+    store.merge_subgraph(tx, build_kg(
+        nodes=[
+            {"id": "Parampara_Ikshvaku", "label": "NominalNode", "lemma": "IkshvakuDharma", "citation_span": span},
+            {"id": "Norm_SatyaVachana", "label": "NominalNode", "lemma": "SatyaVachana", "citation_span": span},
+        ],
+        edges=[{"source": "Parampara_Ikshvaku", "target": "Norm_SatyaVachana", "rel_type": "HAS_SAMBANDHA", "verification_status": "VERIFIED", "citation_span": span}],
+    ), g_macro, pocket=p_parampara, memory_tier="PRAMA")
     store.commit_tx(tx)
-    events.append({"stage": "2. POPULATE_STHALA_KALA", "detail": "Ingested Bhumi-desa (Ayodhya -> Dandaka) & Kala (TretaYuga -> 14Years)"})
+    events.append({"stage": "2. POPULATE_SKP_AND_PARAMPARA", "detail": "Ingested Sthala (Ayodhya->Dandaka), Kala (Treta->14Yrs) & Parampara (IkshvakuDharma->SatyaVachana)"})
     snapshots.append(snapshot_state(store, list(events)))
 
     # Step 3: Populate Patra Histories (Dasaratha 2 boons + Kaikeyi demand + Rama duty) + reject hallucination
@@ -248,17 +256,18 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
     events.append({"stage": "3. POPULATE_PATRA_AND_VALIDATE", "detail": f"Committed {r1['edge_count']} Patra/Karaka edges; rejected fake sutra 9.9.99"})
     snapshots.append(snapshot_state(store, list(events)))
 
-    # Step 4: Bridge Sthala + Kala + Patra into one unified graph, reinforce Samskara, and verify coverage via PageRank + Steiner Tree
+    # Step 4: Bridge Sthala + Kala + Patra + Parampara into one unified graph, reinforce Samskara, and verify coverage
     pred_id = next(n for n, d in store.graph.nodes(data=True) if d.get("label") == "PredicateNode")
     ayodhya_id = next(n for n, d in store.graph.nodes(data=True) if d.get("lemma") == "Ayodhya" and n != "Sthala_Ayodhya")
     tx2 = store.begin_tx()
     store.upsert_edge(tx2, "HAS_SAMBANDHA", ayodhya_id, "Sthala_Dandaka", {"verification_status": "VERIFIED", "citation_span": span}, pocket=p_sthala)
     store.upsert_edge(tx2, "HAS_KARAKA", pred_id, "Kala_Treta", {"role": "ADHIKARANA", "sutra_ref": "1.4.45", "verification_status": "VERIFIED", "citation_span": span}, pocket=p_kala)
+    store.upsert_edge(tx2, "HAS_KARAKA", pred_id, "Parampara_Ikshvaku", {"role": "ADHIKARANA", "sutra_ref": "1.4.45", "verification_status": "VERIFIED", "citation_span": span}, pocket=p_parampara)
     for u, v, d in list(store.graph.edges(data=True)):
         if d.get("role") in ("KARANA", "KARMA"):
             store.reinforce_samskara(tx2, u, v, delta=1.5)
     store.commit_tx(tx2)
-    cov = compute_query_coverage_subgraph(store.graph, [pred_id, "Sthala_Dandaka", "Kala_14Yrs"], top_k=5)
+    cov = compute_query_coverage_subgraph(store.graph, [pred_id, "Sthala_Dandaka", "Kala_14Yrs", "Norm_SatyaVachana"], top_k=6)
     events.append({"stage": "4. SAMSKARA_AND_GRAPH_COVERAGE", "detail": f"Unified={cov['is_unified']}, Coverage={cov['coverage_ratio']}, SteinerNodes={len(cov['steiner_nodes'])}"})
     snapshots.append(snapshot_state(store, list(events)))
 
@@ -267,10 +276,11 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
     events.append({"stage": "5. PRAJNA_ANSWER", "detail": f"Synthesized answer from 3 pockets (cache hit fetched={r2['fetched_on_demand']})"})
     answer = (
         "Question: Why did Rama leave for 14-year Vanavasa?\n\n"
-        "Answer (Synthesized from Sthala + Kala + Patra + Prama Memory):\n"
+        "Answer (Synthesized from Sthala + Kala + Patra + Parampara + Prama Memory):\n"
         "- Sthala: Departed Ayodhya for Dandakaranya forest (bhu_loka/ayodhya).\n"
-        "- Kala: Treta Yuga (where pitr-vacana / truth-keeping is absolute dharma) for a 14-year span.\n"
-        "- Patra: Kaikeyi invoked two boons previously owed by King Dasaratha, and Rama (KARTA) accepted exile (KARMA) to uphold his father's promise.\n"
+        "- Kala: Treta Yuga for a 14-year span.\n"
+        "- Parampara (Societal Norms): Ikshvaku Kula-dharma (Satya-vachana — honoring a sworn royal word above life itself) bound both Dasaratha and Rama.\n"
+        "- Patra: Kaikeyi invoked two boons previously owed by King Dasaratha, and Rama (KARTA) accepted exile (KARMA).\n"
         f"- Graph Theory Coverage (NetworkX PageRank + Steiner Tree): unified={cov['is_unified']}, coverage={cov['coverage_ratio']}, steiner_edges={cov['steiner_edge_count']}\n"
         f"- Verified Source: valmikiramayan.net/ayodhya/sarga19 | Repeat-query fetch: {r2['fetched_on_demand']}"
     )
