@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>karaka-kg — 4-Layer Architecture, DAG &amp; ArchUnit Constraints</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --block: #ef4444;
+      --purple: #a855f7;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --ok: #15803d;
+        --warn: #b45309;
+        --block: #dc2626;
+        --purple: #7e22ce;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.9rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .badge.ok { border-color: var(--ok); color: var(--ok); }
+    .badge.block { border-color: var(--block); color: var(--block); }
+    main { max-width: 1200px; margin: 1.5rem auto; padding: 0 1.5rem 3rem; display: grid; gap: 1.5rem; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+    }
+    h2 { margin: 0 0 0.75rem; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
+    .diagram-wrap { overflow-x: auto; }
+    svg { width: 100%; min-width: 820px; height: auto; display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.6rem 0.75rem; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .filter-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .notice {
+      border-left: 4px solid var(--accent);
+      background: var(--card);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>karaka-kg — System Architecture &amp; ArchUnit Governance</h1>
+      <p>Neuro-Symbolic Pāṇinian Kāraka Knowledge Graph Engine &middot; 4-Layer DAG &middot; Propose &rarr; Verify &rarr; Commit</p>
+    </div>
+    <div>
+      <span class="badge ok">100% Deterministic Validator &amp; Store</span>
+      <span class="badge block">Zero Direct LLM &rarr; Store Writes</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice">
+      <strong>Mandatory Workflow Gate:</strong> Inspect this diagram and verify layer boundaries, ArchUnit rules, and LOC budgets
+      <strong>before</strong> any code or design change. Keep this file synchronized with <code>tests/test_architecture.py</code>.
+    </div>
+
+    <section>
+      <h2>1. Component Topology &amp; Dependency DAG</h2>
+      <p class="subtitle">Solid arrows = allowed imports. Dashed red arrows = explicitly blocked by <code>pytest-archon</code> in <code>tests/test_architecture.py</code>.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 980 460" role="img" aria-label="4-Layer DAG Architecture Diagram for karaka-kg">
+          <defs>
+            <marker id="arrow-ok" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#38bdf8" />
+            </marker>
+            <marker id="arrow-block" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444" />
+            </marker>
+          </defs>
+
+          <!-- Layer 3 -->
+          <rect x="20" y="20" width="940" height="115" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
+          <text x="34" y="40" fill="#94a3b8" font-size="11" font-weight="700">LAYER 3 — ORCHESTRATION &amp; PROBABILISTIC EXTRACTION</text>
+
+          <rect x="55" y="54" width="380" height="66" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.8" />
+          <text x="72" y="77" fill="#f8fafc" font-size="13" font-weight="700">karaka_kg.mapper (Layer 3a · &lt; 250 LOC)</text>
+          <text x="72" y="96" fill="#cbd5e1" font-size="11">LLMMapper · CandidateClauseGraph · Sūtra Prompting</text>
+          <text x="72" y="111" fill="#a855f7" font-size="10">Probabilistic Proposer (isolated from store/)</text>
+
+          <rect x="545" y="54" width="380" height="66" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="562" y="77" fill="#f8fafc" font-size="13" font-weight="700">karaka_kg.orchestrator (Layer 3b · &lt; 250 LOC)</text>
+          <text x="562" y="96" fill="#cbd5e1" font-size="11">KarakaPipeline · Propose &rarr; Verify &rarr; Commit Loop</text>
+          <text x="562" y="111" fill="#38bdf8" font-size="10">Wires mapper &rarr; validator &rarr; store + rejection audit log</text>
+
+          <!-- Layer 2 -->
+          <rect x="20" y="165" width="940" height="125" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
+          <text x="34" y="185" fill="#94a3b8" font-size="11" font-weight="700">LAYER 2 — 100% DETERMINISTIC VERIFICATION &amp; STORAGE (ZERO LLM / HTTP LIBS)</text>
+
+          <rect x="55" y="200" width="400" height="76" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8" />
+          <text x="72" y="223" fill="#f8fafc" font-size="13" font-weight="700">karaka_kg.validator (Layer 2a · &lt; 450 LOC)</text>
+          <text x="72" y="242" fill="#cbd5e1" font-size="11">Gates G1–G6: Abhihita · Ekasaṁjñādhikāra (1.4.1) · Apavāda</text>
+          <text x="72" y="259" fill="#22c55e" font-size="10">Citation Bridge I1–I5 · SHA-256 Span Alignment · Dhātu Valence</text>
+
+          <rect x="525" y="200" width="400" height="76" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8" />
+          <text x="542" y="223" fill="#f8fafc" font-size="13" font-weight="700">karaka_kg.store (Layer 2b · &lt; 250 LOC)</text>
+          <text x="542" y="242" fill="#cbd5e1" font-size="11">Transactional Graph Store (NetworkX / RDF / LPG Adapter)</text>
+          <text x="542" y="259" fill="#22c55e" font-size="10">Idempotent Upserts · ATTESTED_IN Enforcement · Rollback</text>
+
+          <!-- Layer 1 -->
+          <rect x="20" y="320" width="940" height="118" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
+          <text x="34" y="340" fill="#94a3b8" font-size="11" font-weight="700">LAYER 1 — CANONICAL ONTOLOGY &amp; CONTENT-ADDRESSED IDENTITY (ZERO UPPER-LAYER IMPORTS)</text>
+
+          <rect x="140" y="354" width="700" height="70" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8" />
+          <text x="160" y="378" fill="#f8fafc" font-size="13" font-weight="700">karaka_kg.schema (Layer 1 · &lt; 300 LOC)</text>
+          <text x="160" y="397" fill="#cbd5e1" font-size="11">PredicateNode · NominalNode · DhatuNode · SutraNode · CorpusSpanNode · CitationSpan</text>
+          <text x="160" y="413" fill="#f59e0b" font-size="10">NodeRegistry (SHA-256 canonical node_id, NFC / IAST / SLP1 normalization, Aṣṭādhyāyī &amp; Dhātupāṭha indices)</text>
+
+          <!-- Allowed Arrows -->
+          <line x1="545" y1="87" x2="443" y2="87" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-ok)" />
+          <line x1="650" y1="120" x2="340" y2="196" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-ok)" />
+          <line x1="735" y1="120" x2="735" y2="194" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-ok)" />
+          <line x1="255" y1="276" x2="340" y2="348" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-ok)" />
+          <line x1="725" y1="276" x2="640" y2="348" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-ok)" />
+          <line x1="160" y1="120" x2="190" y2="348" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="2 2" marker-end="url(#arrow-ok)" />
+
+          <!-- Blocked Arrows -->
+          <path d="M 380 120 Q 485 160 560 198" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-block)" />
+          <text x="415" y="156" fill="#ef4444" font-size="10" font-weight="700">BLOCKED (no direct LLM &rarr; Store)</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. ArchUnit Rules &amp; LOC Budgets (<code>tests/test_architecture.py</code>)</h2>
+      <div class="pill-row">
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All Rules (5)</button>
+        <button class="filter-btn" type="button" data-filter="dag" aria-pressed="false">DAG Isolation</button>
+        <button class="filter-btn" type="button" data-filter="purity" aria-pressed="false">Zero-LLM Purity</button>
+        <button class="filter-btn" type="button" data-filter="budget" aria-pressed="false">LOC Budgets</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Test Name</th>
+            <th>Scope</th>
+            <th>Enforced Constraint</th>
+            <th>Budget / Status</th>
+          </tr>
+        </thead>
+        <tbody id="rules-body">
+          <tr data-kind="dag purity">
+            <td><code>test_layer1_schema_isolation</code></td>
+            <td><code>karaka_kg.schema</code></td>
+            <td>Cannot import <code>validator</code>, <code>store</code>, <code>mapper</code>, <code>orchestrator</code>, <code>pytest</code>, or banned LLM/HTTP libs.</td>
+            <td>&lt; 300 LOC</td>
+          </tr>
+          <tr data-kind="dag purity">
+            <td><code>test_layer2_validator_purity_and_isolation</code></td>
+            <td><code>karaka_kg.validator</code></td>
+            <td>100% deterministic: cannot import <code>store</code>, <code>mapper</code>, <code>orchestrator</code>, <code>pytest</code>, or LLM/HTTP libs.</td>
+            <td>&lt; 450 LOC</td>
+          </tr>
+          <tr data-kind="dag purity">
+            <td><code>test_layer2_store_isolation</code></td>
+            <td><code>karaka_kg.store</code></td>
+            <td>Cannot import <code>mapper</code>, <code>orchestrator</code>, <code>pytest</code>, or LLM/HTTP libs.</td>
+            <td>&lt; 250 LOC</td>
+          </tr>
+          <tr data-kind="dag">
+            <td><code>test_layer3_mapper_cannot_bypass_validator_to_store</code></td>
+            <td><code>karaka_kg.mapper</code></td>
+            <td><code>LLMMapper</code> cannot import <code>store</code> or <code>orchestrator</code>; must go through <code>orchestrator</code> + <code>validator</code>.</td>
+            <td>&lt; 250 LOC</td>
+          </tr>
+          <tr data-kind="budget">
+            <td><code>test_lean_glue_code_budget</code></td>
+            <td><code>src/karaka_kg/</code></td>
+            <td>Per-layer non-comment LOC caps + total framework cap (<code>orchestrator</code> &lt; 250 LOC).</td>
+            <td>&lt; 1,400 Total LOC</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="grid-2">
+      <div>
+        <h2>3. Banned LLM / HTTP Libraries in Deterministic Layers</h2>
+        <p class="subtitle">Blocked by <code>BANNED_LLM_LIBS</code> in <code>schema/</code>, <code>validator/</code>, and <code>store/</code>:</p>
+        <p>
+          <code>openai</code> <code>anthropic</code> <code>google.genai</code> <code>litellm</code> <code>httpx</code> <code>requests</code>
+        </p>
+      </div>
+      <div>
+        <h2>4. Verification Command</h2>
+        <p class="subtitle">Run before every commit (also enforced in <code>.github/workflows/ci.yml</code>):</p>
+        <p><code>pytest tests/test_architecture.py -q</code></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const rows = document.querySelectorAll('#rules-body tr');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        rows.forEach((row) => {
+          const kinds = row.dataset.kind.split(' ');
+          row.hidden = filter !== 'all' && !kinds.includes(filter);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

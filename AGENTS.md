@@ -1,6 +1,8 @@
 # AGENTS.md — `karaka-kg` Contributor & Agent Guide
 
 ## Core Invariant
+**Mandatory First Step:** Before making any code or design change, inspect [docs/architecture.html](docs/architecture.html) to review the 4-layer DAG, ArchUnit rules, and LOC budgets—and keep [docs/architecture.html](docs/architecture.html) updated whenever layers, rules, or budgets change.
+
 **Strict Propose → Verify → Commit separation.**
 - `src/karaka_kg/mapper/` (LLM/neural candidate extraction) **must never** write directly to `store/` or bypass `validator/`.
 - `src/karaka_kg/validator/` (Gates G1–G6 & Citation Bridge invariants I1–I5) and `src/karaka_kg/store/` **must remain 100% deterministic** with zero LLM or network imports (enforced by `tests/test_architecture.py` and `.github/workflows/ci.yml`).

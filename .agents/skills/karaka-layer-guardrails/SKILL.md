@@ -5,6 +5,9 @@ description: Use when modifying any layer of karaka-kg (schema, validator, store
 
 # karaka-kg Layer Change Guardrails
 
+0. **Check `docs/architecture.html` First (MANDATORY):**
+   - Always inspect `docs/architecture.html` before any code or design change, and update it alongside `tests/test_architecture.py` whenever layer boundaries or LOC budgets change.
+
 1. **Respect the 4-Layer DAG:**
    - `schema/` imports only stdlib and `pydantic`.
    - `validator/` imports only `schema/` and stdlib (zero LLM, HTTP, or `store/`/`mapper/`/`orchestrator/` imports).
