@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Protocol, Tuple
 
 from karaka_kg.schema.models import CitationSpan, ContextPocket, MemoryTier, RegisteredNode, TypeRegistry
 from karaka_kg.schema.registry import NodeRegistry
+from karaka_kg.store.graph_engine import compute_query_coverage_subgraph
 from karaka_kg.svts.generator import NetworkXMicroReader, SVTSGenerator, SVTSTask
 from karaka_kg.validator.karaka_rules import KarakaValidator
 
@@ -160,28 +161,53 @@ class KarakaPipelineOrchestrator:
         corpus_id: str,
         candidate_sutras: List[Dict[str, Any]],
         min_edges: int = 1,
+        min_witness_depth: int = 1,
+        corroboration_sources: Optional[List[Tuple[str, str]]] = None,
+        inherit_samanya: bool = False,
     ) -> Dict[str, Any]:
-        """Checks pocket first; on miss, fetches verified source, validates, stores, and queries."""
-        sub = self.graph_store.query_pocket(pocket, memory_tier="PRAMA")
+        """Checks pocket first; on miss or shallow witness depth, fetches, validates, and deepens."""
+        q_kw: Dict[str, Any] = {"memory_tier": "PRAMA"}
+        if inherit_samanya:
+            q_kw["inherit_samanya"] = True
+        sub = self.graph_store.query_pocket(pocket, **q_kw)
         fetched = False
-        if sub.number_of_edges() < min_edges:
-            doc_data = fetcher.fetch(source_url, corpus_id, pocket)
+        corroboration_fetches = 0
+
+        def _ingest(cid: str, url: str, corp: str) -> None:
+            doc_data = fetcher.fetch(url, corp, pocket)
             if hasattr(self.validator.corpus_store, "register_lines"):
-                self.validator.corpus_store.register_lines(corpus_id, doc_data["lines"], doc_data["sha256"])
+                self.validator.corpus_store.register_lines(corp, doc_data["lines"], doc_data["sha256"])
             self.process_clause(
-                {"clause_id": clause_id, "tokens": doc_data["lines"][0], "source_hash": doc_data["sha256"]},
+                {"clause_id": cid, "tokens": doc_data["lines"][0], "source_hash": doc_data["sha256"]},
                 candidate_sutras,
                 pocket=pocket,
             )
-            sub = self.graph_store.query_pocket(pocket, memory_tier="PRAMA")
+
+        if sub.number_of_edges() < min_edges:
+            _ingest(clause_id, source_url, corpus_id)
+            sub = self.graph_store.query_pocket(pocket, **q_kw)
             fetched = True
 
-        svts = SVTSGenerator(TypeRegistry(), NetworkXMicroReader(sub))
         seeds = [n for n, d in sub.nodes(data=True) if d.get("label") == "PredicateNode"]
+        cov = compute_query_coverage_subgraph(sub, seeds, min_witness_depth=min_witness_depth) if seeds else {"meets_depth": True, "shallow_edges": [], "norm_scores": {}}
+        for idx, (extra_url, extra_corp) in enumerate(corroboration_sources or []):
+            if cov.get("meets_depth", True):
+                break
+            _ingest(f"{clause_id}_CORR_{idx}", extra_url, extra_corp)
+            corroboration_fetches += 1
+            sub = self.graph_store.query_pocket(pocket, **q_kw)
+            seeds = [n for n, d in sub.nodes(data=True) if d.get("label") == "PredicateNode"]
+            cov = compute_query_coverage_subgraph(sub, seeds, min_witness_depth=min_witness_depth) if seeds else cov
+
+        svts = SVTSGenerator(TypeRegistry(), NetworkXMicroReader(sub))
         tasks = [svts.synthesize_task(f"JIT_{clause_id}_{i}", s, target_hops=2) for i, s in enumerate(seeds)]
         return {
             "pocket_key": pocket.key(),
             "fetched_on_demand": fetched,
+            "corroboration_fetches": corroboration_fetches,
             "edge_count": sub.number_of_edges(),
+            "meets_depth": cov.get("meets_depth", True),
+            "shallow_edges": cov.get("shallow_edges", []),
+            "norm_scores": cov.get("norm_scores", {}),
             "svts_tasks": tasks,
         }

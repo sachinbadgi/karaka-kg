@@ -160,3 +160,80 @@ def test_scriptural_math_upgrades_samanya_badha_yukti_and_witness_depth() -> Non
     assert cov["norm_scores"]["Unilateral_Sanctions"] == -5.0  # inhibited by Bādha (-2.5 * 2)
     assert cov["meets_depth"] is False  # inherited Sovereignty_Norm has only 1 witness
     assert cov["shallow_edges"] == [("Pred_Policy", "Sovereignty_Norm", 1)]
+
+
+def test_orchestrator_closed_loop_corroboration_deepening() -> None:
+    from karaka_kg.mapper.fetcher import VerifiedSourceFetcher
+    from karaka_kg.orchestrator.pipeline import KarakaPipelineOrchestrator
+    from karaka_kg.schema.models import CitationSpan
+    from karaka_kg.schema.registry import NodeRegistry
+    from karaka_kg.validator.citation_bridge import CorpusDocument
+    from karaka_kg.validator.karaka_rules import KarakaValidator
+
+    class _MemCorpus:
+        def __init__(self) -> None:
+            self._docs: dict[str, CorpusDocument] = {}
+
+        def register_lines(self, corpus_id: str, lines: list[list[str]], sha256: str) -> None:
+            self._docs[corpus_id] = CorpusDocument(corpus_id=corpus_id, lines=lines, sha256=sha256)
+
+        def get_document(self, corpus_id: str) -> CorpusDocument | None:
+            return self._docs.get(corpus_id)
+
+        def get_variants(self, span: CitationSpan) -> list[object]:
+            return []
+
+    class _MemSandhi:
+        def matches_inflection(self, tokens: list[str], lemma: str, vibhakti: str, vacana: str, linga: str) -> bool:
+            return len(tokens) > 0
+
+    class _MemMapper:
+        def map_clause(self, clause_payload: dict[str, object], candidate_sutras: list[dict[str, object]]) -> dict[str, object]:
+            h = str(clause_payload["source_hash"])
+            cid = "mea_corpus_v1"
+            return {
+                "predicate": {
+                    "surface_form": "vadati",
+                    "lemma": "vad",
+                    "dhatu_id": "01.1164",
+                    "lakara": "LAT",
+                    "prayoga": "KARTARI",
+                    "purusa": "PRATHAMA",
+                    "vacana": "EKAVACANA",
+                    "citation_span": {"corpus_id": cid, "source_hash": h, "line_range": "1", "token_start": 0, "token_end": 0},
+                },
+                "nominals": [
+                    {"local_ref": "n_karta", "surface_form": "bharatam", "lemma": "RepublicOfIndia", "vibhakti": "V1_PRATHAMA", "vacana": "EKAVACANA", "linga": "NAPUMSAKA", "citation_span": {"corpus_id": cid, "source_hash": h, "line_range": "1", "token_start": 1, "token_end": 1}},
+                    {"local_ref": "n_karana", "surface_form": "shantih", "lemma": "DialogueAndDiplomacy", "vibhakti": "V3_TRITIYA", "vacana": "EKAVACANA", "linga": "STRI", "citation_span": {"corpus_id": cid, "source_hash": h, "line_range": "1", "token_start": 2, "token_end": 2}},
+                ],
+                "candidate_edges": [
+                    {"target_local_ref": "n_karta", "role": "KARTA", "sutra_ref": "1.4.54", "morph_confidence": 0.95},
+                    {"target_local_ref": "n_karana", "role": "KARANA", "sutra_ref": "1.4.42", "morph_confidence": 0.92},
+                ],
+            }
+
+    sutra_index = {
+        "1.4.54": {"permitted_karakas": ["KARTA"], "is_apavada": False, "numeric_order": 54},
+        "1.4.42": {"permitted_karakas": ["KARANA"], "is_apavada": False, "numeric_order": 42},
+    }
+    dhatu_catalog = {"01.1164": {"root_iast": "vad", "transitivity": "SAKARMAKA"}}
+    store = InMemoryGraphStore()
+    val = KarakaValidator(_MemCorpus(), sutra_index, _MemSandhi(), dhatu_catalog)
+    orch = KarakaPipelineOrchestrator(_MemMapper(), NodeRegistry(sutra_index, dhatu_catalog), val, store)
+    pocket = ContextPocket(sthala="bhu_loka/new_delhi", kala="kali_yuga/contemporary", patra="india", parampara="strategic_autonomy")
+
+    fetcher = VerifiedSourceFetcher(transport=lambda _u: "vadati bharatam shantih")
+    res = orch.answer_on_demand(
+        clause_id="INDIA_STMT",
+        pocket=pocket,
+        fetcher=fetcher,
+        source_url="https://sanskritlibrary.org/mea_1",
+        corpus_id="mea_corpus_v1",
+        candidate_sutras=[],
+        min_witness_depth=2,
+        corroboration_sources=[("https://ashtadhyayi.com/mea_2", "mea_corpus_v1")],
+    )
+    assert res["fetched_on_demand"] is True
+    assert res["corroboration_fetches"] == 1
+    assert res["meets_depth"] is True
+    assert res["shallow_edges"] == []
