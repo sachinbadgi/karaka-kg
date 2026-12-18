@@ -5,7 +5,7 @@ import pytest
 from karaka_kg.eog.reward import EoGRewardCalculator
 from karaka_kg.schema.models import CitationSpan, TypeRegistry
 from karaka_kg.schema.registry import NodeRegistry
-from karaka_kg.store.graph_engine import CycleDetectedError, build_kg, validate_entity_fsm
+from karaka_kg.store.graph_engine import CycleDetectedError, build_kg, compute_query_coverage_subgraph, validate_entity_fsm
 from karaka_kg.svts.generator import NetworkXMicroReader, SVTSGenerator
 from karaka_kg.svts.spec_emitter import emit_svts_specs
 
@@ -44,6 +44,21 @@ def test_graph_engine_dag_and_fsm_liveness():
     )
     assert res["is_live"] is True
     assert res["unknown_states"] == []
+
+    # Disconnected islands -> is_unified=False; bridged -> is_unified=True & Steiner Tree covers all seeds
+    g_disc = build_kg([{"id": "Rama"}, {"id": "Ayodhya"}, {"id": "Treta"}], [{"source": "Rama", "target": "Ayodhya"}])
+    cov_disc = compute_query_coverage_subgraph(g_disc, ["Rama", "Ayodhya", "Treta"])
+    assert cov_disc["is_unified"] is False
+    assert cov_disc["coverage_ratio"] < 1.0
+
+    g_conn = build_kg(
+        [{"id": "Rama"}, {"id": "Ayodhya"}, {"id": "Treta"}],
+        [{"source": "Rama", "target": "Ayodhya"}, {"source": "Rama", "target": "Treta"}],
+    )
+    cov_conn = compute_query_coverage_subgraph(g_conn, ["Rama", "Ayodhya", "Treta"])
+    assert cov_conn["is_unified"] is True
+    assert cov_conn["coverage_ratio"] == 1.0
+    assert set(["Rama", "Ayodhya", "Treta"]).issubset(set(cov_conn["steiner_nodes"]))
 
 
 def test_svts_generator_and_eog_reward():

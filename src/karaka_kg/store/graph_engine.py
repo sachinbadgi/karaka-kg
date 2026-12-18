@@ -65,3 +65,30 @@ def validate_entity_fsm(states: List[str], transitions: List[Tuple[str, str]], t
     g.add_edges_from((u, v) for u, v in transitions if u in state_set and v in state_set)
     live = verify_liveness(g, terminal_state)
     return {**live, "unknown_states": unknown, "is_live": live["is_live"] and not unknown}
+
+
+def compute_query_coverage_subgraph(
+    g: nx.DiGraph,
+    seed_nodes: Sequence[str],
+    top_k: int = 6,
+) -> Dict[str, Any]:
+    """Uses Personalized PageRank + Steiner Tree to measure & guarantee connected query coverage."""
+    present = [n for n in seed_nodes if n in g]
+    if not present:
+        return {"is_unified": False, "coverage_ratio": 0.0, "steiner_nodes": [], "pagerank_top": []}
+    ug = g.to_undirected()
+    pers = {n: (1.0 / len(present) if n in present else 0.0) for n in ug.nodes()}
+    pr = nx.algorithms.link_analysis.pagerank_alg._pagerank_python(ug, alpha=0.85, personalization=pers)
+    ranked = [n for n, _ in sorted(pr.items(), key=lambda kv: kv[1], reverse=True)[:top_k]]
+    comp = nx.node_connected_component(ug, present[0])
+    reachable_seeds = [n for n in present if n in comp]
+    coverage_ratio = round(len(reachable_seeds) / len(seed_nodes), 4) if seed_nodes else 1.0
+    terminals = list(dict.fromkeys([*reachable_seeds, *[n for n in ranked if n in comp]]))
+    steiner = nx.algorithms.approximation.steiner_tree(ug.subgraph(comp), terminals) if len(terminals) >= 2 else ug.subgraph(terminals)
+    return {
+        "is_unified": len(reachable_seeds) == len(seed_nodes),
+        "coverage_ratio": coverage_ratio,
+        "steiner_nodes": list(steiner.nodes()),
+        "steiner_edge_count": steiner.number_of_edges(),
+        "pagerank_top": [(n, round(pr[n], 4)) for n in ranked],
+    }

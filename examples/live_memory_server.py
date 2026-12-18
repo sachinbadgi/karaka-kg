@@ -12,7 +12,7 @@ from karaka_kg.mapper.llm_mapper import LLMMapper
 from karaka_kg.orchestrator.pipeline import KarakaPipelineOrchestrator
 from karaka_kg.schema.models import CitationSpan, ContextPocket, TypeRegistry
 from karaka_kg.schema.registry import NodeRegistry
-from karaka_kg.store.graph_engine import build_kg
+from karaka_kg.store.graph_engine import build_kg, compute_query_coverage_subgraph
 from karaka_kg.store.graph_store import InMemoryGraphStore
 from karaka_kg.svts.generator import NetworkXMicroReader, SVTSGenerator
 from karaka_kg.validator.citation_bridge import CorpusDocument
@@ -248,13 +248,18 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
     events.append({"stage": "3. POPULATE_PATRA_AND_VALIDATE", "detail": f"Committed {r1['edge_count']} Patra/Karaka edges; rejected fake sutra 9.9.99"})
     snapshots.append(snapshot_state(store, list(events)))
 
-    # Step 4: Samskara reinforcement + Dharana bounded subgraph
+    # Step 4: Bridge Sthala + Kala + Patra into one unified graph, reinforce Samskara, and verify coverage via PageRank + Steiner Tree
+    pred_id = next(n for n, d in store.graph.nodes(data=True) if d.get("label") == "PredicateNode")
+    ayodhya_id = next(n for n, d in store.graph.nodes(data=True) if d.get("lemma") == "Ayodhya" and n != "Sthala_Ayodhya")
     tx2 = store.begin_tx()
+    store.upsert_edge(tx2, "HAS_SAMBANDHA", ayodhya_id, "Sthala_Dandaka", {"verification_status": "VERIFIED", "citation_span": span}, pocket=p_sthala)
+    store.upsert_edge(tx2, "HAS_KARAKA", pred_id, "Kala_Treta", {"role": "ADHIKARANA", "sutra_ref": "1.4.45", "verification_status": "VERIFIED", "citation_span": span}, pocket=p_kala)
     for u, v, d in list(store.graph.edges(data=True)):
         if d.get("role") in ("KARANA", "KARMA"):
             store.reinforce_samskara(tx2, u, v, delta=1.5)
     store.commit_tx(tx2)
-    events.append({"stage": "4. SAMSKARA_REINFORCE", "detail": "Reinforced Samskara salience (1.0 -> 2.5) on causal & exile edges"})
+    cov = compute_query_coverage_subgraph(store.graph, [pred_id, "Sthala_Dandaka", "Kala_14Yrs"], top_k=5)
+    events.append({"stage": "4. SAMSKARA_AND_GRAPH_COVERAGE", "detail": f"Unified={cov['is_unified']}, Coverage={cov['coverage_ratio']}, SteinerNodes={len(cov['steiner_nodes'])}"})
     snapshots.append(snapshot_state(store, list(events)))
 
     # Step 5: Comprehensive Prajna Answer synthesized from Sthala + Kala + Patra pockets
@@ -266,6 +271,7 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
         "- Sthala: Departed Ayodhya for Dandakaranya forest (bhu_loka/ayodhya).\n"
         "- Kala: Treta Yuga (where pitr-vacana / truth-keeping is absolute dharma) for a 14-year span.\n"
         "- Patra: Kaikeyi invoked two boons previously owed by King Dasaratha, and Rama (KARTA) accepted exile (KARMA) to uphold his father's promise.\n"
+        f"- Graph Theory Coverage (NetworkX PageRank + Steiner Tree): unified={cov['is_unified']}, coverage={cov['coverage_ratio']}, steiner_edges={cov['steiner_edge_count']}\n"
         f"- Verified Source: valmikiramayan.net/ayodhya/sarga19 | Repeat-query fetch: {r2['fetched_on_demand']}"
     )
     snapshots.append(snapshot_state(store, list(events), response=answer))
