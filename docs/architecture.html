@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>karaka-kg — Dual-Graph, SVTS, EoG &amp; ArchUnit Architecture</title>
+  <title>karaka-kg — Dual-Graph, SVTS, EoG &amp; Implementation Status</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -15,9 +15,10 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --ok: #22c55e;
-      --warn: #f59e0b;
+      --ok-bg: rgb(34 197 94 / 0.14);
+      --todo: #f59e0b;
+      --todo-bg: rgb(245 158 11 / 0.14);
       --block: #ef4444;
-      --purple: #a855f7;
     }
     @media (prefers-color-scheme: light) {
       :root {
@@ -29,9 +30,10 @@
         --muted: #475569;
         --accent: #0284c7;
         --ok: #15803d;
-        --warn: #b45309;
+        --ok-bg: rgb(21 128 61 / 0.1);
+        --todo: #b45309;
+        --todo-bg: rgb(180 83 9 / 0.1);
         --block: #dc2626;
-        --purple: #7e22ce;
       }
     }
     * { box-sizing: border-box; }
@@ -54,6 +56,7 @@
     }
     header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
     header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.9rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .badge {
       display: inline-block;
       padding: 0.25rem 0.65rem;
@@ -63,7 +66,8 @@
       border: 1px solid var(--border);
       background: var(--card);
     }
-    .badge.ok { border-color: var(--ok); color: var(--ok); }
+    .badge.ok { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+    .badge.todo { border-color: var(--todo); color: var(--todo); background: var(--todo-bg); }
     .badge.block { border-color: var(--block); color: var(--block); }
     main { max-width: 1200px; margin: 1.5rem auto; padding: 0 1.5rem 3rem; display: grid; gap: 1.5rem; }
     section {
@@ -75,7 +79,7 @@
     h2 { margin: 0 0 0.75rem; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
     .subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
     .diagram-wrap { overflow-x: auto; }
-    svg { width: 100%; min-width: 860px; height: auto; display: block; }
+    svg { width: 100%; min-width: 880px; height: auto; display: block; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 0.6rem 0.75rem; text-align: left; vertical-align: top; }
@@ -115,12 +119,13 @@
 <body>
   <header>
     <div>
-      <h1>karaka-kg — Dual-Graph (G_macro / G_micro), SVTS, EoG &amp; ArchUnit Governance</h1>
-      <p>Neuro-Symbolic Pāṇinian Kāraka Engine &middot; 3-Doc Architecture &middot; Propose &rarr; Verify &rarr; Commit &rarr; SVTS &rarr; EoG</p>
+      <h1>karaka-kg — Component Architecture, Status &amp; ArchUnit Governance</h1>
+      <p>Dual-Graph (G_macro / G_micro) &middot; SVTS &middot; EoG &middot; Pāṇinian Kāraka Engine &middot; 5/10 Components Coded &amp; Tested</p>
     </div>
-    <div>
-      <span class="badge ok">100% Deterministic Validator, Store &amp; SVTS</span>
-      <span class="badge block">Zero Direct LLM / EoG &rarr; Store Writes</span>
+    <div class="legend">
+      <span class="badge ok">&#10003; Coded &amp; Tested (Green)</span>
+      <span class="badge todo">&#9711; TODO (Amber Dashed)</span>
+      <span class="badge block">&#10005; ArchUnit Blocked (Red)</span>
     </div>
   </header>
 
@@ -131,10 +136,10 @@
     </div>
 
     <section>
-      <h2>1. Component Topology &amp; Dependency DAG</h2>
-      <p class="subtitle">Solid arrows = allowed imports. Dashed red arrows = explicitly blocked by <code>pytest-archon</code> in <code>tests/test_architecture.py</code>.</p>
+      <h2>1. Detailed Component Topology &amp; Implementation Status</h2>
+      <p class="subtitle">Solid green boxes = coded &amp; unit-tested. Dashed amber boxes = TODO from Docs 1–3. Solid blue arrows = allowed imports; dashed red arrows = blocked by <code>pytest-archon</code>.</p>
       <div class="diagram-wrap">
-        <svg viewBox="0 0 1000 500" role="img" aria-label="Dual-Graph, SVTS, EoG, and Kāraka Architecture Diagram">
+        <svg viewBox="0 0 1020 560" role="img" aria-label="Color-coded Component Architecture Diagram for karaka-kg">
           <defs>
             <marker id="arrow-ok" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
               <polygon points="0 0, 10 3.5, 0 7" fill="#38bdf8" />
@@ -144,84 +149,185 @@
             </marker>
           </defs>
 
-          <!-- Layer 3 -->
-          <rect x="20" y="16" width="960" height="122" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
-          <text x="34" y="36" fill="#94a3b8" font-size="11" font-weight="700">LAYER 3 — ORCHESTRATION, PROBABILISTIC EXTRACTION &amp; EoG RL LOOP</text>
+          <!-- LAYER 3 -->
+          <rect x="20" y="16" width="980" height="134" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
+          <text x="34" y="36" fill="#94a3b8" font-size="11" font-weight="700">LAYER 3 — ORCHESTRATION, LLM EXTRACTION &amp; EoG RL LOOP</text>
 
-          <rect x="38" y="48" width="285" height="74" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.8" />
-          <text x="52" y="70" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.mapper (3a · &lt; 250 LOC)</text>
-          <text x="52" y="89" fill="#cbd5e1" font-size="10.5">LLMMapper · CandidateClauseGraph</text>
-          <text x="52" y="106" fill="#a855f7" font-size="10">Isolated from store/, svts/, eog/</text>
+          <!-- mapper (TODO) -->
+          <rect x="38" y="48" width="290" height="86" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" />
+          <text x="52" y="69" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.mapper (3a · &lt; 250 LOC)</text>
+          <text x="52" y="88" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: mapper/llm_mapper.py</text>
+          <text x="52" y="105" fill="#cbd5e1" font-size="10.5">LLMMapper · CandidateClauseGraph</text>
+          <text x="52" y="121" fill="#94a3b8" font-size="10">Isolated from store/, svts/, eog/</text>
 
-          <rect x="355" y="48" width="290" height="74" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.8" />
-          <text x="369" y="70" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.eog (3a · &lt; 350 LOC)</text>
-          <text x="369" y="89" fill="#cbd5e1" font-size="10.5">EoGRewardCalculator (R_acc/path/cite/eff)</text>
-          <text x="369" y="106" fill="#a855f7" font-size="10">RL Rollout · Never writes store/ directly</text>
+          <!-- eog (DONE) -->
+          <rect x="364" y="48" width="290" height="86" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="378" y="69" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.eog (3a · &lt; 350 LOC)</text>
+          <text x="378" y="88" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: eog/reward.py (Tested)</text>
+          <text x="378" y="105" fill="#cbd5e1" font-size="10.5">EoGRewardCalculator (R_acc/path/cite/eff)</text>
+          <text x="378" y="121" fill="#f59e0b" font-size="10">TODO: RL rollout / MLX trainer</text>
 
-          <rect x="677" y="48" width="285" height="74" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
-          <text x="691" y="70" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.orchestrator (3b · &lt; 250)</text>
-          <text x="691" y="89" fill="#cbd5e1" font-size="10.5">KarakaPipeline · State Machine Harness</text>
-          <text x="691" y="106" fill="#38bdf8" font-size="10">Propose &rarr; Verify &rarr; Commit &rarr; SVTS &rarr; RL</text>
+          <!-- orchestrator (TODO) -->
+          <rect x="690" y="48" width="292" height="86" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" />
+          <text x="704" y="69" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.orchestrator (3b · &lt; 250)</text>
+          <text x="704" y="88" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: orchestrator/pipeline.py</text>
+          <text x="704" y="105" fill="#cbd5e1" font-size="10.5">KarakaPipeline · Graph Harness FSM</text>
+          <text x="704" y="121" fill="#94a3b8" font-size="10">TODO: schemas/karaka_macro_v1.yaml</text>
 
-          <!-- Layer 2 -->
-          <rect x="20" y="166" width="960" height="145" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
-          <text x="34" y="186" fill="#94a3b8" font-size="11" font-weight="700">LAYER 2 — 100% DETERMINISTIC VALIDATION, STORAGE &amp; SVTS (ZERO LLM / HTTP LIBS)</text>
+          <!-- LAYER 2 -->
+          <rect x="20" y="182" width="980" height="170" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
+          <text x="34" y="202" fill="#94a3b8" font-size="11" font-weight="700">LAYER 2 — 100% DETERMINISTIC VALIDATION, STORAGE &amp; SVTS (ZERO LLM / HTTP LIBS)</text>
 
-          <rect x="38" y="202" width="295" height="90" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8" />
-          <text x="52" y="225" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.validator (2a · &lt; 450 LOC)</text>
-          <text x="52" y="244" fill="#cbd5e1" font-size="10.5">Gates G1–G6 · Abhihita · Apavāda</text>
-          <text x="52" y="261" fill="#cbd5e1" font-size="10.5">Ekasaṁjñādhikāra (1.4.1) · Dhātu Valence</text>
-          <text x="52" y="278" fill="#22c55e" font-size="10">Citation Bridge I1–I5 (SHA-256 Spans)</text>
+          <!-- validator (TODO) -->
+          <rect x="38" y="216" width="290" height="120" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" />
+          <text x="52" y="238" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.validator (2a · &lt; 450)</text>
+          <text x="52" y="258" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: validator/citation_bridge.py</text>
+          <text x="52" y="274" fill="#cbd5e1" font-size="10">Invariants I1–I5 (SHA-256 spans)</text>
+          <text x="52" y="294" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: validator/karaka_rules.py</text>
+          <text x="52" y="310" fill="#cbd5e1" font-size="10">Gates G1–G6 (Abhihita, 1.4.1, Apavāda)</text>
 
-          <rect x="355" y="202" width="290" height="90" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8" />
-          <text x="369" y="225" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.svts (2c · &lt; 350 LOC)</text>
-          <text x="369" y="244" fill="#cbd5e1" font-size="10.5">MacroGraphOracle (G_macro YAML)</text>
-          <text x="369" y="261" fill="#cbd5e1" font-size="10.5">MicroGraphReader (G_micro) · SVTSTask</text>
-          <text x="369" y="278" fill="#22c55e" font-size="10">SVTSGenerator (k-hop walks, k=2..4)</text>
+          <!-- svts (DONE) -->
+          <rect x="364" y="216" width="290" height="120" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="378" y="238" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.svts (2c · &lt; 350 LOC)</text>
+          <text x="378" y="258" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: svts/generator.py (Tested)</text>
+          <text x="378" y="276" fill="#cbd5e1" font-size="10.5">SVTSGenerator (k-hop walks, k=2..4)</text>
+          <text x="378" y="294" fill="#cbd5e1" font-size="10.5">MacroGraphOracle · MicroGraphReader</text>
+          <text x="378" y="312" fill="#cbd5e1" font-size="10.5">NetworkXMicroReader · SVTSTask</text>
 
-          <rect x="667" y="202" width="295" height="90" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8" />
-          <text x="681" y="225" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.store (2b · &lt; 250 LOC)</text>
-          <text x="681" y="244" fill="#cbd5e1" font-size="10.5">Transactional GraphStore (G_micro)</text>
-          <text x="681" y="261" fill="#cbd5e1" font-size="10.5">NetworkX / Neo4j / LPG Adapter</text>
-          <text x="681" y="278" fill="#22c55e" font-size="10">Idempotent Upserts · ATTESTED_IN</text>
+          <!-- store (MIXED: graph_engine DONE, graph_store TODO) -->
+          <rect x="690" y="216" width="292" height="120" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="704" y="238" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.store (2b · &lt; 250 LOC)</text>
+          <text x="704" y="258" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: store/graph_engine.py (Tested)</text>
+          <text x="704" y="275" fill="#cbd5e1" font-size="10">build_kg · validate_dag · verify_liveness</text>
+          <text x="704" y="295" fill="#f59e0b" font-size="10.5" font-weight="700">TODO: store/graph_store.py</text>
+          <text x="704" y="312" fill="#cbd5e1" font-size="10">Transactional upserts · ATTESTED_IN</text>
 
-          <!-- Layer 1 -->
-          <rect x="20" y="340" width="960" height="132" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
-          <text x="34" y="360" fill="#94a3b8" font-size="11" font-weight="700">LAYER 1 — CANONICAL ONTOLOGY &amp; CONTENT-ADDRESSED IDENTITY (ZERO UPPER-LAYER IMPORTS)</text>
+          <!-- LAYER 1 -->
+          <rect x="20" y="382" width="980" height="156" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 5" />
+          <text x="34" y="402" fill="#94a3b8" font-size="11" font-weight="700">LAYER 1 — CANONICAL ONTOLOGY &amp; CONTENT-ADDRESSED IDENTITY (ZERO UPPER-LAYER IMPORTS)</text>
 
-          <rect x="110" y="376" width="780" height="78" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8" />
-          <text x="130" y="400" fill="#f8fafc" font-size="13" font-weight="700">karaka_kg.schema (Layer 1 · &lt; 300 LOC)</text>
-          <text x="130" y="420" fill="#cbd5e1" font-size="11">PredicateNode · NominalNode · DhatuNode · SutraNode · CorpusSpanNode · TypeRegistry</text>
-          <text x="130" y="438" fill="#f59e0b" font-size="10.5">NodeRegistry (SHA-256 canonical node_id, NFC / IAST / SLP1 normalization, Aṣṭādhyāyī &amp; Dhātupāṭha indices)</text>
+          <!-- schema/models.py (DONE) -->
+          <rect x="55" y="416" width="440" height="104" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="72" y="438" fill="#f8fafc" font-size="12.5" font-weight="700">schema/models.py (&lt; 300 LOC layer)</text>
+          <text x="72" y="458" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE &amp; Tested</text>
+          <text x="72" y="476" fill="#cbd5e1" font-size="10.5">KarakaRole · Prayoga · Vibhakti · CitationSpan</text>
+          <text x="72" y="494" fill="#cbd5e1" font-size="10.5">RegisteredNode · TypeRegistry (G_macro conformance)</text>
+
+          <!-- schema/registry.py (DONE) -->
+          <rect x="525" y="416" width="440" height="104" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="542" y="438" fill="#f8fafc" font-size="12.5" font-weight="700">schema/registry.py (&lt; 300 LOC layer)</text>
+          <text x="542" y="458" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE &amp; Tested</text>
+          <text x="542" y="476" fill="#cbd5e1" font-size="10.5">NodeRegistry (SHA-256 canonical node_id)</text>
+          <text x="542" y="494" fill="#cbd5e1" font-size="10.5">NFC normalization · Sūtra &amp; Dhātupāṭha indices</text>
 
           <!-- Allowed Arrows -->
-          <line x1="677" y1="75" x2="651" y2="75" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
-          <line x1="815" y1="122" x2="815" y2="196" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
-          <line x1="740" y1="122" x2="540" y2="196" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
-          <line x1="700" y1="122" x2="250" y2="196" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
-          <line x1="500" y1="122" x2="500" y2="196" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
-          <line x1="450" y1="122" x2="220" y2="196" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
-          <line x1="645" y1="247" x2="661" y2="247" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
-          <line x1="355" y1="247" x2="339" y2="247" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
-          <line x1="185" y1="292" x2="250" y2="370" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
-          <line x1="500" y1="292" x2="500" y2="370" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
-          <line x1="815" y1="292" x2="750" y2="370" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
+          <line x1="690" y1="82" x2="662" y2="82" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
+          <line x1="836" y1="134" x2="836" y2="208" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
+          <line x1="760" y1="134" x2="560" y2="208" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
+          <line x1="710" y1="134" x2="240" y2="208" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
+          <line x1="509" y1="134" x2="509" y2="208" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
+          <line x1="654" y1="276" x2="682" y2="276" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
+          <line x1="364" y1="276" x2="336" y2="276" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
+          <line x1="183" y1="336" x2="240" y2="410" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
+          <line x1="509" y1="336" x2="509" y2="410" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
+          <line x1="836" y1="336" x2="770" y2="410" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-ok)" />
 
           <!-- Blocked Arrows -->
-          <path d="M 270 122 Q 490 156 680 198" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-block)" />
-          <path d="M 575 122 Q 660 155 720 198" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-block)" />
-          <text x="360" y="156" fill="#ef4444" font-size="10" font-weight="700">BLOCKED (mapper/eog cannot write store/ directly)</text>
+          <path d="M 275 134 Q 515 166 710 212" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-block)" />
+          <path d="M 595 134 Q 680 166 745 212" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-block)" />
+          <text x="385" y="166" fill="#ef4444" font-size="10" font-weight="700">BLOCKED (mapper / eog cannot write store/ directly)</text>
         </svg>
       </div>
     </section>
 
     <section>
-      <h2>2. ArchUnit Rules &amp; LOC Budgets (<code>tests/test_architecture.py</code>)</h2>
+      <h2>2. Component Implementation Status (Docs 1–3)</h2>
       <div class="pill-row">
-        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All Rules (7)</button>
-        <button class="filter-btn" type="button" data-filter="dag" aria-pressed="false">DAG Isolation</button>
-        <button class="filter-btn" type="button" data-filter="purity" aria-pressed="false">Zero-LLM Purity</button>
-        <button class="filter-btn" type="button" data-filter="budget" aria-pressed="false">LOC Budgets</button>
+        <button class="filter-btn status-btn" type="button" data-status="all" aria-pressed="true">All Components (10)</button>
+        <button class="filter-btn status-btn" type="button" data-status="done" aria-pressed="false">&#10003; Coded &amp; Tested (5)</button>
+        <button class="filter-btn status-btn" type="button" data-status="todo" aria-pressed="false">&#9711; TODO (5)</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Component / File</th>
+            <th>Layer</th>
+            <th>Responsibilities</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="status-body">
+          <tr data-status="done">
+            <td><code>schema/models.py</code></td>
+            <td>Layer 1</td>
+            <td><code>KarakaRole</code>, <code>Prayoga</code>, <code>Vibhakti</code>, <code>CitationSpan</code>, <code>RegisteredNode</code>, <code>TypeRegistry</code>.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
+          </tr>
+          <tr data-status="done">
+            <td><code>schema/registry.py</code></td>
+            <td>Layer 1</td>
+            <td><code>NodeRegistry</code> with SHA-256 canonical IDs, NFC normalization, sūtra/dhātu lookups.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
+          </tr>
+          <tr data-status="done">
+            <td><code>store/graph_engine.py</code></td>
+            <td>Layer 2b</td>
+            <td><code>build_kg</code>, <code>validate_dag</code>, <code>diagnose_failure</code>, <code>verify_liveness</code>, <code>validate_entity_fsm</code>.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
+          </tr>
+          <tr data-status="done">
+            <td><code>svts/generator.py</code></td>
+            <td>Layer 2c</td>
+            <td><code>SVTSGenerator</code> ($k$-hop walks), <code>MacroGraphOracle</code>, <code>MicroGraphReader</code>, <code>NetworkXMicroReader</code>, <code>SVTSTask</code>.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
+          </tr>
+          <tr data-status="done">
+            <td><code>eog/reward.py</code></td>
+            <td>Layer 3a</td>
+            <td><code>EoGRewardCalculator</code> deterministic reward (<code>R_acc</code>, <code>R_path</code>, <code>R_cite</code>, <code>R_eff</code>).</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
+          </tr>
+          <tr data-status="todo">
+            <td><code>validator/citation_bridge.py</code></td>
+            <td>Layer 2a</td>
+            <td>Citation Bridge formal invariants I1–I5 (SHA-256 corpus digest, span alignment).</td>
+            <td><span class="badge todo">TODO</span></td>
+          </tr>
+          <tr data-status="todo">
+            <td><code>validator/karaka_rules.py</code></td>
+            <td>Layer 2a</td>
+            <td>6-gate deterministic validator G1–G6 (<em>abhihita</em>, <em>ekasaṁjñādhikāra</em> <code>1.4.1</code>, <em>apavāda</em>, <em>dhātu</em> valence).</td>
+            <td><span class="badge todo">TODO</span></td>
+          </tr>
+          <tr data-status="todo">
+            <td><code>store/graph_store.py</code></td>
+            <td>Layer 2b</td>
+            <td>Transactional <code>GraphStore</code> (idempotent upserts, <code>ATTESTED_IN</code> enforcement, rollback, rejection audit log).</td>
+            <td><span class="badge todo">TODO</span></td>
+          </tr>
+          <tr data-status="todo">
+            <td><code>mapper/llm_mapper.py</code></td>
+            <td>Layer 3a</td>
+            <td><code>LLMMapper</code> structured-output candidate extraction (Doc 2 §4).</td>
+            <td><span class="badge todo">TODO</span></td>
+          </tr>
+          <tr data-status="todo">
+            <td><code>orchestrator/pipeline.py</code> + <code>schemas/</code></td>
+            <td>Layer 3b</td>
+            <td><code>KarakaPipeline</code> state-machine harness + <code>schemas/karaka_macro_v1.yaml</code> + RL rollout trainer.</td>
+            <td><span class="badge todo">TODO</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>3. ArchUnit Rules &amp; LOC Budgets (<code>tests/test_architecture.py</code> — 7/7 Passing)</h2>
+      <div class="pill-row">
+        <button class="filter-btn rule-btn" type="button" data-filter="all" aria-pressed="true">All Rules (7)</button>
+        <button class="filter-btn rule-btn" type="button" data-filter="dag" aria-pressed="false">DAG Isolation</button>
+        <button class="filter-btn rule-btn" type="button" data-filter="purity" aria-pressed="false">Zero-LLM Purity</button>
+        <button class="filter-btn rule-btn" type="button" data-filter="budget" aria-pressed="false">LOC Budgets</button>
       </div>
       <table>
         <thead>
@@ -281,33 +387,37 @@
 
     <section class="grid-2">
       <div>
-        <h2>3. Banned LLM / HTTP Libraries in Deterministic Layers</h2>
+        <h2>4. Banned LLM / HTTP Libraries in Deterministic Layers</h2>
         <p class="subtitle">Blocked by <code>BANNED_LLM_LIBS</code> in <code>schema/</code>, <code>validator/</code>, <code>store/</code>, and <code>svts/</code>:</p>
         <p>
           <code>openai</code> <code>anthropic</code> <code>google.genai</code> <code>litellm</code> <code>httpx</code> <code>requests</code>
         </p>
       </div>
       <div>
-        <h2>4. Verification Command</h2>
+        <h2>5. Verification Command</h2>
         <p class="subtitle">Run before every commit (also enforced in <code>.github/workflows/ci.yml</code>):</p>
-        <p><code>pytest tests/test_architecture.py -q</code></p>
+        <p><code>pytest -q</code> &mdash; currently <strong>10 passed</strong> (7 ArchUnit/LOC + 3 core foundation).</p>
       </div>
     </section>
   </main>
 
   <script>
-    const buttons = document.querySelectorAll('.filter-btn');
-    const rows = document.querySelectorAll('#rules-body tr');
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const filter = btn.dataset.filter;
-        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        rows.forEach((row) => {
-          const kinds = row.dataset.kind.split(' ');
-          row.hidden = filter !== 'all' && !kinds.includes(filter);
+    function bindFilter(btnSelector, rowSelector, attrName) {
+      const buttons = document.querySelectorAll(btnSelector);
+      const rows = document.querySelectorAll(rowSelector);
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset[attrName];
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          rows.forEach((row) => {
+            const tags = (row.dataset[attrName] || '').split(' ');
+            row.hidden = val !== 'all' && !tags.includes(val);
+          });
         });
       });
-    });
+    }
+    bindFilter('.status-btn', '#status-body tr', 'status');
+    bindFilter('.rule-btn', '#rules-body tr', 'kind');
   </script>
 </body>
 </html>
