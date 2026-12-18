@@ -96,3 +96,53 @@ def test_multi_hat_patra_corporate_governance_crisis() -> None:
     assert cov["norm_scores"]["Mandatory_Statutory_Disclosure"] == 4.0
     assert cov["norm_scores"]["Protected_Whistleblower_Report"] == 4.0
     assert cov["norm_scores"]["Silent_Coverup_Delay"] == -5.0
+
+
+def test_first_principles_adhikara_dharma_scope_and_purusartha() -> None:
+    store = InMemoryGraphStore()
+    g_macro = TypeRegistry()
+    span = {"corpus_id": "corp_gov_2026", "line_range": "1", "token_start": 0, "token_end": 0}
+
+    p_fiduciary = ContextPocket(sthala="bhu_loka/corp_hq", kala="kali_yuga/q4_earnings", patra="exec_maya", adhikara="fiduciary_board")
+    p_compliance = ContextPocket(sthala="bhu_loka/corp_hq", kala="kali_yuga/q4_earnings", patra="exec_maya", adhikara="compliance_officer")
+    p_ethics = ContextPocket(sthala="bhu_loka/corp_hq", kala="kali_yuga/q4_earnings", patra="exec_maya", adhikara="ethical_whistleblower")
+
+    tx = store.begin_tx()
+    # Equal raw salience (1.0), but different DharmaScope & Purusartha axioms:
+    # Fiduciary Artha (SVADHARMA * ARTHA = 1.0) vs Compliance/Ethics Satya (SADHARANA * DHARMA = 3.0)
+    store.merge_subgraph(tx, build_kg(
+        nodes=[
+            {"id": "Pred_Action", "label": "PredicateNode", "lemma": "karoti", "citation_span": span},
+            {"id": "Delay_For_Stock_Price", "label": "NominalNode", "lemma": "DelayStock", "citation_span": span},
+        ],
+        edges=[{"source": "Pred_Action", "target": "Delay_For_Stock_Price", "rel_type": "HAS_KARAKA", "role": "KARANA", "salience": 1.0, "dharma_scope": "SVADHARMA", "purusartha": "ARTHA", "citation_span": span}],
+    ), g_macro, pocket=p_fiduciary, memory_tier="PRAMA")
+
+    store.merge_subgraph(tx, build_kg(
+        nodes=[
+            {"id": "Pred_Action", "label": "PredicateNode", "lemma": "karoti", "citation_span": span},
+            {"id": "Statutory_Truth_Filing", "label": "NominalNode", "lemma": "SatyaFiling", "citation_span": span},
+            {"id": "Delay_For_Stock_Price", "label": "NominalNode", "lemma": "DelayStock", "citation_span": span},
+        ],
+        edges=[
+            {"source": "Pred_Action", "target": "Statutory_Truth_Filing", "rel_type": "HAS_KARAKA", "role": "KARANA", "salience": 1.0, "dharma_scope": "SADHARANA", "purusartha": "DHARMA", "citation_span": span},
+            {"source": "Pred_Action", "target": "Delay_For_Stock_Price", "rel_type": "HAS_KARAKA", "role": "KARANA", "polarity": "INHIBITORY", "salience": 1.0, "dharma_scope": "SADHARANA", "purusartha": "DHARMA", "citation_span": span},
+        ],
+    ), g_macro, pocket=p_compliance, memory_tier="PRAMA")
+
+    store.merge_subgraph(tx, build_kg(
+        nodes=[
+            {"id": "Pred_Action", "label": "PredicateNode", "lemma": "karoti", "citation_span": span},
+            {"id": "Whistleblower_Protection", "label": "NominalNode", "lemma": "AhimsaWhistleblower", "citation_span": span},
+        ],
+        edges=[{"source": "Pred_Action", "target": "Whistleblower_Protection", "rel_type": "HAS_KARAKA", "role": "KARANA", "salience": 1.0, "dharma_scope": "SADHARANA", "purusartha": "DHARMA", "citation_span": span}],
+    ), g_macro, pocket=p_ethics, memory_tier="PRAMA")
+    store.commit_tx(tx)
+
+    # Native Pātra Adhikāra reconciliation (no manual compose_all)
+    reconciled = store.query_patra_adhikaras("exec_maya", sthala="bhu_loka/corp_hq", kala="kali_yuga/q4_earnings")
+    cov = compute_query_coverage_subgraph(reconciled, ["Pred_Action", "Statutory_Truth_Filing", "Whistleblower_Protection"])
+    assert cov["is_unified"] is True
+    assert cov["norm_scores"]["Statutory_Truth_Filing"] == 3.0
+    assert cov["norm_scores"]["Whistleblower_Protection"] == 3.0
+    assert "Delay_For_Stock_Price" in cov["inhibited_nodes"]

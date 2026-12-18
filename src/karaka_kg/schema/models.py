@@ -8,6 +8,10 @@ from typing import Dict, Literal, Set, Tuple
 KarakaRole = Literal["KARTA", "KARMA", "KARANA", "SAMPRADANA", "APADANA", "ADHIKARANA"]
 Prayoga = Literal["KARTARI", "KARMANI", "BHAVE"]
 MemoryTier = Literal["PRAMA", "SMRTI", "SAMSKARA", "PRAJNAPARADHA"]
+DharmaScope = Literal["SADHARANA", "SVADHARMA", "APADDHARMA"]
+Purusartha = Literal["DHARMA", "ARTHA", "KAMA", "MOKSA"]
+DHARMA_SCOPE_WEIGHT: Dict[str, float] = {"SADHARANA": 2.0, "APADDHARMA": 1.5, "SVADHARMA": 1.0}
+PURUSARTHA_WEIGHT: Dict[str, float] = {"DHARMA": 1.5, "MOKSA": 1.25, "ARTHA": 1.0, "KAMA": 0.75}
 Vibhakti = Literal[
     "V1_PRATHAMA",
     "V2_DVITIYA",
@@ -22,15 +26,18 @@ Vibhakti = Literal[
 
 @dataclass(frozen=True)
 class ContextPocket:
-    """Multi-axis Sthala x Kala x Patra (x Parampara) scope key for partitioned storage and retrieval."""
+    """Multi-axis Sthala x Kala x Patra (x Adhikara x Parampara) scope key for partitioned storage and retrieval."""
 
     sthala: str = "bhu_loka/sadharana"
     kala: str = "kali_yuga/contemporary"
     patra: str = "default"
     parampara: str = "default"
+    adhikara: str = "default"
 
     def key(self) -> str:
         base = f"{self.sthala}|{self.kala}|{self.patra}"
+        if self.adhikara != "default":
+            base = f"{base}@{self.adhikara}"
         return f"{base}|{self.parampara}" if self.parampara != "default" else base
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Sequence, Tuple, Union
 import networkx as nx
+from karaka_kg.schema.models import DHARMA_SCOPE_WEIGHT, PURUSARTHA_WEIGHT
 
 
 class CycleDetectedError(ValueError):
@@ -83,13 +84,14 @@ def compute_query_coverage_subgraph(
     norm_scores: Dict[str, float] = {}
     for u, v, d in g.edges(data=True):
         sal, w_cnt = float(d.get("salience", 1.0)), int(d.get("witness_count", 1))
+        d_w = DHARMA_SCOPE_WEIGHT.get(str(d.get("dharma_scope", "SVADHARMA")), 1.0) * PURUSARTHA_WEIGHT.get(str(d.get("purusartha", "ARTHA")), 1.0)
         if d.get("polarity") == "INHIBITORY" or sal < 0:
-            badha_vetoes.append((u, v, round(abs(sal) * w_cnt, 4)))
-            norm_scores[v] = round(norm_scores.get(v, 0.0) - abs(sal) * w_cnt, 4)
+            badha_vetoes.append((u, v, round(abs(sal) * w_cnt * d_w, 4)))
+            norm_scores[v] = round(norm_scores.get(v, 0.0) - abs(sal) * w_cnt * d_w, 4)
             continue
         if w_cnt < min_witness_depth:
             shallow_edges.append((u, v, w_cnt))
-        norm_scores[v] = round(norm_scores.get(v, 0.0) + sal * w_cnt, 4)
+        norm_scores[v] = round(norm_scores.get(v, 0.0) + sal * w_cnt * d_w, 4)
         pos_g.add_edge(u, v, **d)
     ug = pos_g.to_undirected()
     pers = {n: (1.0 / len(present) if n in present else 0.0) for n in ug.nodes()}

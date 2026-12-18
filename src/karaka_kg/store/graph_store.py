@@ -78,6 +78,20 @@ class InMemoryGraphStore:
                 sub.add_edge(src, dst, **edata)
         return sub
 
+    def query_patra_adhikaras(self, patra: str, sthala: Optional[str] = None, kala: Optional[str] = None) -> nx.DiGraph:
+        """Gathers all Adhikāra (thinking-hat) pockets for a Pātra at optional Sthala/Kala."""
+        sub = nx.DiGraph()
+        for src, dst, edata in self.graph.edges(data=True):
+            epkey = str(edata.get("pocket_key", ""))
+            parts = epkey.split("|")
+            if len(parts) < 3 or parts[2].split("@")[0] != patra:
+                continue
+            if (sthala and parts[0] != sthala) or (kala and parts[1] != kala):
+                continue
+            sub.add_node(src, **self.graph.nodes[src]); sub.add_node(dst, **self.graph.nodes[dst])
+            sub.add_edge(src, dst, **edata)
+        return sub
+
     def reinforce_samskara(self, tx: Dict[str, Any], src_id: str, dst_id: str, delta: float = 0.5) -> float:
         cur = float(self.graph[src_id][dst_id].get("salience", 1.0))
         self.graph[src_id][dst_id]["salience"] = round(cur + delta, 4)
