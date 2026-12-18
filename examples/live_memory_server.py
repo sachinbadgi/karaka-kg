@@ -120,6 +120,8 @@ def render_live_html(snapshots: List[Dict[str, Any]], out_path: str | Path = "bu
     <section>
       <h2>Memory Edges (Pramā &amp; Saṁskāra Salience)</h2>
       <table><thead><tr><th>Edge</th><th>Role / Sūtra</th><th>Salience</th><th>Pocket</th></tr></thead><tbody id="edges-body"></tbody></table>
+      <h2 style="margin-top:1rem;">Returned Response &amp; SVTS Tasks</h2>
+      <pre id="response-box" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:0.65rem;font-size:0.78rem;overflow:auto;max-height:140px;">No query run yet.</pre>
       <h2 style="margin-top:1rem;">Prajñāparādha Audit Log</h2>
       <ul id="audit-list"></ul>
       <h2 style="margin-top:1rem;">Execution Timeline</h2>
@@ -134,6 +136,7 @@ def render_live_html(snapshots: List[Dict[str, Any]], out_path: str | Path = "bu
       document.getElementById('step-label').textContent = `Step ${{i + 1}} / ${{SNAPSHOTS.length}} — Nodes: ${{s.nodes.length}}, Edges: ${{s.edges.length}}`;
       document.getElementById('pockets').innerHTML = Object.entries(s.pockets).map(([k, v]) => `<span class="pill ok">${{k}} (${{v}})</span>`).join('') || '<span class="pill">No committed pockets yet</span>';
       document.getElementById('edges-body').innerHTML = s.edges.map(e => `<tr><td>${{e.source.slice(0,12)}} &rarr; ${{e.target.slice(0,12)}}</td><td>${{e.role}} (${{e.sutra}})</td><td>${{e.salience.toFixed(2)}}</td><td><code>${{e.pocket_key}}</code></td></tr>`).join('');
+      document.getElementById('response-box').textContent = s.response ? JSON.stringify(s.response, null, 2) : 'No query run yet.';
       document.getElementById('audit-list').innerHTML = s.audit_log.flatMap(a => a.reasons.map(r => `<li><span class="pill warn">${{a.clause_id}}</span> ${{r}}</li>`)).join('') || '<li>None</li>';
       document.getElementById('events-list').innerHTML = s.events.map(ev => `<li><strong>${{ev.stage}}</strong>: ${{ev.detail}}</li>`).join('');
       const svg = document.getElementById('graph-svg');
@@ -183,8 +186,9 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
 
     def _mock_llm(prompt: str):
         p = json.loads(prompt)["clause"]
-        sh, cid = p["source_hash"], "charaka_anupa" if "anupa" in p["tokens"] else "charaka_jangala"
-        loc = "anupa" if "anupa" in p["tokens"] else "jangala"
+        sh = p["source_hash"]
+        is_anupa = "anupe" in p["tokens"]
+        cid, loc = ("charaka_anupa", "anupe") if is_anupa else ("charaka_jangala", "jangale")
         return {
             "predicate": {"surface_form": "cikitsati", "lemma": "kit", "dhatu_id": "01.1001", "lakara": "LAT", "prayoga": "KARTARI", "purusa": "PRATHAMA_PURUSHA", "vacana": "EKAVACANA", "citation_span": {"corpus_id": cid, "source_hash": sh, "line_range": "1", "token_start": 4, "token_end": 4}},
             "nominals": [
@@ -206,19 +210,47 @@ def run_demo_and_export(out_path: str | Path = "build/live_memory.html") -> Path
 
     r1 = orch.answer_on_demand("Q1", p_anupa, fetcher, "https://carakasamhitaonline.com/anupa", "charaka_anupa", [])
     events.append({"stage": "ON_DEMAND_ANUPA", "detail": f"fetched={r1['fetched_on_demand']}, edges={r1['edge_count']}"})
-    snapshots.append(snapshot_state(store, list(events)))
+    s1 = snapshot_state(store, list(events))
+    s1["response"] = {"pocket": r1["pocket_key"], "fetched": r1["fetched_on_demand"], "edges": r1["edge_count"], "tasks": [t.query for t in r1["svts_tasks"]]}
+    snapshots.append(s1)
 
     r2 = orch.answer_on_demand("Q1_HIT", p_anupa, fetcher, "https://carakasamhitaonline.com/anupa", "charaka_anupa", [])
     events.append({"stage": "POCKET_CACHE_HIT", "detail": f"fetched={r2['fetched_on_demand']}, edges={r2['edge_count']}"})
-    snapshots.append(snapshot_state(store, list(events)))
+    s2 = snapshot_state(store, list(events))
+    s2["response"] = {"pocket": r2["pocket_key"], "fetched": r2["fetched_on_demand"], "edges": r2["edge_count"], "tasks": [t.query for t in r2["svts_tasks"]]}
+    snapshots.append(s2)
 
     r3 = orch.answer_on_demand("Q2", p_jangala, fetcher, "https://carakasamhitaonline.com/jangala", "charaka_jangala", [])
     events.append({"stage": "ON_DEMAND_JANGALA", "detail": f"fetched={r3['fetched_on_demand']}, edges={r3['edge_count']}"})
-    snapshots.append(snapshot_state(store, list(events)))
+    s3 = snapshot_state(store, list(events))
+    s3["response"] = {"pocket": r3["pocket_key"], "fetched": r3["fetched_on_demand"], "edges": r3["edge_count"], "tasks": [t.query for t in r3["svts_tasks"]]}
+    snapshots.append(s3)
 
     return render_live_html(snapshots, out_path=out_path)
 
 
+def serve(port: int = 8765) -> None:
+    html_path = run_demo_and_export()
+    html_bytes = html_path.read_bytes()
+
+    class _Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(html_bytes)))
+            self.end_headers()
+            self.wfile.write(html_bytes)
+
+        def log_message(self, fmt: str, *args: Any) -> None:
+            pass
+
+    ThreadingHTTPServer(("127.0.0.1", port), _Handler).serve_forever()
+
+
 if __name__ == "__main__":
-    path = run_demo_and_export()
-    print(f"Generated {path}")
+    import sys
+    if "--serve" in sys.argv:
+        serve(8765)
+    else:
+        path = run_demo_and_export()
+        print(f"Generated {path}")
