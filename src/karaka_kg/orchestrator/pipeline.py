@@ -16,8 +16,13 @@ class LLMMapperProtocol(Protocol):
     def map_clause(self, clause_payload: Dict[str, Any], candidate_sutras: List[Dict[str, Any]]) -> Dict[str, Any]: ...
 
 
+class FetcherProtocol(Protocol):
+    def fetch(self, source_url: str, corpus_id: str, pocket: ContextPocket, source_tier: str = "APTA_VAKYA") -> Dict[str, Any]: ...
+
+
 class GraphStoreProtocol(Protocol):
     def begin_tx(self) -> Any: ...
+    def get_graph(self) -> Any: ...
     def upsert_node(self, tx: Any, node: RegisteredNode, pocket: Optional[ContextPocket] = None, memory_tier: MemoryTier = "PRAMA") -> None: ...
     def upsert_edge(self, tx: Any, edge_type: str, src_id: str, dst_id: str, props: Dict[str, Any], pocket: Optional[ContextPocket] = None, memory_tier: MemoryTier = "PRAMA") -> None: ...
     def query_pocket(self, pocket: ContextPocket, memory_tier: Optional[MemoryTier] = None) -> Any: ...
@@ -153,7 +158,7 @@ class KarakaPipelineOrchestrator:
             raise
 
     def answer_on_demand(
-        self, clause_id: str, pocket: ContextPocket, fetcher: Any, source_url: str, corpus_id: str,
+        self, clause_id: str, pocket: ContextPocket, fetcher: FetcherProtocol, source_url: str, corpus_id: str,
         candidate_sutras: List[Dict[str, Any]], min_edges: int = 1, min_witness_depth: int = 1,
         corroboration_sources: Optional[List[Tuple[str, str]]] = None, inherit_samanya: bool = False,
         expected_roles: Tuple[str, ...] = (), desacara_sources: Optional[List[Tuple[str, str]]] = None,
@@ -164,7 +169,10 @@ class KarakaPipelineOrchestrator:
         fetched, corroboration_fetches, desacara_fetches = False, 0, 0
 
         def _ingest(cid: str, url: str, corp: str, pkt: ContextPocket = pocket, tier: str = "APTA_VAKYA") -> None:
-            doc_data = fetcher.fetch(url, corp, pkt, source_tier=tier) if "source_tier" in getattr(fetcher.fetch, "__code__", type("", (), {"co_varnames": ()})()).co_varnames else fetcher.fetch(url, corp, pkt)
+            try:
+                doc_data = fetcher.fetch(url, corp, pkt, source_tier=tier)
+            except TypeError:
+                doc_data = fetcher.fetch(url, corp, pkt)
             if hasattr(self.validator.corpus_store, "register_lines"):
                 self.validator.corpus_store.register_lines(corp, doc_data["lines"], doc_data["sha256"])
             self.process_clause({"clause_id": cid, "tokens": doc_data["lines"][0], "source_hash": doc_data["sha256"]}, candidate_sutras, pocket=pkt)
@@ -193,7 +201,8 @@ class KarakaPipelineOrchestrator:
             seeds = [n for n, d in sub.nodes(data=True) if d.get("label") == "PredicateNode"]
             cov = compute_query_coverage_subgraph(sub, seeds, min_witness_depth=min_witness_depth) if seeds else cov
 
-        tasks = [SVTSGenerator(TypeRegistry(), NetworkXMicroReader(sub)).synthesize_task(f"JIT_{clause_id}_{i}", s, target_hops=2) for i, s in enumerate(seeds)]
+        macro = self.svts_generator.g_macro if self.svts_generator is not None else TypeRegistry()
+        tasks = [SVTSGenerator(macro, NetworkXMicroReader(sub)).synthesize_task(f"JIT_{clause_id}_{i}", s, target_hops=2) for i, s in enumerate(seeds)]
         return {
             "pocket_key": pocket.key(), "fetched_on_demand": fetched, "corroboration_fetches": corroboration_fetches,
             "desacara_fetches": desacara_fetches, "edge_count": sub.number_of_edges(),
@@ -230,7 +239,7 @@ class KarakaPipelineOrchestrator:
 
     def assimilate_vyapti_to_samanya(self, min_pockets: int = 2) -> List[Dict[str, Any]]:
         """Nididhyāsana / Vyāpti-Graha: promotes counter-example-free cross-pocket PRAMA invariants to Sāmānya."""
-        g = getattr(self.graph_store, "graph", None)
+        g = self.graph_store.get_graph()
         if g is None:
             return []
         buckets: Dict[Tuple[str, str, str], Dict[str, Any]] = {}

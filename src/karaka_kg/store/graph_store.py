@@ -29,12 +29,18 @@ class InMemoryGraphStore:
         pkey = pocket.key() if pocket else ContextPocket().key()
         self.graph.add_node(node.node_id, label=node.label, status=node.status, pocket_key=pkey, memory_tier=memory_tier, **node.properties)
 
+    def _next_witness_count(self, src_id: str, dst_id: str, pkey: str, props: Dict[str, Any]) -> int:
+        prev = self.graph.get_edge_data(src_id, dst_id) or {}
+        return int(prev.get("witness_count", 0)) + 1 if prev.get("pocket_key") == pkey else int(props.get("witness_count", 1))
+
+    def get_graph(self) -> nx.DiGraph:
+        return self.graph
+
     def upsert_edge(self, tx: Dict[str, Any], edge_type: str, src_id: str, dst_id: str, props: Dict[str, Any], pocket: Optional[ContextPocket] = None, memory_tier: MemoryTier = "PRAMA") -> None:
         if src_id not in self.graph or dst_id not in self.graph:
             raise ValueError(f"Cannot add edge {edge_type}: missing endpoint ({src_id} -> {dst_id})")
         pkey = pocket.key() if pocket else ContextPocket().key()
-        prev = self.graph.get_edge_data(src_id, dst_id) or {}
-        w_cnt = int(prev.get("witness_count", 0)) + 1 if prev.get("pocket_key") == pkey else int(props.get("witness_count", 1))
+        w_cnt = self._next_witness_count(src_id, dst_id, pkey, props)
         self.graph.add_edge(src_id, dst_id, rel_type=edge_type, pocket_key=pkey, memory_tier=memory_tier, salience=float(props.get("salience", 1.0)), witness_count=w_cnt, **props)
 
     def merge_subgraph(self, tx: Dict[str, Any], external: nx.DiGraph, g_macro: TypeRegistry, pocket: Optional[ContextPocket] = None, memory_tier: MemoryTier = "PRAMA") -> int:
@@ -51,9 +57,8 @@ class InMemoryGraphStore:
             s_lbl, d_lbl = str(self.graph.nodes[src].get("label", "")), str(self.graph.nodes[dst].get("label", ""))
             if not g_macro.is_valid_edge_type(s_lbl, rel, d_lbl):
                 raise ValueError(f"G_macro rejected edge ({s_lbl}, {rel}, {d_lbl})")
-            prev = self.graph.get_edge_data(src, dst) or {}
             epkey = edata.get("pocket_key", pkey)
-            w_cnt = int(prev.get("witness_count", 0)) + 1 if prev.get("pocket_key") == epkey else int(edata.get("witness_count", 1))
+            w_cnt = self._next_witness_count(src, dst, epkey, edata)
             self.graph.add_edge(src, dst, **{**edata, "pocket_key": epkey, "memory_tier": edata.get("memory_tier", memory_tier), "salience": float(edata.get("salience", 1.0)), "witness_count": w_cnt})
             added += 1
         return added

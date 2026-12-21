@@ -140,6 +140,8 @@ def test_layer3_mapper_cannot_bypass_validator_to_store():
         .should_not_import(
             "karaka_kg.store",
             "karaka_kg.store.*",
+            "karaka_kg.svts",
+            "karaka_kg.svts.*",
             "karaka_kg.eog",
             "karaka_kg.eog.*",
             "karaka_kg.orchestrator",
@@ -181,7 +183,7 @@ def test_partitioned_memory_contracts():
     """Enforce 2-axis ContextPocket + MemoryTier separation in schema/ and store/."""
     from karaka_kg.schema.models import ContextPocket, MemoryTier
 
-    assert set(MemoryTier.__args__) == {"PRAMA", "SMRTI", "SAMSKARA", "PRAJNAPARADHA"}  # type: ignore[attr-defined]
+    assert set(MemoryTier.__args__) == {"PRAMA", "SMRTI", "SAMSKARA", "SAMSAYA", "VIKALPA", "PRAJNAPARADHA"}  # type: ignore[attr-defined]
     pocket = ContextPocket(sthala="bhu_loka/anupa", kala="kali_yuga/varsha", patra="rogi_001")
     assert pocket.key() == "bhu_loka/anupa|kali_yuga/varsha|rogi_001"
     (

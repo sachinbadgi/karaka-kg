@@ -146,6 +146,15 @@ def test_vikalpa_and_pratipaksa_tarka_stress_test() -> None:
     assert cov["has_vikalpa_ungrounded"] is True
     assert cov["is_complete"] is False
 
+    # Pure Bādha inhibitory veto (no Vikalpa/Samsaya/shallow) must still fail is_complete
+    gb = nx.DiGraph()
+    gb.add_node("P1", label="PredicateNode")
+    gb.add_node("ACT_1", label="NominalNode")
+    gb.add_edge("P1", "ACT_1", rel_type="HAS_KARAKA", polarity="INHIBITORY", salience=1.0, witness_count=2)
+    cov_b = compute_query_coverage_subgraph(gb, ["P1"], min_witness_depth=2)
+    assert len(cov_b["badha_vetoes"]) == 1
+    assert cov_b["is_complete"] is False
+
     tarka = evaluate_pratipaksa(g, "ACT_1")
     assert tarka["passes_tarka"] is False
     assert tarka["counter_claim_count"] == 2

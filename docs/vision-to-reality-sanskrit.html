@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>From Vision to Reality — Vedic &amp; Upaniṣadic Blueprint for karaka-kg + graph-harness</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-hover: #273449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+      --green: #22c55e;
+      --purple: #a855f7;
+      --rose: #fb7185;
+      --shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --card: #f1f5f9;
+        --card-hover: #e2e8f0;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --gold: #b45309;
+        --green: #15803d;
+        --purple: #7e22ce;
+        --rose: #be123c;
+        --shadow: 0 8px 24px rgb(15 23 42 / 0.08);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+    }
+    header .inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    header p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.95rem; max-width: 68ch; }
+    .pill {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--accent);
+    }
+    main {
+      max-width: 1120px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.25rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    h2 { margin: 0 0 0.4rem; font-size: 1.15rem; }
+    .lead { color: var(--muted); font-size: 0.92rem; margin: 0 0 1.1rem; }
+    .callout {
+      border-left: 4px solid var(--gold);
+      background: var(--card);
+      padding: 0.95rem 1.15rem;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.95rem;
+    }
+    .callout strong { color: var(--gold); }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+    @media (max-width: 820px) { .stage-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stage-btn {
+      text-align: left;
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .stage-btn:hover { background: var(--card-hover); transform: translateY(-1px); }
+    .stage-btn[aria-selected="true"] {
+      border-color: var(--stage-color, var(--accent));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--stage-color, var(--accent)) 22%, transparent);
+    }
+    .stage-num {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--stage-color, var(--accent));
+    }
+    .stage-name { font-size: 1.08rem; font-weight: 700; margin: 0.15rem 0; }
+    .stage-sub { font-size: 0.8rem; color: var(--muted); }
+    .detail-panel {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+    }
+    @media (max-width: 820px) { .detail-panel { grid-template-columns: 1fr; } }
+    .sanskrit {
+      font-size: 1.18rem;
+      line-height: 1.75;
+      color: var(--gold);
+      margin: 0.4rem 0;
+      font-weight: 600;
+    }
+    .iast {
+      font-style: italic;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin: 0 0 0.5rem;
+    }
+    .meta-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .meta-box:last-child { margin-bottom: 0; }
+    .meta-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+    .diagram-wrap { overflow-x: auto; }
+    svg { width: 100%; min-width: 840px; height: auto; display: block; }
+    .guild-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.85rem;
+    }
+    @media (max-width: 860px) { .guild-grid { grid-template-columns: repeat(2, 1fr); } }
+    .guild-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--c, var(--accent));
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+    }
+    .guild-card h3 { margin: 0 0 0.2rem; font-size: 1rem; }
+    .guild-card .tag { font-size: 0.76rem; font-weight: 700; color: var(--c, var(--accent)); margin-bottom: 0.5rem; display: block; }
+    .guild-card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+    .guild-card .map {
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.65rem 0.7rem; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 0 1rem 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <div>
+        <h1>From Vision to Reality — The Sanskrit Blueprint</h1>
+        <p>How the Vedas, Upaniṣads, Bhartṛhari's <em>Vākyapadīya</em>, and <em>Mānasāra</em> turn a broad intention into concrete, verified reality — mapped straight onto <code>karaka-kg</code> + <code>graph-harness</code>.</p>
+      </div>
+      <span class="pill">Interactive First-Principles Guide</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="callout">
+      <strong>The Big Idea in One Sentence (Ṛgveda 1.164.45):</strong>
+      <em>"Three levels stay hidden inside; humans only speak the fourth."</em>
+      Most AI coding fails because it jumps straight from a prompt to <strong>Stage 4 (Code)</strong>.
+      Ancient Sanskrit thought insists you pass through <strong>all three hidden stages first</strong>:
+      <strong>Vision (Parā) → Seeing the Whole (Paśyantī) → Structured Spec (Madhyamā) → Concrete Execution (Vaikharī)</strong>.
+    </div>
+
+    <section>
+      <h2>1. Interactive Explorer — Click Each Stage</h2>
+      <p class="lead">Select a stage to see its plain-English meaning, verified Sanskrit verse, how it maps to your two repos, and a concrete BIAN + FIBO banking example.</p>
+
+      <div class="stage-grid" role="tablist" aria-label="Four stages from vision to reality">
+        <button class="stage-btn" role="tab" aria-selected="true" data-stage="0" style="--stage-color: #a855f7;">
+          <div class="stage-num">Stage 1 · Hidden</div>
+          <div class="stage-name">Parā · Kāma</div>
+          <div class="stage-sub">Unmanifest Vision / Seed</div>
+        </button>
+        <button class="stage-btn" role="tab" aria-selected="false" data-stage="1" style="--stage-color: #38bdf8;">
+          <div class="stage-num">Stage 2 · Hidden</div>
+          <div class="stage-name">Paśyantī · Īkṣaṇa</div>
+          <div class="stage-sub">Seeing the Whole Truth</div>
+        </button>
+        <button class="stage-btn" role="tab" aria-selected="false" data-stage="2" style="--stage-color: #f59e0b;">
+          <div class="stage-num">Stage 3 · Hidden</div>
+          <div class="stage-name">Madhyamā · Kratu</div>
+          <div class="stage-sub">Structured Spec &amp; Resolve</div>
+        </button>
+        <button class="stage-btn" role="tab" aria-selected="false" data-stage="3" style="--stage-color: #22c55e;">
+          <div class="stage-num">Stage 4 · Visible</div>
+          <div class="stage-name">Vaikharī · Karma</div>
+          <div class="stage-sub">Built &amp; Verified Reality</div>
+        </button>
+      </div>
+
+      <div class="detail-panel" id="stage-detail" role="tabpanel"></div>
+    </section>
+
+    <section>
+      <h2>2. Four Classical Frameworks — One Unified Pipeline</h2>
+      <p class="lead">Notice how four independent Sanskrit traditions describe the exact same four-step compilation from abstract vision to concrete, verified artifact.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 980 315" role="img" aria-label="Four aligned Sanskrit pipelines mapped to karaka-kg and graph-harness">
+          <defs>
+            <marker id="arr" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#94a3b8" />
+            </marker>
+          </defs>
+
+          <!-- Column Headers -->
+          <text x="20" y="26" fill="#94a3b8" font-size="11" font-weight="700">TRADITION</text>
+          <text x="275" y="26" fill="#a855f7" font-size="11" font-weight="700" text-anchor="middle">1. SEED / VISION</text>
+          <text x="480" y="26" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">2. WHOLE UNDERSTANDING</text>
+          <text x="685" y="26" fill="#f59e0b" font-size="11" font-weight="700" text-anchor="middle">3. STRUCTURED DESIGN</text>
+          <text x="890" y="26" fill="#22c55e" font-size="11" font-weight="700" text-anchor="middle">4. MANIFEST REALITY</text>
+
+          <!-- Hidden Bracket -->
+          <rect x="180" y="36" width="600" height="260" rx="12" fill="rgb(148 163 184 / 0.05)" stroke="#475569" stroke-dasharray="5 4" />
+          <text x="480" y="288" fill="#94a3b8" font-size="10.5" font-weight="700" text-anchor="middle">GUHĀ TRĪṆI NIHITĀ — THE 3 "HIDDEN" STAGES (MOST PEOPLE SKIP THESE!)</text>
+
+          <!-- Row 1: Veda / Upanishads -->
+          <text x="20" y="79" fill="#f8fafc" font-size="12" font-weight="700">Vedas &amp; Upaniṣads</text>
+          <text x="20" y="95" fill="#94a3b8" font-size="9.5">Bṛh. 4.4.5 · RV 10.129.4</text>
+          <rect x="190" y="54" width="170" height="48" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.8" />
+          <text x="275" y="75" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Kāma</text>
+          <text x="275" y="91" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Desire / Primal Seed</text>
+          <line x1="362" y1="78" x2="392" y2="78" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="395" y="54" width="170" height="48" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="480" y="75" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Īkṣaṇa</text>
+          <text x="480" y="91" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Intentional Seeing</text>
+          <line x1="567" y1="78" x2="597" y2="78" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="600" y="54" width="170" height="48" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8" />
+          <text x="685" y="75" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Kratu</text>
+          <text x="685" y="91" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Resolve / Commitment</text>
+          <line x1="772" y1="78" x2="802" y2="78" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="805" y="54" width="170" height="48" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8" />
+          <text x="890" y="75" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Karma → Phala</text>
+          <text x="890" y="91" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Action → Realized Fruit</text>
+
+          <!-- Row 2: Vak -->
+          <text x="20" y="139" fill="#f8fafc" font-size="12" font-weight="700">Bhartṛhari's Vāk</text>
+          <text x="20" y="155" fill="#94a3b8" font-size="9.5">RV 1.164.45 · Vākyapadīya</text>
+          <rect x="190" y="114" width="170" height="48" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.8" />
+          <text x="275" y="135" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Parā</text>
+          <text x="275" y="151" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Silent Potential</text>
+          <line x1="362" y1="138" x2="392" y2="138" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="395" y="114" width="170" height="48" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="480" y="135" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Paśyantī</text>
+          <text x="480" y="151" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Holistic Flash (Sphoṭa)</text>
+          <line x1="567" y1="138" x2="597" y2="138" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="600" y="114" width="170" height="48" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8" />
+          <text x="685" y="135" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Madhyamā</text>
+          <text x="685" y="151" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Internal Syntax &amp; Logic</text>
+          <line x1="772" y1="138" x2="802" y2="138" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="805" y="114" width="170" height="48" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8" />
+          <text x="890" y="135" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Vaikharī</text>
+          <text x="890" y="151" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Uttered / Built Form</text>
+
+          <!-- Row 3: Manasara -->
+          <text x="20" y="199" fill="#f8fafc" font-size="12" font-weight="700">Śilpa Śāstra Guild</text>
+          <text x="20" y="215" fill="#94a3b8" font-size="9.5">Mānasāra · Mayamata</text>
+          <rect x="190" y="174" width="170" height="48" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.8" />
+          <text x="275" y="195" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Sthapati</text>
+          <text x="275" y="211" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Master Architect</text>
+          <line x1="362" y1="198" x2="392" y2="198" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="395" y="174" width="170" height="48" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="480" y="195" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Sūtragrāhin</text>
+          <text x="480" y="211" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Cord-Holder / Surveyor</text>
+          <line x1="567" y1="198" x2="597" y2="198" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="600" y="174" width="170" height="48" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8" />
+          <text x="685" y="195" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Vardhakī</text>
+          <text x="685" y="211" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Assembler / Joiner</text>
+          <line x1="772" y1="198" x2="802" y2="198" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="805" y="174" width="170" height="48" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8" />
+          <text x="890" y="195" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Takṣaka</text>
+          <text x="890" y="211" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Carver / Cutter</text>
+
+          <!-- Row 4: Software Factory -->
+          <text x="20" y="254" fill="#f8fafc" font-size="12" font-weight="700">Your Software Stack</text>
+          <text x="20" y="270" fill="#94a3b8" font-size="9.5">karaka-kg + graph-harness</text>
+          <rect x="190" y="229" width="170" height="48" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+          <text x="275" y="250" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Vision Layer (New)</text>
+          <text x="275" y="266" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Brief → Wave Slices</text>
+          <line x1="362" y1="253" x2="392" y2="253" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="395" y="229" width="170" height="48" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <text x="480" y="250" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">karaka-kg</text>
+          <text x="480" y="266" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Pramā · Bādha · Saṁśaya</text>
+          <line x1="567" y1="253" x2="597" y2="253" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="600" y="229" width="170" height="48" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+          <text x="685" y="250" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Bridge + graph-harness</text>
+          <text x="685" y="266" fill="#cbd5e1" font-size="9.5" text-anchor="middle">What / How / When + RED</text>
+          <line x1="772" y1="253" x2="802" y2="253" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)" />
+          <rect x="805" y="229" width="170" height="48" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="890" y="250" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Code + Playwright</text>
+          <text x="890" y="266" fill="#cbd5e1" font-size="9.5" text-anchor="middle">GREEN + CodeHow Drift</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. The Four-Role Builder Guild (<em>Mānasāra</em>) — How to Design Your Vision Layer</h2>
+      <p class="lead">Ancient temple builders didn't ask one person to dream, survey, assemble, and chisel everything at once. They separated authority into four strict roles — matching how your multi-agent pipeline should work.</p>
+      <div class="guild-grid">
+        <div class="guild-card" style="--c: #a855f7;">
+          <h3>1. Sthapati</h3>
+          <span class="tag">Vision &amp; Proportion</span>
+          <p>Master architect who knows the <em>Śāstra</em> (domain laws), math, and overall layout. Decides <em>what waves</em> to build and sets non-negotiable boundaries.</p>
+          <div class="map"><strong>Your stack:</strong> Vision Orchestrator + Human Sponsor (cuts a broad BIAN/FIBO goal into sized waves).</div>
+        </div>
+        <div class="guild-card" style="--c: #38bdf8;">
+          <h3>2. Sūtragrāhin</h3>
+          <span class="tag">The Cord-Holder</span>
+          <p>Literally "holds the measuring cord (<em>sūtra</em>)." Translates the architect's vision into exact chalk lines, grids, and measurements before a single stone is cut.</p>
+          <div class="map"><strong>Your stack:</strong> <code>karaka-kg</code> + Spec Bridge + <code>graph-harness</code> (<code>what/how/when</code> + strict lint + RED tests).</div>
+        </div>
+        <div class="guild-card" style="--c: #f59e0b;">
+          <h3>3. Vardhakī</h3>
+          <span class="tag">Master Assembler</span>
+          <p>Shapes structural assemblies and guarantees joints fit together cleanly across walls, pillars, and rooms.</p>
+          <div class="map"><strong>Your stack:</strong> Coding Agent + Architecture/ArchUnit checks (builds modules matching <code>How</code> &amp; API contracts).</div>
+        </div>
+        <div class="guild-card" style="--c: #22c55e;">
+          <h3>4. Takṣaka</h3>
+          <span class="tag">Precision Carver</span>
+          <p>Performs fine chiseling and cutting strictly within the cord lines laid by the <em>Sūtragrāhin</em> — never redrawing the temple plan himself.</p>
+          <div class="map"><strong>Your stack:</strong> Focused implementation tasks + local LLM (e.g., <code>muse-glimmer-1.5</code>) verified by GREEN Playwright &amp; <code>CodeHow</code> drift.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. The Closed Self-Improvement Loop (<em>Abhyāsa–Vairāgya</em> &amp; <em>Śravaṇa–Manana–Nididhyāsana</em>)</h2>
+      <p class="lead">The industry calls it the "agentic feedback loop" or "self-improving harness." Sanskrit literature maps the exact same cycle — with one crucial twist: <strong><em>Vairāgya</em> (pruning stale assumptions)</strong> is paired with <strong><em>Abhyāsa</em> (repeated execution)</strong> so loops converge instead of drifting.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 980 250" role="img" aria-label="Closed Self-Improvement Loop mapping Sanskrit concepts to AI agent harness">
+          <defs>
+            <marker id="loop-arr" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#38bdf8" />
+            </marker>
+            <marker id="loop-err" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#fb7185" />
+            </marker>
+            <marker id="loop-ok" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#22c55e" />
+            </marker>
+          </defs>
+
+          <!-- Outer cycle band -->
+          <rect x="20" y="16" width="940" height="218" rx="14" fill="rgb(56 189 248 / 0.04)" stroke="#334155" stroke-dasharray="6 4" />
+          <text x="490" y="38" fill="#94a3b8" font-size="10.5" font-weight="700" text-anchor="middle">ABHYĀSA (REPEATED LOOP · YS 1.12, 1.14)  +  VAIRĀGYA (PRUNE STALE PRIORS · KĀLA-MARYĀDĀ DECAY)</text>
+
+          <!-- Node 1: Sravana -->
+          <rect x="48" y="64" width="195" height="90" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <text x="145" y="88" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">1. Śravaṇa · Vṛtti</text>
+          <text x="145" y="106" fill="#f8fafc" font-size="10.5" font-weight="600" text-anchor="middle">Observe &amp; Execute</text>
+          <text x="145" y="124" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Ingest sources / run rollout</text>
+          <text x="145" y="140" fill="#94a3b8" font-size="9" text-anchor="middle">(LLMMapper / Coder Agent)</text>
+
+          <!-- Node 2: Manana -->
+          <rect x="285" y="64" width="195" height="90" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+          <text x="382" y="88" fill="#f59e0b" font-size="12" font-weight="700" text-anchor="middle">2. Manana · Parīkṣā</text>
+          <text x="382" y="106" fill="#f8fafc" font-size="10.5" font-weight="600" text-anchor="middle">Stress-Test &amp; Verify</text>
+          <text x="382" y="124" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Gates G1–G6 · Lint · RED/GREEN</text>
+          <text x="382" y="140" fill="#94a3b8" font-size="9" text-anchor="middle">(karaka-kg + graph-harness)</text>
+
+          <!-- Node 3: Nirnaya / Vairagya -->
+          <rect x="522" y="64" width="195" height="90" rx="10" fill="#1e293b" stroke="#fb7185" stroke-width="2" />
+          <text x="619" y="88" fill="#fb7185" font-size="12" font-weight="700" text-anchor="middle">3. Vairāgya · Audit</text>
+          <text x="619" y="106" fill="#f8fafc" font-size="10.5" font-weight="600" text-anchor="middle">Quarantine &amp; Unlearn</text>
+          <text x="619" y="124" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Prajñāparādha / avoid_errors</text>
+          <text x="619" y="140" fill="#94a3b8" font-size="9" text-anchor="middle">(Drop bad paths &amp; decay stale)</text>
+
+          <!-- Node 4: Nididhyasana -->
+          <rect x="759" y="64" width="180" height="90" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="849" y="88" fill="#22c55e" font-size="12" font-weight="700" text-anchor="middle">4. Nididhyāsana</text>
+          <text x="849" y="106" fill="#f8fafc" font-size="10.5" font-weight="600" text-anchor="middle">Assimilate Invariant</text>
+          <text x="849" y="124" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Promote PRAMA → Sāmānya</text>
+          <text x="849" y="140" fill="#94a3b8" font-size="9" text-anchor="middle">(Saṁskāra / EoG policy update)</text>
+
+          <!-- Forward arrows -->
+          <line x1="245" y1="109" x2="281" y2="109" stroke="#38bdf8" stroke-width="2" marker-end="url(#loop-arr)" />
+          <line x1="482" y1="109" x2="518" y2="109" stroke="#fb7185" stroke-width="2" marker-end="url(#loop-err)" />
+          <line x1="719" y1="109" x2="755" y2="109" stroke="#22c55e" stroke-width="2" marker-end="url(#loop-ok)" />
+
+          <!-- Return feedback arc (FAIL -> retry) -->
+          <path d="M 619 156 L 619 190 L 145 190 L 145 158" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#loop-err)" />
+          <text x="382" y="184" fill="#fb7185" font-size="9.5" font-weight="700" text-anchor="middle">FAIL → feed error &amp; Pratipakṣa counter-example back as avoid_errors</text>
+
+          <!-- Return upward arc (PASS -> sharper next wave) -->
+          <path d="M 849 156 L 849 212 L 145 212 L 145 158" fill="none" stroke="#22c55e" stroke-width="1.8" marker-end="url(#loop-ok)" />
+          <text x="500" y="226" fill="#22c55e" font-size="9.5" font-weight="700" text-anchor="middle">PASS → durable Saṁskāra / Vāsanā memory makes the next Wave smarter (EoGRewardCalculator)</text>
+        </svg>
+      </div>
+      <div class="guild-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 1rem;">
+        <div class="guild-card" style="--c: #38bdf8;">
+          <h3>Śravaṇa → Manana → Nididhyāsana</h3>
+          <span class="tag">Bṛhadāraṇyaka Upaniṣad 2.4.5</span>
+          <p><strong>Hear → Test/Reflect → Assimilate.</strong> Matches ingesting a domain, running deterministic validation + counter-examples, and promoting proven truths via <code>assimilate_vyapti_to_samanya()</code>.</p>
+        </div>
+        <div class="guild-card" style="--c: #f59e0b;">
+          <h3>Abhyāsa + Vairāgya</h3>
+          <span class="tag">Yoga Sūtra 1.12 &amp; 1.14</span>
+          <p><strong>Looping alone isn't improvement.</strong> <em>Abhyāsa</em> (steady, uninterrupted iteration) builds skill; <em>Vairāgya</em> (releasing stale/wrong priors via decay &amp; rejection) stops bad habits from compounding.</p>
+        </div>
+        <div class="guild-card" style="--c: #22c55e;">
+          <h3>Vṛtti → Saṁskāra → Vāsanā</h3>
+          <span class="tag">Runtime RL Wheel</span>
+          <p>Each execution (<em>Vṛtti</em>) leaves a memory trace (<em>Saṁskāra</em>) that shapes the next tendency (<em>Vāsanā</em>). In your stack, <code>EoGRewardCalculator</code> + deterministic tests decide which traces survive.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. One Unified Map — Every Concept, Stage &amp; Interrupt on a Single Diagram</h2>
+      <p class="lead">The complete journey from a broad vision to working, verified software — showing <strong>when</strong> each Sanskrit concept activates: the <strong>forward spine</strong>, the <strong>always-on witness (<em>Sākṣī</em>)</strong> above, <strong>mid-flight external interrupts (<em>Udbodhaka → Āpad-dharma</em>)</strong>, and the <strong>bottom learning/pruning loops (<em>Abhyāsa + Vairāgya + Nididhyāsana</em>)</strong>.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.9rem; font-size:0.78rem; font-weight:700;">
+        <span class="pill" style="color:#a855f7; border-color:#a855f7;">● Purple: Vision Seed (Parā) &amp; Witness (Sākṣī)</span>
+        <span class="pill" style="color:#38bdf8; border-color:#38bdf8;">● Blue: Grounded Knowledge (karaka-kg) &amp; Forward Flow</span>
+        <span class="pill" style="color:#f59e0b; border-color:#f59e0b;">● Amber: Contracts/Specs (graph-harness) &amp; Mid-Flight Pivot</span>
+        <span class="pill" style="color:#22c55e; border-color:#22c55e;">● Green: Verified Reality (GREEN) &amp; Monotone Promotion</span>
+        <span class="pill" style="color:#fb7185; border-color:#fb7185;">● Rose: Rejection, Decay &amp; Unlearning (Vairāgya)</span>
+      </div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 1000 415" role="img" aria-label="Master unified diagram linking every Sanskrit concept to every stage of karaka-kg and graph-harness">
+          <defs>
+            <marker id="m-fwd" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#38bdf8" />
+            </marker>
+            <marker id="m-int" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#f59e0b" />
+            </marker>
+            <marker id="m-fail" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#fb7185" />
+            </marker>
+            <marker id="m-ok" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#22c55e" />
+            </marker>
+            <marker id="m-wit" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#a855f7" />
+            </marker>
+          </defs>
+
+          <!-- TOP: SAKSI OBSERVER PLANE -->
+          <rect x="24" y="16" width="952" height="58" rx="10" fill="rgb(168 85 247 / 0.12)" stroke="#a855f7" stroke-width="2" />
+          <text x="500" y="39" fill="#a855f7" font-size="12" font-weight="700" text-anchor="middle">SĀKṢĪ — THE UNSLEEPING OBSERVER PLANE (ALWAYS ON DURING EVERY STAGE)</text>
+          <text x="500" y="58" fill="#cbd5e1" font-size="10" text-anchor="middle">Continuously watches Pratyakṣa evidence, drift.py (API/spec drift), CodeHow vs How, &amp; ArchUnit invariants — never waits until the end</text>
+
+          <!-- Sakshi watch arrows -->
+          <line x1="140" y1="74" x2="140" y2="112" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m-wit)" />
+          <line x1="380" y1="74" x2="380" y2="112" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m-wit)" />
+          <line x1="620" y1="74" x2="620" y2="112" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m-wit)" />
+          <line x1="860" y1="74" x2="860" y2="112" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m-wit)" />
+
+          <!-- External Event Pill -->
+          <rect x="330" y="83" width="340" height="24" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="1.6" />
+          <text x="500" y="99" fill="#f59e0b" font-size="9.5" font-weight="700" text-anchor="middle">⚡ EXTERNAL EVENT (Regulation / API Change / Bug) → UDBODHAKA</text>
+
+          <!-- FORWARD SPINE: 4 STAGES -->
+          <!-- Stage 1 -->
+          <rect x="24" y="116" width="215" height="128" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+          <text x="131" y="137" fill="#a855f7" font-size="10.5" font-weight="700" text-anchor="middle">1. PARĀ · KĀMA</text>
+          <text x="131" y="155" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Vision &amp; Wave Sizing</text>
+          <text x="131" y="175" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Role: Sthapati (Architect)</text>
+          <text x="131" y="191" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Brief → Sized Wave Slices</text>
+          <text x="131" y="210" fill="#94a3b8" font-size="9" text-anchor="middle">(e.g. Wave 1: Corp. Lending)</text>
+          <text x="131" y="229" fill="#a855f7" font-size="9" font-weight="700" text-anchor="middle">RV 10.129.4</text>
+
+          <!-- Stage 2 -->
+          <rect x="266" y="116" width="222" height="128" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <text x="377" y="137" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="middle">2. PAŚYANTĪ · ĪKṢAṆA</text>
+          <text x="377" y="155" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">karaka-kg Knowledge</text>
+          <text x="377" y="175" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Śravaṇa → Pramā / Bādha</text>
+          <text x="377" y="191" fill="#cbd5e1" font-size="9.5" text-anchor="middle">PageRank + Steiner (Yukti)</text>
+          <text x="377" y="210" fill="#94a3b8" font-size="9" text-anchor="middle">ContextPocket (S × K × P × A)</text>
+          <text x="377" y="229" fill="#38bdf8" font-size="9" font-weight="700" text-anchor="middle">Aitareya 1.1.1 · Caraka 11.25</text>
+
+          <!-- Stage 3 -->
+          <rect x="515" y="116" width="222" height="128" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+          <text x="626" y="137" fill="#f59e0b" font-size="10.5" font-weight="700" text-anchor="middle">3. MADHYAMĀ · KRATU</text>
+          <text x="626" y="155" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Spec Bridge + graph-harness</text>
+          <text x="626" y="175" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Role: Sūtragrāhin (Cord-Holder)</text>
+          <text x="626" y="191" fill="#cbd5e1" font-size="9.5" text-anchor="middle">what / how / when.yaml</text>
+          <text x="626" y="210" fill="#94a3b8" font-size="9" text-anchor="middle">Strict Lint · Dominators · RED</text>
+          <text x="626" y="229" fill="#f59e0b" font-size="9" font-weight="700" text-anchor="middle">Bṛh. 4.4.5 · Mānasāra</text>
+
+          <!-- Stage 4 -->
+          <rect x="764" y="116" width="212" height="128" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="870" y="137" fill="#22c55e" font-size="10.5" font-weight="700" text-anchor="middle">4. VAIKHARĪ · KARMA</text>
+          <text x="870" y="155" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Build &amp; Verify (Phala)</text>
+          <text x="870" y="175" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Roles: Vardhakī + Takṣaka</text>
+          <text x="870" y="191" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Coder Agent: RED → GREEN</text>
+          <text x="870" y="210" fill="#94a3b8" font-size="9" text-anchor="middle">Playwright + CodeHow Check</text>
+          <text x="870" y="229" fill="#22c55e" font-size="9" font-weight="700" text-anchor="middle">RV 1.164.45 · Manana</text>
+
+          <!-- Forward spine arrows -->
+          <line x1="239" y1="180" x2="262" y2="180" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#m-fwd)" />
+          <line x1="488" y1="180" x2="511" y2="180" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#m-fwd)" />
+          <line x1="737" y1="180" x2="760" y2="180" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#m-fwd)" />
+
+          <!-- APAD-DHARMA INTERRUPT ARC (Stage 2 -> Stage 3 -> Stage 4 dirty slice) -->
+          <rect x="280" y="264" width="460" height="36" rx="8" fill="rgb(245 158 11 / 0.12)" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="5 3" />
+          <text x="510" y="280" fill="#f59e0b" font-size="10" font-weight="700" text-anchor="middle">ĀPAD-DHARMA (MID-FLIGHT PIVOT) — DIRTY SUBGRAPH ONLY</text>
+          <text x="510" y="294" fill="#cbd5e1" font-size="9" text-anchor="middle">nx.descendants() + Min-Cut → new Kāla epoch in when.yaml → targeted new RED test interrupts Stage 4</text>
+          <path d="M 377 244 L 377 262" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#m-int)" />
+          <path d="M 626 264 L 626 246" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#m-int)" />
+          <path d="M 740 282 L 840 282 L 840 246" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#m-int)" />
+
+          <!-- FAIL / VAIRAGYA LOOP -->
+          <path d="M 870 244 L 870 330 L 131 330 L 131 248" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-fail)" />
+          <rect x="330" y="317" width="380" height="24" rx="6" fill="#0b1120" stroke="#fb7185" stroke-width="1.2" />
+          <text x="520" y="333" fill="#fb7185" font-size="9.5" font-weight="700" text-anchor="middle">FAIL → VAIRĀGYA / PRAJÑĀPARĀDHA (decay stale salience · avoid_errors)</text>
+
+          <!-- PASS / NIDIDHYASANA LOOP -->
+          <path d="M 910 244 L 910 380 L 340 380 L 340 248" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#m-ok)" />
+          <rect x="385" y="366" width="440" height="26" rx="6" fill="#0b1120" stroke="#22c55e" stroke-width="1.4" />
+          <text x="605" y="383" fill="#22c55e" font-size="9.5" font-weight="700" text-anchor="middle">PASS → NIDIDHYĀSANA (Monotone Ratchet: promote PRAMA → Sāmānya / next Wave)</text>
+
+          <!-- Abhyasa label -->
+          <text x="500" y="407" fill="#94a3b8" font-size="9.5" font-weight="700" text-anchor="middle">ABHYĀSA (YS 1.12, 1.14) — DISCIPLINED CONTINUOUS ITERATION WITH STRICT REGRESSION GATES</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>6. Verified Scriptural Sources</h2>
+      <p class="lead">Every concept on this page maps back to a cited primary text (no invented verses).</p>
+      <table>
+        <thead>
+          <tr><th>Primary Text</th><th>Key Concept</th><th>Transliterated Quote &amp; Plain Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Ṛgveda 10.129.4</strong><br /><span style="color:var(--muted);font-size:0.8rem;">Nāsadīya Sūkta</span></td>
+            <td><em>Kāma</em> &amp; <em>Sato Bandhu</em><br />(Vision Seed)</td>
+            <td><em>kāmas tad agre samavartatādhi manaso retaḥ prathamaṁ yad āsīt</em> — "First arose desire, the primal seed of mind; sages traced the bond between the unmanifest and the existent."</td>
+          </tr>
+          <tr>
+            <td><strong>Aitareya Upaniṣad 1.1.1</strong><br /><strong>Chāndogya Upaniṣad 6.2.3</strong></td>
+            <td><em>Īkṣaṇa</em><br />(Deliberate Seeing)</td>
+            <td><em>sa īkṣata lokān nu sṛjā iti</em> / <em>tad aikṣata bahu syām</em> — Before differentiating into worlds, consciousness <strong>saw/deliberated</strong> first. Never build blindly.</td>
+          </tr>
+          <tr>
+            <td><strong>Bṛhadāraṇyaka Upaniṣad 4.4.5</strong></td>
+            <td><em>Kāma → Kratu → Karma → Phala</em></td>
+            <td><em>yathākāmo bhavati tatkratur bhavati; yatkratur bhavati tat karma kurute</em> — As is desire (vision), so is resolve (plan); as is resolve, so is deed (build); as is deed, so is outcome (verified software).</td>
+          </tr>
+          <tr>
+            <td><strong>Ṛgveda 1.164.45</strong> &amp;<br /><strong>Bhartṛhari, <em>Vākyapadīya</em></strong></td>
+            <td><em>Parā → Paśyantī → Madhyamā → Vaikharī</em></td>
+            <td><em>guhā trīṇi nihitā neṅgayanti, turīyaṁ vāco manuṣyā vadanti</em> — Three subtle stages of speech stay hidden; only the fourth is spoken aloud. Software needs the same 3 hidden stages before code.</td>
+          </tr>
+          <tr>
+            <td><strong>Bṛhadāraṇyaka Upaniṣad 2.4.5</strong></td>
+            <td><em>Śravaṇa → Manana → Nididhyāsana</em></td>
+            <td><em>ātmā vā are draṣṭavyaḥ śrotavyo mantavyo nididhyāsitavyaḥ</em> — Truth is first heard/observed (ingest), rigorously reflected/tested (verify), then deeply assimilated (promote to durable memory).</td>
+          </tr>
+          <tr>
+            <td><strong>Pātañjala Yoga Sūtra 1.12 &amp; 1.14</strong></td>
+            <td><em>Abhyāsa + Vairāgya</em><br />(Disciplined Loop)</td>
+            <td><em>abhyāsa-vairāgyābhyāṁ tan-nirodhaḥ</em> &amp; <em>dīrghakāla-nairantarya-satkārāsevito dṛḍhabhūmiḥ</em> — Mastery takes long, uninterrupted, careful iteration paired with non-attachment (pruning bad priors).</td>
+          </tr>
+          <tr>
+            <td><strong>Upaniṣads / Sāṅkhya</strong></td>
+            <td><em>Sākṣī</em><br />(Continuous Witness)</td>
+            <td>The silent observer consciousness that continuously watches execution (<em>Prakṛti</em>) without losing objectivity — mirrors always-on drift and ArchUnit monitoring.</td>
+          </tr>
+          <tr>
+            <td><strong>Nyāya · <em>Mahābhārata</em></strong><br /><span style="color:var(--muted);font-size:0.8rem;">Śānti Parva · Caraka</span></td>
+            <td><em>Udbodhaka</em> &amp; <em>Āpad-dharma</em><br />(Event Trigger &amp; Pivot)</td>
+            <td>External cues awaken re-evaluation (<em>Udbodhaka</em>); when conditions shift mid-flight, norms adapt by context (<em>Āpad-dharma</em> across <em>Deśa × Kāla × Pātra</em>) instead of executing stale plans blindly.</td>
+          </tr>
+          <tr>
+            <td><strong>Mānasāra / Mayamata</strong><br /><span style="color:var(--muted);font-size:0.8rem;">Śilpa Śāstra</span></td>
+            <td><em>Sthapati, Sūtragrāhin, Vardhakī, Takṣaka</em></td>
+            <td>Strict separation of architect (vision), surveyor (exact cord/spec), assembler (integration), and carver (implementation) — nobody grades their own work.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    Created for <code>karaka-kg</code> &amp; <code>graph-harness</code> (SYMPHONY-SVTS) · Self-contained offline HTML · Zero external dependencies
+  </footer>
+
+  <script>
+    const STAGES = [
+      {
+        title: "Stage 1 — Parā Vāk & Kāma (The Unmanifest Vision)",
+        color: "#a855f7",
+        plain: "Before any diagram, table, or line of code exists, there is only a broad intention — the 'why' and desired outcome. Like a seed inside the earth, it holds the whole tree implicitly, without parts yet.",
+        sanskrit: "कामस्तदग्रे समवर्तताधि मनसो रेतः प्रथमं यदासीत् ।",
+        iast: "kāmas tad agre samavartatādhi manaso retaḥ prathamaṁ yad āsīt (Ṛgveda 10.129.4)",
+        meaning: "First arose desire (vision), the primal seed of mind — sages searched carefully to connect the unmanifest idea to what can exist.",
+        stack: "New Vision Layer (Sthapati): Takes the sponsor's broad brief, checks scope/constraints, and breaks it into sized Waves (e.g., Wave 1 = Commercial Lending, not all 300 BIAN domains at once).",
+        banking: "“Build a compliant Commercial Lending platform anchored in BIAN and FIBO that handles corporate loans, collateral eligibility, and risk caps.”"
+      },
+      {
+        title: "Stage 2 — Paśyantī Vāk & Īkṣaṇa (Seeing the Whole Truth)",
+        color: "#38bdf8",
+        plain: "Paśyantī literally means 'seeing.' You grasp the entire problem at once — its laws, exceptions, relationships, and red lines — before splitting it into sequential steps or files.",
+        sanskrit: "स ईक्षत लोकान्नु सृजा इति । / तदैक्षत बहु स्यां प्रजायेयेति ।",
+        iast: "sa īkṣata lokān nu sṛjā iti (Aitareya 1.1.1) · tad aikṣata bahu syām (Chāndogya 6.2.3)",
+        meaning: "It deliberated and saw clearly before creating anything. Seeing precedes building.",
+        stack: "karaka-kg (Sūtragrāhin phase 1): Gathers regulatory circulars, statutes, and ontologies into ContextPockets (Sthala × Kāla × Pātra × Adhikāra), flags doubts (Saṁśaya), and marks hard vetoes (Bādha).",
+        banking: "Ingests BIAN CorporateLoan, FIBO Loans.rdf/Guaranty.rdf, Basel III collateral rules, and jurisdiction caps — surfacing missing evidence or conflicting norms before any spec is written."
+      },
+      {
+        title: "Stage 3 — Madhyamā Vāk & Kratu (Structured Spec & Resolve)",
+        color: "#f59e0b",
+        plain: "The holistic flash crystallizes into exact internal structure: grammar, rules, contracts, sequences, and firm resolve (Kratu). Nothing is built yet — but every line and boundary is measured.",
+        sanskrit: "स यथाकामो भवति तत्क्रतुर्भवति ।",
+        iast: "sa yathākāmo bhavati tatkratur bhavati (Bṛhadāraṇyaka Upaniṣad 4.4.5)",
+        meaning: "As is one's desire (vision), so becomes one's resolve (structured commitment / spec).",
+        stack: "Spec Bridge + graph-harness (Sūtragrāhin phase 2): Emits what.yaml, how.yaml, and when.yaml; runs lint --strict-completeness, checks 100% coverage, and synthesizes RED Playwright/API tests.",
+        banking: "Compiles collateral vetoes into 422/409 Rules, borrower/approver hats into 403 RBAC barriers, and loan lifecycle transitions into state-matrix tests — all failing RED before coding starts."
+      },
+      {
+        title: "Stage 4 — Vaikharī Vāk & Karma (Concrete Built & Verified Reality)",
+        color: "#22c55e",
+        plain: "Only now does the fourth — visible, audible — stage appear. Because stages 1–3 are locked and measured, implementation becomes disciplined execution, and the outcome (Phala) is verifiable.",
+        sanskrit: "यत्क्रतुर्भवति तत्कर्म कुरुते यत्कर्म कुरुते तदभिसंपद्यते ।",
+        iast: "yatkratur bhavati tat karma kurute, yat karma kurute tad abhisaṃpadyate (Bṛhadāraṇyaka 4.4.5)",
+        meaning: "As is one's resolve, so is the work performed; and whatever work is performed, that exact reality is realized.",
+        stack: "Coder Agent (Vardhakī/Takṣaka) + graph-harness Oracle: Implements minimal app code until every generated Playwright/API test turns GREEN, then checks CodeHow drift against How. Failures feed back as avoid_errors.",
+        banking: "Delivers a working, tested Commercial Lending slice (API + UI + audit + enforcement) where every rule and veto is proven GREEN — never self-graded by the LLM."
+      }
+    ];
+
+    const buttons = document.querySelectorAll(".stage-btn");
+    const panel = document.getElementById("stage-detail");
+
+    function render(idx) {
+      const s = STAGES[idx];
+      buttons.forEach((b, i) => b.setAttribute("aria-selected", String(i === idx)));
+      panel.innerHTML = `
+        <div>
+          <h3 style="margin:0 0 0.45rem; color:${s.color}; font-size:1.12rem;">${s.title}</h3>
+          <p style="margin:0 0 0.85rem; font-size:0.95rem;">${s.plain}</p>
+          <div class="meta-box" style="border-left:3px solid ${s.color};">
+            <div class="meta-label">Primary Sanskrit Verse</div>
+            <div class="sanskrit">${s.sanskrit}</div>
+            <div class="iast">${s.iast}</div>
+            <div style="font-size:0.86rem;">“${s.meaning}”</div>
+          </div>
+        </div>
+        <div>
+          <div class="meta-box">
+            <div class="meta-label">How It Maps to Your Repos</div>
+            <div style="font-size:0.9rem;">${s.stack}</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">BIAN + FIBO Banking Example</div>
+            <div style="font-size:0.9rem;">${s.banking}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => render(Number(btn.dataset.stage)));
+    });
+    render(0);
+  </script>
+</body>
+</html>

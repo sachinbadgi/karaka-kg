@@ -7,7 +7,7 @@ import urllib.request
 from typing import Any, Callable, Dict, List, Optional
 
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
-DEFAULT_MODEL = "qwen4:35b-a3b-q4_K_M"
+DEFAULT_MODEL = "muse-glimmer-1.5"
 _REQUIRED_KEYS = ("predicate", "nominals", "candidate_edges")
 
 

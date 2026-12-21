@@ -122,7 +122,7 @@ def compute_query_coverage_subgraph(
         "has_unresolved_doubt": len(samsaya_edges) > 0,
         "vikalpa_edges": vikalpa_edges,
         "has_vikalpa_ungrounded": len(vikalpa_edges) > 0,
-        "is_complete": (len(reachable_seeds) == len(seed_nodes)) and not shallow_edges and not samsaya_edges and not vikalpa_edges,
+        "is_complete": (len(reachable_seeds) == len(seed_nodes)) and not shallow_edges and not samsaya_edges and not vikalpa_edges and not badha_vetoes,
     }
 
 
