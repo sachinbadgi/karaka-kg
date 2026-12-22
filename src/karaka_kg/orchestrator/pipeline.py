@@ -262,8 +262,8 @@ class KarakaPipelineOrchestrator:
             raise
         return doubts
 
-    def assimilate_vyapti_to_samanya(self, min_pockets: int = 2) -> List[Dict[str, Any]]:
-        """Nididhyāsana / Vyāpti-Graha: promotes counter-example-free cross-pocket PRAMA invariants to Sāmānya."""
+    def assimilate_vyapti_to_samanya(self, min_pockets: int = 2, required_upadhi: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Nididhyāsana / Vyāpti-Graha with optional Upādhi limiting condition guarding against overgeneralization."""
         g = self.graph_store.get_graph()
         if g is None:
             return []
@@ -272,21 +272,27 @@ class KarakaPipelineOrchestrator:
             if d.get("memory_tier") != "PRAMA":
                 continue
             key = (str(g.nodes[u].get("lemma", "")), str(d.get("role", "")), str(g.nodes[v].get("lemma", "")))
-            entry = buckets.setdefault(key, {"pockets": set(), "targets": set(), "span": g.nodes[u].get("citation_span")})
+            entry = buckets.setdefault(key, {"pockets": set(), "targets": set(), "span": g.nodes[u].get("citation_span"), "upadhis": set()})
             entry["pockets"].add(str(d.get("pocket_key", "")))
             entry["targets"].add(v)
+            if d.get("upadhi"):
+                entry["upadhis"].add(str(d["upadhi"]))
         promoted: List[Dict[str, Any]] = []
         samanya = ContextPocket()
         tx = self.graph_store.begin_tx()
         try:
             for pat, info in buckets.items():
-                if len(info["pockets"]) >= min_pockets and all(evaluate_pratipaksa(g, t)["passes_tarka"] for t in info["targets"]):
+                upadhi_ok = required_upadhi is None or required_upadhi in info["upadhis"]
+                if upadhi_ok and len(info["pockets"]) >= min_pockets and all(evaluate_pratipaksa(g, t)["passes_tarka"] for t in info["targets"]):
                     pid, nid = f"VYAPTI_P:{pat[0]}:{pat[1]}", f"VYAPTI_N:{pat[2]}"
                     span = info["span"] or {"corpus_id": "vyapti_samanya"}
                     self.graph_store.upsert_node(tx, RegisteredNode(pid, "PredicateNode", {"vyapti": pat[0]}, {"lemma": pat[0], "citation_span": span}), pocket=samanya, memory_tier="SAMSKARA")
                     self.graph_store.upsert_node(tx, RegisteredNode(nid, "NominalNode", {"vyapti": pat[2]}, {"lemma": pat[2], "citation_span": span}), pocket=samanya, memory_tier="SAMSKARA")
-                    self.graph_store.upsert_edge(tx, "HAS_KARAKA", pid, nid, {"role": pat[1], "exemplified_by": sorted(info["targets"])}, pocket=samanya, memory_tier="SAMSKARA")
-                    promoted.append({"pattern": pat, "pockets": len(info["pockets"]), "exemplars": sorted(info["targets"])})
+                    ep: Dict[str, Any] = {"role": pat[1], "exemplified_by": sorted(info["targets"])}
+                    if required_upadhi is not None:
+                        ep["upadhi"] = required_upadhi
+                    self.graph_store.upsert_edge(tx, "HAS_KARAKA", pid, nid, ep, pocket=samanya, memory_tier="SAMSKARA")
+                    promoted.append({"pattern": pat, "pockets": len(info["pockets"]), "exemplars": sorted(info["targets"]), **({"upadhi": required_upadhi} if required_upadhi is not None else {})})
             self.graph_store.commit_tx(tx)
         except Exception:
             self.graph_store.rollback_tx(tx)

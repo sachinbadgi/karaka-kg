@@ -130,6 +130,7 @@ def run_demo() -> Dict[str, Any]:
             "samsaya_doubts_persisted": res["samsaya_doubts"],
             "walwa_is_complete": walwa_cov["is_complete"],
             "walwa_has_unresolved_doubt": walwa_cov["has_unresolved_doubt"],
+            "walwa_abhava_edges": walwa_cov["abhava_edges"],
             "walwa_samsaya_edges": walwa_cov["samsaya_edges"],
         },
         "stage_2_after_nididhyasana_promotion": {

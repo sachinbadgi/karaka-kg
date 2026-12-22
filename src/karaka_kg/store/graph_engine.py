@@ -103,7 +103,7 @@ def compute_query_coverage_subgraph(
 
 
 def evaluate_pratipaksa(g: nx.DiGraph, candidate_node_id: str) -> Dict[str, Any]:
-    """Nyāya Tarka / Yoga Sūtra 2.33 Pratipakṣa stress-test on counter-claims targeting a candidate."""
+    """Counter-claim stress-test (combines YS 2.33 Pratipakṣa-bhāvana and NS 1.1.40 Tarka — distinct classical concepts)."""
     counters = [
         (u, d.get("memory_tier", "PRAMA"), d.get("polarity", "POSITIVE"))
         for u, v, d in g.edges(data=True)

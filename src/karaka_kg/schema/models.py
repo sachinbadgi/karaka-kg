@@ -7,7 +7,7 @@ from typing import Dict, List, Literal, Optional, Set, Tuple
 
 KarakaRole = Literal["KARTA", "KARMA", "KARANA", "SAMPRADANA", "APADANA", "ADHIKARANA"]
 Prayoga = Literal["KARTARI", "KARMANI", "BHAVE"]
-MemoryTier = Literal["PRAMA", "SMRTI", "SAMSKARA", "SAMSAYA", "ABHAVA", "VIKALPA", "PRAJNAPARADHA"]
+MemoryTier = Literal["PRAMA", "SMRTI", "SAMSKARA", "SAMSAYA", "ABHAVA", "VIKALPA", "VIPARYAYA", "PRAJNAPARADHA"]
 PramanaType = Literal["PRATYAKSA", "APTA_VAKYA", "ANUMANA", "LOKA_PRAVADA"]  # LOKA_PRAVADA = fallible hearsay (pramāṇābhāsa), not classical pramāṇa
 DharmaScope = Literal["SADHARANA", "SVADHARMA", "APADDHARMA"]
 Purusartha = Literal["DHARMA", "ARTHA", "KAMA", "MOKSA"]
@@ -39,6 +39,10 @@ class ContextPocket:
             chain.append(cur)
             cur = cur.parent_pocket
         return chain
+
+    def appeal_path(self) -> List[str]:
+        """Upward appellate route (Yājñ. 2.30): Kula → Śreṇī → Pūga → Rāṣṭra pocket keys."""
+        return [p.key() for p in self.lineage()]
 
     def key(self) -> str:
         base = f"{self.sthala}|{self.kala}|{self.patra}"

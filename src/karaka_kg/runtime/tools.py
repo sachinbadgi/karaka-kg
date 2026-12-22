@@ -20,6 +20,7 @@ class KaranaToolContract(BaseNodeContract):
     tool_name: str = "unnamed_tool"
     risk: ActionRisk = "READ"
     requires_citation: bool = False
+    require_intent: bool = False
     allowed_states: FrozenSet[str] = field(default_factory=lambda: frozenset({"READY", "ESCALATED", "EXECUTED", "BLOCKED"}))
 
     def check_admit(self, node_data: Mapping[str, Any], ctx: Optional[Mapping[str, Any]] = None) -> Tuple[bool, str]:
@@ -29,6 +30,8 @@ class KaranaToolContract(BaseNodeContract):
         context = ctx or {}
         if context.get("mahavrata_blocked", False):
             return False, f"MAHAVRATA_BLOCKED: tool {self.tool_name!r} vetoed (YS 2.31)."
+        if self.require_intent and not str(context.get("intent", "")).strip():
+            return False, f"ICCHA_REQUIRED: tool {self.tool_name!r} requires explicit verified intent (Jñāna → Icchā → Prayatna)."
         if self.risk == "IRREVERSIBLE" and not context.get("prayojaka_approved", False):
             return False, f"RAJA_NIVEDANA_REQUIRED: irreversible tool {self.tool_name!r} requires human Prayojaka approval."
         return True, "ALLOWED"
@@ -54,17 +57,18 @@ def execute_karana_tool(
     worker_id: str,
     mahavrata_blocked: bool = False,
     prayojaka_approved: bool = False,
+    intent: Optional[str] = None,
     ledger: Optional[StateLedger] = None,
     hmac_keys: Optional[Mapping[str, str]] = None,
 ) -> ToolResult:
     """Executes a typed tool only when its Karaṇa contract admits it; pauses with Rāja-Nivedana otherwise."""
     ok, msg = contract.check_admit(
         args,
-        {"mahavrata_blocked": mahavrata_blocked, "prayojaka_approved": prayojaka_approved},
+        {"mahavrata_blocked": mahavrata_blocked, "prayojaka_approved": prayojaka_approved, "intent": intent or ""},
     )
     if not ok:
         status: Literal["BLOCKED", "ESCALATED"] = "BLOCKED" if mahavrata_blocked else "ESCALATED"
-        kind = "MAHAVRATA_VETO" if mahavrata_blocked else "IRREVERSIBLE_APPROVAL"
+        kind = "MAHAVRATA_VETO" if mahavrata_blocked else ("ICCHA_MISSING" if "ICCHA_REQUIRED" in msg else "IRREVERSIBLE_APPROVAL")
         return ToolResult(
             tool_name=contract.tool_name,
             risk=contract.risk,

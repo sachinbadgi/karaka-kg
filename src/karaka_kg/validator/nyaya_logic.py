@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Literal, Optional
+from typing import Any, Dict, List, Literal, Mapping, Optional, Sequence
 
 HetvabhasaCode = Literal[
     "SAVYABHICARA",   # NS 1.2.5: anaikāntika — inconclusive / ambiguous middle term
@@ -80,3 +80,15 @@ def build_proof(
         upanaya=application,
         nigamana=conclusion or f"Therefore, {claim}",
     )
+
+
+def reconcile_samanvaya(claims: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Brahma Sūtra 1.1.4 Samanvaya: harmonizes conflicting sources by pocket scope before invoking Bādha."""
+    by_scope: Dict[str, set[str]] = {}
+    for c in claims:
+        scope = str(c.get("pocket_key", "default"))
+        pol = str(c.get("polarity", "POSITIVE"))
+        by_scope.setdefault(scope, set()).add(pol)
+    conflicts = sorted(scope for scope, pols in by_scope.items() if "POSITIVE" in pols and "INHIBITORY" in pols)
+    status = "BADHA_REQUIRED" if conflicts else "HARMONIZED"
+    return {"status": status, "harmonized_scopes": sorted(s for s in by_scope if s not in conflicts), "conflict_scopes": conflicts}

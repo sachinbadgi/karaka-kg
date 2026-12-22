@@ -1,4 +1,4 @@
-"""L2b: Cāra / Sākṣī independent raw-artifact witness (never trusts worker self-report prose)."""
+"""L2b: Parīkṣaka independent raw-artifact audit (AS 2.9.32-33; distinct from Sāṅkhya/Vedānta Sākṣī consciousness)."""
 
 from __future__ import annotations
 

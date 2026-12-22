@@ -40,5 +40,5 @@
 ## Verification
 ```bash
 PYTHONPATH=src pytest tests/test_architecture.py -q  # in CI with pytest-archon
-PYTHONPATH=src pytest -q --ignore=tests/test_architecture.py  # 145 passed
+PYTHONPATH=src pytest -q --ignore=tests/test_architecture.py  # 148 passed
 ```

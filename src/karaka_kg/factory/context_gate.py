@@ -54,3 +54,9 @@ def build_worker_context(
     if cov.get("badha_vetoes"):
         escalations.append(Escalation(worker.worker_id, "BADHA", "Inhibitory veto detected in worker slice.", {"vetoes": cov["badha_vetoes"]}))
     return ContextBundle(worker.worker_id, allowed_nodes, edges, cov, escalations)
+
+
+def build_appeal_chain(worker_id: str, pocket: Any, kind: str, reason: str) -> List[Escalation]:
+    """Yājñ. 2.30 upward appellate escalation chain: Kula → Śreṇī → Pūga → Rāṣṭra."""
+    path = pocket.appeal_path() if hasattr(pocket, "appeal_path") else [str(pocket)]
+    return [Escalation(worker_id, kind, reason, {"forum_level": idx, "pocket_key": pk}) for idx, pk in enumerate(path)]

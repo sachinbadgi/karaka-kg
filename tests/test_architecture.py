@@ -295,7 +295,7 @@ def test_partitioned_memory_contracts():
     """Enforce 2-axis ContextPocket + MemoryTier separation in schema/ and store/."""
     from karaka_kg.schema.models import ContextPocket, MemoryTier
 
-    assert set(MemoryTier.__args__) == {"PRAMA", "SMRTI", "SAMSKARA", "SAMSAYA", "ABHAVA", "VIKALPA", "PRAJNAPARADHA"}  # type: ignore[attr-defined]
+    assert set(MemoryTier.__args__) == {"PRAMA", "SMRTI", "SAMSKARA", "SAMSAYA", "ABHAVA", "VIKALPA", "VIPARYAYA", "PRAJNAPARADHA"}  # type: ignore[attr-defined]
     pocket = ContextPocket(sthala="bhu_loka/anupa", kala="kali_yuga/varsha", patra="rogi_001")
     assert pocket.key() == "bhu_loka/anupa|kali_yuga/varsha|rogi_001"
     (

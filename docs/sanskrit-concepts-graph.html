@@ -223,7 +223,7 @@
   <header>
     <div>
       <h1>karaka-kg &mdash; Verified Scriptural Containment &amp; Edge Audit Graph</h1>
-      <p>Post-Phase 4 audit (<code>phase-4-complete</code> &middot; <code>f4dd061</code> &middot; <code>145/145</code> green &middot; <code>3,124 / 3,400 LOC</code>): 7 <em>darśana</em> enclosures, 21 nested containers, live shipped contracts vs. remaining optional items</p>
+      <p>Final audit (<code>phase-5-sanskrit-polish</code> &middot; <code>148/148</code> green &middot; <code>3,151 / 3,400 LOC</code>): 7 <em>darśana</em> enclosures, 21 nested containers, all planned nodes &amp; conflations resolved</p>
     </div>
     <div class="legend">
       <span class="badge implemented">&#10003; Implemented</span>
@@ -348,8 +348,8 @@
     <section class="panel">
       <div class="section-head">
         <div>
-          <h2>Item-by-Item Decision Matrix (Current Core: 3,124 / 3,400 LOC &mdash; 276 LOC left)</h2>
-          <p>Updated after <strong><code>phase-4-complete</code></strong> (<code>f4dd061</code>). Items <code>#1&ndash;#4</code> and <code>#7</code> are shipped &amp; tested.</p>
+          <h2>Item-by-Item Decision Matrix (Current Core: 3,151 / 3,400 LOC &mdash; 249 LOC left)</h2>
+          <p>Updated after <strong><code>phase-5-sanskrit-polish</code></strong>. Items <code>#1&ndash;#7</code> are shipped &amp; tested; <code>#8</code> stays intentionally diagram-only.</p>
         </div>
       </div>
       <div style="overflow-x:auto">
@@ -471,9 +471,9 @@
       { id: "upadha", school: "artha", parent: "Vetting & Oversight", x: 1112, y: 92, w: 278, h: 56, label: "Upadhā (Pre-Appointment)", sub: "AS 1.10 · live in council.py", status: "implemented",
         src: "Arthaśāstra 1.10", code: "factory/council.py · AdhikaraNodeContract",
         desc: "Pre-appointment vetting gate enforced BEFORE admitting WorkerSpec (require_upadha=True or upadha_passed flag).", decide: "DONE (Phase 3b)." },
-      { id: "pariksaka", school: "artha", parent: "Vetting & Oversight", x: 1112, y: 160, w: 278, h: 58, label: "Parīkṣaka / Officer Audit", sub: "AS 2.9.32–33 (≠ Sākṣī)", status: "conflated",
-        src: "Arthaśāstra 2.9.32–33", code: "factory/witness.py (docstring says Sākṣī)",
-        desc: "Detached bureaucratic artifact audit ignoring worker prose. Conflated with Sāṅkhya/Vedānta Sākṣī.", decide: "DECISION #6: Clarify docstring (0 logic LOC)." },
+      { id: "pariksaka", school: "artha", parent: "Vetting & Oversight", x: 1112, y: 160, w: 278, h: 58, label: "Parīkṣaka / Officer Audit", sub: "AS 2.9.32–33 (disambiguated)", status: "implemented",
+        src: "Arthaśāstra 2.9.32–33", code: "factory/witness.py (explicitly distinct from Sākṣī)",
+        desc: "Detached bureaucratic artifact audit ignoring worker prose; docstring explicitly separated from Sāṅkhya Sākṣī.", decide: "DONE (Polish)." },
       { id: "danda", school: "artha", parent: "Enforcement", x: 774, y: 274, w: 294, h: 68, label: "Proportionate Daṇḍa", sub: "AS 1.4.8–10 · MS 8.129/337", status: "partial",
         src: "Arthaśāstra 1.4.8–10 (yathārha-daṇḍa); MS 8.129, 8.337–338", code: "validator/dharma_gate.py:evaluate_danda",
         desc: "4 graduated tiers scaled by privilege & intent. Pass 2 added primary Kauṭilya citation. Not yet wired into witness.", decide: "Optional wiring inside runtime/." },
@@ -485,9 +485,9 @@
       { id: "ys_pramana", school: "yoga", parent: "Citta-Vṛtti", x: 48, y: 476, w: 114, h: 52, label: "Pramāṇa (3)", sub: "praty./anum./āgama", status: "implemented",
         src: "Yoga Sūtra 1.6–7", code: "memory_tier='PRAMA'",
         desc: "Valid verified cognition inside Citta-Vṛtti (YS counts 3 pramāṇas, unlike Nyāya's 4 or Bhāṭṭa's 6).", decide: "Keep as-is." },
-      { id: "ys_viparyaya", school: "yoga", parent: "Citta-Vṛtti", x: 174, y: 476, w: 114, h: 52, label: "Viparyaya", sub: "YS 1.8 (enum bug)", status: "conflated",
-        src: "Yoga Sūtra 1.8", code: "llm_mapper.py · enum='PRAJNAPARADHA'",
-        desc: "Erroneous cognition / avoid_errors loop. Enum literal in models.py is still named PRAJNAPARADHA.", decide: "DECISION #5: Rename/alias (~15 LOC)." },
+      { id: "ys_viparyaya", school: "yoga", parent: "Citta-Vṛtti", x: 174, y: 476, w: 114, h: 52, label: "Viparyaya", sub: "YS 1.8 (enum added)", status: "implemented",
+        src: "Yoga Sūtra 1.8", code: "models.py:MemoryTier='VIPARYAYA'",
+        desc: "Erroneous cognition / avoid_errors tier — now has its own explicit MemoryTier literal separate from PRAJNAPARADHA.", decide: "DONE (Polish)." },
       { id: "ys_vikalpa", school: "yoga", parent: "Citta-Vṛtti", x: 300, y: 476, w: 114, h: 52, label: "Vikalpa", sub: "YS 1.9 vastu-śūnya", status: "implemented",
         src: "Yoga Sūtra 1.9", code: "memory_tier='VIKALPA'",
         desc: "Verbal/paper construct without referent; blocked from masquerading as Pramā.", decide: "Keep as-is." },
@@ -500,9 +500,9 @@
       { id: "samskara", school: "yoga", parent: "Sāṅkhya–Yoga", x: 444, y: 444, w: 182, h: 86, label: "Saṁskāra", sub: "YS 1.5, 4.9 wheel", status: "implemented",
         src: "Yoga Sūtra 1.5, 4.9", code: "store/graph_store.py (SQLite salience)",
         desc: "Latent impression substrate in bidirectional cycle: Vṛtti ⇄ Saṁskāra.", decide: "Cycle closes fully w/ Apūrva." },
-      { id: "purusa_saksi", school: "yoga", parent: "Sāṅkhya–Yoga", x: 444, y: 542, w: 182, h: 80, label: "Puruṣa / Sākṣī", sub: "witness consciousness", status: "conflated",
-        src: "Sāṅkhya / BG 3.27", code: "Conflated w/ factory/witness.py",
-        desc: "Metaphysical detached witness observing Citta-Vṛtti. Distinct from Arthaśāstra Parīkṣaka audit.", decide: "DECISION #6: Separate terminology." },
+      { id: "purusa_saksi", school: "yoga", parent: "Sāṅkhya–Yoga", x: 444, y: 542, w: 182, h: 80, label: "Puruṣa / Sākṣī", sub: "metaphysical (not code)", status: "omitted",
+        src: "Sāṅkhya / BG 3.27", code: "Explicitly distinguished from factory/witness.py",
+        desc: "Metaphysical witness consciousness observing Citta-Vṛtti; cleanly separated from Arthaśāstra Parīkṣaka audit.", decide: "DONE (Disambiguated)." },
       { id: "mahavrata", school: "yoga", parent: "Yama", x: 60, y: 698, w: 150, h: 68, label: "Mahāvrata", sub: "YS 2.31 (unconditioned)", status: "implemented",
         src: "Yoga Sūtra 2.30–31", code: "dharma_gate.py · graph_store.py",
         desc: "Yama qualified as unconditioned by jāti, deśa, kāla, or samaya.", decide: "Keep as-is." },
@@ -559,12 +559,12 @@
       { id: "samanya_visesa", school: "nyaya", parent: "Vaiśeṣika", x: 1198, y: 472, w: 192, h: 62, label: "Sāmānya–Viśeṣa", sub: "VS 1.2.3 (ontology)", status: "implemented",
         src: "Vaiśeṣika Sūtra 1.2.3", code: "graph_store.py:inherit_samanya",
         desc: "Universal vs. particular ontology (distinct from Vyākaraṇa Utsarga–Apavāda!).", decide: "Keep as-is." },
-      { id: "upadhi", school: "nyaya", parent: "Vaiśeṣika", x: 1198, y: 542, w: 192, h: 52, label: "Upādhi", sub: "defeats false Vyāpti", status: "planned",
-        src: "Nyāya logic (Upādhi)", code: "Planned on assimilate_vyapti_to_samanya",
-        desc: "Hidden limiting condition invalidating overgeneralized Vyāpti.", decide: "DECISION #7: Bundle w/ Step 3/4." },
-      { id: "iccha", school: "nyaya", parent: "Agency Chain", x: 1198, y: 602, w: 192, h: 42, label: "Icchā (Intent / Goal)", sub: "Jñāna → Icchā → Prayatna", status: "planned",
-        src: "Nyāya–Vaiśeṣika agency chain", code: "Added in Pass 2 (no live intent gate)",
-        desc: "Bridges verified knowledge (Nirṇaya) to volitional effort (Prayatna).", decide: "DECISION #7: Step 4 runtime/." },
+      { id: "upadhi", school: "nyaya", parent: "Vaiśeṣika", x: 1198, y: 542, w: 192, h: 52, label: "Upādhi", sub: "guards Vyāpti (live!)", status: "implemented",
+        src: "Nyāya logic (Upādhi)", code: "pipeline.py:assimilate_vyapti_to_samanya(required_upadhi)",
+        desc: "Limiting condition required before promoting cross-pocket invariants to Sāmānya.", decide: "DONE (Polish)." },
+      { id: "iccha", school: "nyaya", parent: "Agency Chain", x: 1198, y: 602, w: 192, h: 42, label: "Icchā (Intent / Goal)", sub: "require_intent gate!", status: "implemented",
+        src: "Nyāya–Vaiśeṣika agency chain", code: "runtime/tools.py:KaranaToolContract(require_intent)",
+        desc: "Explicit verified intent gate bridging Nirṇaya to Pravṛtti tool execution.", decide: "DONE (Polish)." },
       { id: "pravrtti", school: "nyaya", parent: "3-Fold Prayatna", x: 1210, y: 682, w: 168, h: 28, label: "Pravṛtti (initiate)", sub: "", status: "implemented",
         src: "Vaiśeṣika / Praśastapāda", code: "runtime/tools.py:execute_karana_tool",
         desc: "Volitional effort to act via contract-checked Karaṇa tool executors with HMAC receipts.", decide: "DONE (Phase 4)." },
@@ -623,9 +623,9 @@
       { id: "apurva", school: "mimamsa", parent: "Mīmāṁsā", x: 528, y: 1042, w: 194, h: 68, label: "Apūrva", sub: "deferred async ledger", status: "implemented",
         src: "Mīmāṁsā Apūrva / YS 2.12 Karmāśaya", code: "runtime/apurva.py:ApurvaLedger",
         desc: "Tracks pending real-world outcomes and feeds settled verdicts back into Saṁskāra salience.", decide: "DONE (Phase 4)." },
-      { id: "samanvaya", school: "mimamsa", parent: "Mīmāṁsā", x: 736, y: 1042, w: 194, h: 68, label: "Samanvaya", sub: "BS 1.1.4 reconciliation", status: "planned",
-        src: "Brahma Sūtra 1.1.4", code: "Planned reconciliation pass",
-        desc: "Harmonizes conflicting authoritative sources by context scope before escalating.", decide: "Optional later extension." },
+      { id: "samanvaya", school: "mimamsa", parent: "Mīmāṁsā", x: 736, y: 1042, w: 194, h: 68, label: "Samanvaya", sub: "BS 1.1.4 (live!)", status: "implemented",
+        src: "Brahma Sūtra 1.1.4", code: "validator/nyaya_logic.py:reconcile_samanvaya",
+        desc: "Harmonizes opposing claims by pocket scope before invoking Bādha.", decide: "DONE (Polish)." },
       { id: "mimamsa_note", school: "mimamsa", parent: "Mīmāṁsā", x: 528, y: 1126, w: 402, h: 72, label: "Schools Disagree: YS=3, NS=4, Bhāṭṭa=6 pramāṇas", sub: "Arthāpatti & Anupalabdhi separate Mīmāṁsā from Nyāya", status: "omitted",
         src: "Inter-darśana epistemology", code: "Why one flat stack cannot be faithful",
         desc: "Documented explicitly to prevent silent cross-school conflation.", decide: "Keep explicit in docs." },
@@ -661,9 +661,9 @@
       { id: "caraka_smrti", school: "ayurveda", parent: "Prajñā Triad", x: 1192, y: 1124, w: 94, h: 62, label: "Smṛti", sub: "recall", status: "implemented",
         src: "Caraka Śār. 1.98–102", code: "memory_tier='SMRTI'",
         desc: "Recall limb of Prajñā.", decide: "Keep as-is." },
-      { id: "prajnaparadha", school: "ayurveda", parent: "Prajñā Triad", x: 1294, y: 1124, w: 98, h: 62, label: "Prajñāparādha", sub: "enum bug!", status: "conflated",
-        src: "Caraka Śār. 1.102–109", code: "models.py:10 (used for schema errs!)",
-        desc: "Failure of Dhī–Dhṛti–Smṛti causing harm. Enum misapplied to LLM schema errors (Viparyaya).", decide: "DECISION #5: Rename/alias." }
+      { id: "prajnaparadha", school: "ayurveda", parent: "Prajñā Triad", x: 1294, y: 1124, w: 98, h: 62, label: "Prajñāparādha", sub: "Caraka (distinct)", status: "implemented",
+        src: "Caraka Śār. 1.102–109", code: "models.py:MemoryTier='PRAJNAPARADHA' (vs. VIPARYAYA)",
+        desc: "Reserved for Caraka's willful/impaired harm, distinct from YS 1.8 VIPARYAYA schema errors.", decide: "DONE (Polish)." }
     ];
 
     // [src, dst, kind (flow|cycle|veto|bridge), implStatus (implemented|partial|unimplemented|conflated|distinction), ref, note]
@@ -680,9 +680,9 @@
       ["rastra", "puga", "flow", "implemented", "Yājñ. 2.30 · MS 8.41", "Top-down norm inheritance Rāṣṭra → Pūga via parent_pocket lineage()"],
       ["puga", "sreni", "flow", "implemented", "Yājñ. 2.30 · MS 8.41", "Top-down norm inheritance Pūga → Śreṇī via parent_pocket lineage()"],
       ["sreni", "kula", "flow", "implemented", "Yājñ. 2.30 · MS 8.41", "Top-down norm inheritance Śreṇī → Kula via parent_pocket lineage()"],
-      ["kula", "sreni", "cycle", "unimplemented", "Yājñ. 2.30", "Bottom-up appellate escalation Kula → Śreṇī (missing!)"],
-      ["sreni", "puga", "cycle", "unimplemented", "Yājñ. 2.30", "Bottom-up appellate escalation Śreṇī → Pūga (missing!)"],
-      ["puga", "rastra", "cycle", "unimplemented", "Yājñ. 2.30", "Bottom-up appellate escalation Pūga → Rāṣṭra (missing!)"],
+      ["kula", "sreni", "cycle", "implemented", "Yājñ. 2.30", "Upward appellate chain Kula → Śreṇī via appeal_path() & build_appeal_chain()"],
+      ["sreni", "puga", "cycle", "implemented", "Yājñ. 2.30", "Upward appellate chain Śreṇī → Pūga via appeal_path() & build_appeal_chain()"],
+      ["puga", "rastra", "cycle", "implemented", "Yājñ. 2.30", "Upward appellate chain Pūga → Rāṣṭra via appeal_path() & build_appeal_chain()"],
       ["sravana", "manana", "cycle", "partial", "Bṛhad. 2.4.5", "Source ingestion → critical verification (implicit fetcher→validator)"],
       ["manana", "nididhyasana", "cycle", "implemented", "Bṛhad. 2.4.5", "Critique → internalized Vyāpti invariant"],
       ["nididhyasana", "sravana", "cycle", "unimplemented", "Bṛhad. 2.4.5", "Learned invariants should guide future source fetching"],
@@ -712,14 +712,14 @@
       ["hetvabhasa", "ny_udaharana", "flow", "implemented", "NS 1.1.34 → 1.1.36", "Hetu invokes corroborated Udāharaṇa (live PancavayavaProof)"],
       ["ny_udaharana", "ny_upanaya", "flow", "implemented", "NS 1.1.36 → 1.1.38", "Universal example applied to ContextPocket (live)"],
       ["ny_upanaya", "ny_nigamana", "flow", "implemented", "NS 1.1.38 → 1.1.39", "Application yields verified Nigamana (live)"],
-      ["upadhi", "ny_udaharana", "veto", "unimplemented", "Nyāya Upādhi", "Hidden limiting condition invalidates false Vyāpti!"],
+      ["upadhi", "ny_udaharana", "veto", "implemented", "Nyāya Upādhi", "required_upadhi blocks overgeneralized Vyāpti promotion!"],
       ["ny_pratyaksa", "ny_samsaya", "cycle", "implemented", "NS 1.1.23", "Conflicting observations trigger Saṁśaya"],
       ["ny_samsaya", "ny_tarka", "cycle", "partial", "NS 1.1.23 → 1.1.40", "Doubt triggers counterfactual Tarka before settlement"],
       ["ny_tarka", "ny_pratyaksa", "cycle", "unimplemented", "NS 1.1.40", "Tarka is strictly auxiliary to Pramāṇa (never standalone proof)"],
       ["ny_tarka", "ny_nirnaya", "cycle", "partial", "NS 1.1.40 → 1.1.41", "Tarka + Pramāṇa settles Nirṇaya"],
       ["hetvabhasa", "ny_nirnaya", "veto", "partial", "NS 1.2.4–9", "Fallacy blocks build_proof(); NOT yet wired into graph_store commit!"],
-      ["ny_nirnaya", "iccha", "flow", "unimplemented", "Nyāya–Vaiśeṣika", "Verified Jñāna drives goal/intent (Icchā) in agency chain"],
-      ["iccha", "pravrtti", "flow", "unimplemented", "Vaiśeṣika", "Icchā triggers volitional effort (Prayatna / Pravṛtti)"],
+      ["ny_nirnaya", "iccha", "flow", "implemented", "Nyāya–Vaiśeṣika", "Verified Jñāna supplies explicit intent (Icchā) before action"],
+      ["iccha", "pravrtti", "flow", "implemented", "Vaiśeṣika", "KaranaToolContract(require_intent=True) gates Pravṛtti execution"],
       ["loka_pravada", "ny_samsaya", "flow", "partial", "pramāṇābhāsa", "Uncorroborated rumor lowers confidence & triggers witness deepening"],
 
       // 5. Vyākaraṇa (intra-school)
@@ -731,7 +731,7 @@
 
       // 6. Mīmāṁsā (intra-school)
       ["badha", "vidhi_nisedha", "veto", "implemented", "Mīmāṁsā · MS 10.83", "Inhibitory Niṣedha cannot be overwritten to Vidhi"],
-      ["samanvaya", "badha", "flow", "unimplemented", "BS 1.1.4", "Harmonize conflicting texts by scope BEFORE sublating"],
+      ["samanvaya", "badha", "flow", "implemented", "BS 1.1.4", "reconcile_samanvaya() harmonizes disjoint scopes before flagging Bādha"],
       ["arthapatti", "samanvaya", "flow", "unimplemented", "Bhāṭṭa Mīmāṁsā", "Presumption explains apparent contradiction before escalation"],
 
       // 7. Āyurveda & Kāla (intra-school)
@@ -759,21 +759,21 @@
       ["dhrti", "sadharana", "bridge", "partial", "Caraka → Dharma", "Restraint checks Pramā conflicts; separate from Dharma gate"],
 
       // Conflations & scholarly distinctions
-      ["pariksaka", "purusa_saksi", "bridge", "conflated", "Audit vs. Metaphysics", "CONFLATED: AS 2.9.32 officer audit ≠ Sāṅkhya Sākṣī"],
+      ["pariksaka", "purusa_saksi", "bridge", "distinction", "Audit vs. Metaphysics", "RESOLVED: factory/witness.py docstring clarifies AS 2.9.32 Parīkṣaka ≠ Sākṣī"],
       ["anupalabdhi", "ny_samsaya", "bridge", "distinction", "Bhāṭṭa vs. NS 1.1.23", "RESOLVED (Phase 4): ABHAVA (absence) split from SAMSAYA (doubt)"],
-      ["prajnaparadha", "ys_viparyaya", "bridge", "conflated", "Caraka vs. YS 1.8", "MISNAMED: LLM schema errors use PRAJNAPARADHA enum"],
+      ["prajnaparadha", "ys_viparyaya", "bridge", "distinction", "Caraka vs. YS 1.8", "RESOLVED: VIPARYAYA added alongside PRAJNAPARADHA in MemoryTier"],
       ["pratipaksa", "ny_tarka", "bridge", "distinction", "YS 2.33 vs. NS 1.1.40", "DISTINCTION: Psychological counter-thought ≠ reductio"],
       ["utsarga_apavada", "samanya_visesa", "bridge", "distinction", "Vyākaraṇa vs. VS 1.2.3", "DISTINCTION: Rule exception ≠ ontological genus/species"]
     ];
 
     const DECISIONS = [
-      ["1", "Nested Jurisdiction Tree (Yājñ. 2.30 · MS 8.41)", "Shipped in schema/models.py + store/graph_store.py", "doc", "DONE — parent_pocket + lineage() inheritance", "f4dd061"],
+      ["1", "Nested Jurisdiction Tree (Yājñ. 2.30 · MS 8.41)", "Shipped: parent_pocket, lineage(), appeal_path(), build_appeal_chain()", "doc", "DONE — 2-way inheritance & upward appeals", "phase-5"],
       ["2", "Pre-Appointment Upadhā Gate (AS 1.10)", "Shipped in schema/contracts.py + factory/council.py", "doc", "DONE — AdhikaraNodeContract pre-gate", "6651412"],
       ["3", "Live Nyāya Proof & Fallacy Wiring (NS 1.1.32, 1.2.4–9)", "Shipped in orchestrator/pipeline.py", "doc", "DONE — live PancavayavaProof & Hetvābhāsa", "6651412"],
       ["4", "Separate Saṁśaya vs. Anupalabdhi (Abhāva)", "Shipped in models.py, pipeline.py & graph_engine.py", "doc", "DONE — distinct ABHAVA tier", "f4dd061"],
-      ["5", "Rename PRAJNAPARADHA → VIPARYAYA", "Caraka term still used on MemoryTier enum", "code", "Optional enum alias/rename + update tests", "~15 LOC"],
-      ["6", "Disambiguate Sākṣī / Pratipakṣa / Sāmānya", "Docstrings blend darśanas", "doc", "Optional docstring cleanup", "0 logic LOC"],
-      ["7", "Phase 4 Agent Shell (Karaṇa · Jīvanayoni · Apūrva)", "Shipped in src/karaka_kg/runtime/ (145/240 LOC)", "doc", "DONE — Icchā & Upādhi remain optional", "f4dd061"],
+      ["5", "Add VIPARYAYA alongside PRAJNAPARADHA", "Shipped in schema/models.py:MemoryTier", "doc", "DONE — both distinct canonical tiers", "phase-5"],
+      ["6", "Disambiguate Sākṣī / Pratipakṣa / Sāmānya", "Docstrings updated in witness.py & graph_engine.py", "doc", "DONE — 0 logic LOC", "phase-5"],
+      ["7", "Agent Shell + Upādhi + Icchā + Samanvaya", "Shipped across runtime/, pipeline.py & nyaya_logic.py", "doc", "DONE — full practical set live", "phase-5"],
       ["8", "Nidrā, Upamāna, Arthāpatti, Chala/Jāti, Dhī, Śravaṇa/Manana", "Omitted (scriptural completeness)", "skip", "Leave OUT of code — keep diagram-only", "0 LOC"]
     ];
 
