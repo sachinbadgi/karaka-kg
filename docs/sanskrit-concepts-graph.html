@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>karaka-kg — Verified Scriptural Containment &amp; Relationship Audit</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-deep: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --ok-bg: rgb(34 197 94 / 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgb(245 158 11 / 0.14);
+      --unimpl: #f97316;
+      --unimpl-bg: rgb(249 115 22 / 0.14);
+      --bad: #fb7185;
+      --bad-bg: rgb(251 113 133 / 0.16);
+      --plan: #a855f7;
+      --plan-bg: rgb(168 85 247 / 0.16);
+      --omit: #64748b;
+      --omit-bg: rgb(100 116 139 / 0.14);
+      --cyc: #14b8a6;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f1f5f9;
+        --surface: #ffffff;
+        --card: #f8fafc;
+        --card-deep: #e2e8f0;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --ok: #15803d;
+        --ok-bg: rgb(21 128 61 / 0.10);
+        --warn: #b45309;
+        --warn-bg: rgb(180 83 9 / 0.10);
+        --unimpl: #c2410c;
+        --unimpl-bg: rgb(194 65 12 / 0.10);
+        --bad: #be123c;
+        --bad-bg: rgb(190 18 60 / 0.10);
+        --plan: #7e22ce;
+        --plan-bg: rgb(126 34 206 / 0.10);
+        --omit: #475569;
+        --omit-bg: rgb(71 85 105 / 0.10);
+        --cyc: #0f766e;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.46;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    header h1 { margin: 0; font-size: 1.24rem; letter-spacing: -0.02em; }
+    header p { margin: 0.18rem 0 0; color: var(--muted); font-size: 0.84rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.36rem; font-size: 0.72rem; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.18rem 0.52rem;
+      border-radius: 999px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .badge.implemented { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+    .badge.partial { border-color: var(--warn); color: var(--warn); background: var(--warn-bg); }
+    .badge.unimplemented { border-color: var(--unimpl); color: var(--unimpl); background: var(--unimpl-bg); border-style: dashed; }
+    .badge.conflated { border-color: var(--bad); color: var(--bad); background: var(--bad-bg); }
+    .badge.distinction { border-color: var(--omit); color: var(--muted); background: var(--omit-bg); }
+    .badge.planned { border-color: var(--plan); color: var(--plan); background: var(--plan-bg); }
+    .badge.omitted { border-color: var(--omit); color: var(--omit); background: var(--omit-bg); border-style: dotted; }
+    main { max-width: 1540px; margin: 0.9rem auto; padding: 0 1rem 2.5rem; display: grid; gap: 0.85rem; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.6rem; }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem 0.8rem;
+    }
+    .stat-val { font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.68rem 0.9rem;
+      display: grid;
+      gap: 0.45rem;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; align-items: center; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 0.32rem; align-items: center; }
+    .group-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-right: 0.12rem;
+    }
+    .pill {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.22rem 0.52rem;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: rgb(56 189 248 / 0.1); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 355px; gap: 0.85rem; align-items: start; }
+    @media (max-width: 1140px) { .workspace { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem;
+    }
+    .graph-scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 1060px; height: auto; display: block; }
+    .node-g { cursor: pointer; transition: opacity 0.14s ease; }
+    .node-g.dim { opacity: 0.16; }
+    .school-g.dim { opacity: 0.2; }
+    .edge-p { transition: opacity 0.14s ease, stroke-width 0.14s ease; cursor: pointer; }
+    .edge-p.hidden { display: none; }
+    .edge-p.dim { opacity: 0.06; }
+    .edge-p.hi { opacity: 1 !important; stroke-width: 2.9 !important; }
+    .edge-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 0.55rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+    .swatch { display: inline-block; width: 22px; height: 3px; vertical-align: middle; margin-right: 0.28rem; border-radius: 2px; }
+    .inspector { position: sticky; top: 0.75rem; max-height: calc(100vh - 1.5rem); overflow-y: auto; }
+    .inspector h2 { margin: 0.4rem 0 0.12rem; font-size: 1.03rem; }
+    .inspector .sub { font-size: 0.76rem; color: var(--muted); margin: 0 0 0.65rem; }
+    .kv {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.68rem;
+      margin-bottom: 0.48rem;
+      font-size: 0.79rem;
+    }
+    .kv-label {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.18rem;
+    }
+    .kv.decision { border-color: var(--warn); background: var(--warn-bg); }
+    .kv.decision .kv-label { color: var(--warn); }
+    .conn-list { display: grid; gap: 0.26rem; margin-top: 0.2rem; }
+    .conn-btn {
+      text-align: left;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.24rem 0.45rem;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .conn-btn:hover { border-color: var(--accent); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.73rem;
+      background: var(--surface);
+      padding: 0.05rem 0.26rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .section-head h2 { margin: 0; font-size: 1.02rem; }
+    .section-head p { margin: 0.1rem 0 0; font-size: 0.8rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { text-align: left; padding: 0.46rem 0.58rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--card); }
+    tr:hover td { background: rgb(56 189 248 / 0.04); }
+    .tag { display: inline-block; padding: 0.09rem 0.4rem; border-radius: 5px; font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
+    .tag.implemented { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .tag.partial { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+    .tag.unimplemented { background: var(--unimpl-bg); color: var(--unimpl); border: 1px dashed var(--unimpl); }
+    .tag.conflated { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+    .tag.distinction { background: var(--omit-bg); color: var(--muted); border: 1px solid var(--omit); }
+    .tag.code { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+    .tag.doc { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .tag.skip { background: var(--omit-bg); color: var(--omit); border: 1px solid var(--omit); }
+    .tag.plan { background: var(--plan-bg); color: var(--plan); border: 1px solid var(--plan); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>karaka-kg &mdash; Verified Scriptural Containment &amp; Edge Audit Graph</h1>
+      <p>Second-pass scholarly audit: 7 <em>darśana</em> enclosures, 21 nested containers, corrected citations, missing sub-concepts &amp; status-tagged relationships</p>
+    </div>
+    <div class="legend">
+      <span class="badge implemented">&#10003; Implemented</span>
+      <span class="badge partial">&#9680; Partial / Unwired</span>
+      <span class="badge unimplemented">&#9675; Unimplemented Link</span>
+      <span class="badge conflated">&#9888; Conflated / Misnamed</span>
+      <span class="badge planned">&#9711; Planned</span>
+      <span class="badge omitted">&middot; Scripture-Only</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="summary-grid" id="summary-stats"></div>
+
+    <div class="controls">
+      <div class="pill-row">
+        <div class="pill-group" id="school-filters">
+          <span class="group-label">School:</span>
+          <button class="pill" data-school="all" aria-pressed="true">All 7</button>
+          <button class="pill" data-school="dharma" aria-pressed="false">Dharma/Vedānta</button>
+          <button class="pill" data-school="artha" aria-pressed="false">Arthaśāstra</button>
+          <button class="pill" data-school="yoga" aria-pressed="false">Sāṅkhya–Yoga</button>
+          <button class="pill" data-school="nyaya" aria-pressed="false">Nyāya–Vaiśeṣika</button>
+          <button class="pill" data-school="vyakarana" aria-pressed="false">Vyākaraṇa</button>
+          <button class="pill" data-school="mimamsa" aria-pressed="false">Mīmāṁsā</button>
+          <button class="pill" data-school="ayurveda" aria-pressed="false">Caraka / Kāla</button>
+        </div>
+        <div class="pill-group" id="status-filters">
+          <span class="group-label">Node:</span>
+          <button class="pill" data-stat="all" aria-pressed="true">All</button>
+          <button class="pill" data-stat="implemented" aria-pressed="false">Impl</button>
+          <button class="pill" data-stat="partial" aria-pressed="false">Partial</button>
+          <button class="pill" data-stat="conflated" aria-pressed="false">Conflated</button>
+          <button class="pill" data-stat="planned" aria-pressed="false">Planned</button>
+          <button class="pill" data-stat="omitted" aria-pressed="false">Omitted</button>
+        </div>
+      </div>
+      <div class="pill-row">
+        <div class="pill-group" id="edge-status-toggles">
+          <span class="group-label">Edge Status:</span>
+          <button class="pill" data-est="implemented" aria-pressed="true">Implemented</button>
+          <button class="pill" data-est="partial" aria-pressed="true">Partial</button>
+          <button class="pill" data-est="unimplemented" aria-pressed="true">Unimplemented</button>
+          <button class="pill" data-est="conflated" aria-pressed="true">Conflated</button>
+          <button class="pill" data-est="distinction" aria-pressed="false">Distinctions</button>
+        </div>
+        <div class="pill-group" id="edge-kind-toggles">
+          <span class="group-label">Edge Scope:</span>
+          <button class="pill" data-ekind="flow" aria-pressed="true">Intra-School</button>
+          <button class="pill" data-ekind="cycle" aria-pressed="true">Cycles</button>
+          <button class="pill" data-ekind="veto" aria-pressed="true">Vetoes</button>
+          <button class="pill" data-ekind="bridge" aria-pressed="false">Cross-School</button>
+          <button class="pill" id="reset-btn">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="panel">
+        <div class="graph-scroll">
+          <svg id="graph-svg" viewBox="0 0 1440 1244" role="img" aria-label="Verified Nested Sanskrit Containment and Relationship Audit Graph"></svg>
+        </div>
+        <div class="edge-legend">
+          <span><strong>Box inside box:</strong> Scriptural containment (<em>antargata / bheda</em>)</span>
+          <span><span class="swatch" style="background:var(--ok)"></span>Implemented edge</span>
+          <span><span class="swatch" style="border-top:2.5px dashed var(--warn);height:0"></span>Partial / unwired edge</span>
+          <span><span class="swatch" style="border-top:2.5px dashed var(--unimpl);height:0"></span>Unimplemented scriptural edge</span>
+          <span><span class="swatch" style="border-top:2.5px dotted var(--bad);height:0"></span>Conflation alert</span>
+          <span><span class="swatch" style="border-top:2.5px dotted var(--omit);height:0"></span>Scholarly distinction</span>
+          <span><strong>Tip:</strong> Click any node <em>or</em> edge line to inspect its citation and code gap.</span>
+        </div>
+      </div>
+
+      <aside class="panel inspector" id="inspector"></aside>
+    </div>
+
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Scriptural Corrections Applied in Pass 2</h2>
+          <p>Exact factual bugs caught when re-verifying Pass 1 against primary texts.</p>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Bug Found in Pass 1</th><th>Scriptural Correction</th></tr></thead>
+          <tbody>
+            <tr><td><code>Śreyas &gt; Preyas → Daṇḍa</code> (veto)</td><td><em>Kaṭha</em> 1.2.1–2 is a discriminative value axis (<em>viveka</em>) guiding <code>Puruṣārtha</code> (<code>Mokṣa/Dharma</code> over unrestrained <code>Artha/Kāma</code>), NOT a penal trigger invoking Kauṭilya's <code>Daṇḍa</code>.</td></tr>
+            <tr><td><code>Utsarga–Apavāda → Sāmānya–Viśeṣa</code> typed as <code>exception</code></td><td>Retyped as <strong>scholarly distinction</strong>: rule-exception (Vyākaraṇa) ≠ genus-species ontology (Vaiśeṣika <code>VS 1.2.3</code>). Same for <code>Pratipakṣa</code> (<code>YS 2.33</code>) ≠ <code>Tarka</code> (<code>NS 1.1.40</code>).</td></tr>
+            <tr><td><code>Svadharma</code> labeled synonym of <code>Adhikāra</code></td><td>Split! <strong><code>Adhikāra</code></strong> (eligibility/authorization) is the prerequisite granting <code>Svadharma</code> — and <code>Upadhā</code> (<code>AS 1.10</code>) must vet it <em>before</em> appointment.</td></tr>
+            <tr><td><code>Arthaśāstra Daṇḍa</code> cited only <code>Manusmṛti</code></td><td>Added primary Kauṭilya citation (<strong><code>AS 1.4.8–10</code></strong> proportionate <em>yathārha-daṇḍa</em>) alongside <code>MS 8.129, 8.337–338</code>.</td></tr>
+            <tr><td>Missing canonical nodes &amp; internal links</td><td>Added <strong><code>Loka-Pravāda</code></strong> (explicit <em>pramāṇābhāsa</em>), <strong><code>Vyāpti</code></strong> inside <code>Udāharaṇa</code>, <strong><code>Icchā</code></strong> in the Nyāya–Vaiśeṣika agency chain (<code>Jñāna → Icchā → Prayatna → Karma → Phala</code>), and <strong><code>Arthāpatti</code></strong> (Bhāṭṭa Mīmāṁsā). Added missing <code>Pañcāvayava</code> internal chain, <code>Kāraka</code> causal chain, <code>Rāṣṭra ⇄ Kula</code> two-way hierarchy, <code>Upadhā → Adhikāra</code>, <code>Kāla → Prajñāparādha</code> (Caraka), and <code>Paramparā → Śabda</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Full Relationship Audit Table (<span id="edge-table-count"></span> edges)</h2>
+          <p>Every scriptural connection between boxes and sub-boxes, explicitly marked <strong>implemented</strong>, <strong>partial</strong>, <strong>unimplemented</strong>, <strong>conflated</strong>, or <strong>distinction</strong>.</p>
+        </div>
+        <div class="pill-group" id="table-filters">
+          <button class="pill" data-tfilt="all" aria-pressed="true">All</button>
+          <button class="pill" data-tfilt="unimplemented" aria-pressed="false">Unimplemented</button>
+          <button class="pill" data-tfilt="partial" aria-pressed="false">Partial</button>
+          <button class="pill" data-tfilt="implemented" aria-pressed="false">Implemented</button>
+          <button class="pill" data-tfilt="conflated" aria-pressed="false">Conflated</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto; max-height:360px; overflow-y:auto">
+        <table>
+          <thead>
+            <tr><th>Source &rarr; Target</th><th>Scope</th><th>Code Status</th><th>Primary Text &amp; Gap Detail</th></tr>
+          </thead>
+          <tbody id="edge-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Item-by-Item Decision Matrix (Current Core: 2,596 / 2,650 LOC &mdash; 54 LOC left)</h2>
+          <p>Diagram update = <strong>0 src/ LOC</strong>. Pick which numbered items (`#1–#8`) to execute in code vs. leave out.</p>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Item &amp; Primary Source</th><th>Current State in Code</th><th>Recommended Action</th><th>Est. LOC</th></tr>
+          </thead>
+          <tbody id="decision-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SCHOOLS = [
+      { id: "dharma",    x: 20,  y: 20,  w: 700, h: 356, color: "#fb7185", title: "1. DHARMAŚĀSTRA & VEDĀNTA", sub: "Manusmṛti · Yājñavalkya · Mahābhārata · Gītā · Kaṭha · Bṛhadāraṇyaka" },
+      { id: "artha",     x: 744, y: 20,  w: 676, h: 356, color: "#f59e0b", title: "2. ARTHAŚĀSTRA (KAUṬILYA)", sub: "Rājanīti / Daṇḍanīti · AS 1.4.8–10, 1.10, 1.15.34–42, 2.9.32–33" },
+      { id: "yoga",      x: 20,  y: 400, w: 622, h: 416, color: "#a855f7", title: "3. SĀṄKHYA–YOGA", sub: "Yoga Sūtra 1.5–1.11, 2.29–34, 3.13–16, 4.9" },
+      { id: "nyaya",     x: 666, y: 400, w: 754, h: 416, color: "#38bdf8", title: "4. NYĀYA–VAIŚEṢIKA", sub: "Nyāya Sūtra 1.1.1–1.2.9 · Vaiśeṣika Sūtra 1.2.3 · Praśastapāda" },
+      { id: "vyakarana", x: 20,  y: 840, w: 468, h: 382, color: "#22c55e", title: "5. VYĀKARAṆA (PĀṆINI)", sub: "Aṣṭādhyāyī 1.4.1–2, 1.4.23–55, 2.3.1, 2.3.46" },
+      { id: "mimamsa",   x: 512, y: 840, w: 434, h: 382, color: "#14b8a6", title: "6. MĪMĀṀSĀ & HERMENEUTICS", sub: "Vidhi–Niṣedha · Bādha · Bhāṭṭa Arthāpatti & Anupalabdhi · Apūrva · BS 1.1.4" },
+      { id: "ayurveda",  x: 970, y: 840, w: 450, h: 382, color: "#eab308", title: "7. ĀYURVEDA (CARAKA) & KĀLA", sub: "Deśa–Kāla–Pātra · Prajñā Triad · Chatur-Yuga · Kāla-Maryādā" }
+    ];
+
+    const CONTAINERS = [
+      { id: "c_purusartha", school: "dharma", x: 36, y: 62, w: 320, h: 168, label: "Puruṣārtha (4 Ends)" },
+      { id: "c_dharma",     school: "dharma", x: 146, y: 90, w: 198, h: 128, label: "Dharma (regulative container)" },
+      { id: "c_juris",      school: "dharma", x: 372, y: 62, w: 332, h: 168, label: "Jurisdiction Ladder (Yājñ. 2.30 · MS 8.41)" },
+      { id: "c_triad_up",   school: "dharma", x: 372, y: 242, w: 332, h: 118, label: "Upaniṣadic Learning Triad (Bṛhad. 2.4.5)" },
+      { id: "c_mantra",     school: "artha",  x: 760, y: 62, w: 322, h: 168, label: "Mantra / Secret Counsel (AS 1.15)" },
+      { id: "c_audit",      school: "artha",  x: 1098, y: 62, w: 306, h: 168, label: "Vetting & Oversight (distinct phases)" },
+      { id: "c_enforce",    school: "artha",  x: 760, y: 242, w: 644, h: 118, label: "Enforcement & 4 Upadhā Dimensions" },
+      { id: "c_vrtti",      school: "yoga",   x: 36, y: 444, w: 392, h: 178, label: "Citta-Vṛtti (5 Mental Modifications · YS 1.6)" },
+      { id: "c_astanga",    school: "yoga",   x: 36, y: 636, w: 392, h: 160, label: "Aṣṭāṅga / Ethical Discipline (YS 2.29–34)" },
+      { id: "c_yama",       school: "yoga",   x: 48, y: 666, w: 174, h: 116, label: "Yama (5 Restraints)" },
+      { id: "c_padartha",   school: "nyaya",  x: 682, y: 444, w: 488, h: 356, label: "16 Padārthas (NS 1.1.1 — omits Chala/Jāti/Vitaṇḍā/Jalpa/Nigraha)" },
+      { id: "c_pramana",    school: "nyaya",  x: 696, y: 472, w: 226, h: 136, label: "Pramāṇa (NS 1.1.3) + Pramāṇābhāsa" },
+      { id: "c_avayava",    school: "nyaya",  x: 696, y: 620, w: 460, h: 166, label: "Avayava / Pañcāvayava Proof (NS 1.1.32)" },
+      { id: "c_hetu",       school: "nyaya",  x: 804, y: 650, w: 174, h: 122, label: "Hetu (Reason limb)" },
+      { id: "c_vais",       school: "nyaya",  x: 1184, y: 444, w: 220, h: 356, label: "Vaiśeṣika Ontology & Agency" },
+      { id: "c_prayatna",   school: "nyaya",  x: 1198, y: 652, w: 192, h: 134, label: "3-Fold Prayatna (Praśastapāda)" },
+      { id: "c_paribhasa",  school: "vyakarana", x: 36, y: 882, w: 436, h: 88, label: "Adhikāra / Paribhāṣā Meta-Rules" },
+      { id: "c_karaka",     school: "vyakarana", x: 36, y: 984, w: 436, h: 218, label: "Kāraka (Aṣṭ. 1.4.23 — All 6 Causal Roles)" },
+      { id: "c_skp",        school: "ayurveda", x: 986, y: 882, w: 418, h: 82, label: "Deśa–Kāla–Pātra (ContextPocket)" },
+      { id: "c_kala",       school: "ayurveda", x: 986, y: 978, w: 418, h: 102, label: "Kāla (Time & Epoch Axis)" },
+      { id: "c_prajna",     school: "ayurveda", x: 986, y: 1094, w: 418, h: 108, label: "Prajñā Triad (Caraka Śār. 1.98–109)" }
+    ];
+
+    const NODES = [
+      // 1. Dharmaśāstra & Vedānta
+      { id: "moksa", school: "dharma", parent: "Puruṣārtha", x: 48, y: 92, w: 88, h: 36, label: "Mokṣa", sub: "parama", status: "implemented",
+        src: "Classical Puruṣārtha", code: "schema/models.py:15 (MOKSA=2.0)",
+        desc: "Supreme end (parama-puruṣārtha); highest priority weight.", decide: "Keep as-is." },
+      { id: "artha_end", school: "dharma", parent: "Puruṣārtha", x: 48, y: 136, w: 88, h: 36, label: "Artha", sub: "means", status: "implemented",
+        src: "Classical Puruṣārtha", code: "schema/models.py:15 (ARTHA=1.0)",
+        desc: "Material/instrumental value; strictly bounded by Dharma gate.", decide: "Keep as-is." },
+      { id: "kama_end", school: "dharma", parent: "Puruṣārtha", x: 48, y: 180, w: 88, h: 36, label: "Kāma", sub: "desire", status: "implemented",
+        src: "BG 7.11 (dharmāviruddha)", code: "schema/models.py:15 (KAMA=0.75)",
+        desc: "Goal/desire value; bounded by Dharma constraint gate.", decide: "Keep as-is." },
+      { id: "sadharana", school: "dharma", parent: "Dharma", x: 156, y: 118, w: 86, h: 42, label: "Sādhāraṇa", sub: "universal", status: "implemented",
+        src: "MS 6.92, 10.63; AS 1.3.13", code: "schema/models.py:14 (2.0) · graph_store.py",
+        desc: "Common moral floor across all roles. INHIBITORY vetoes under SADHARANA cannot be shadowed.", decide: "Keep as-is." },
+      { id: "svadharma", school: "dharma", parent: "Dharma", x: 248, y: 118, w: 86, h: 42, label: "Svadharma", sub: "role duty", status: "implemented",
+        src: "BG 3.35", code: "store/graph_store.py:query_patra_adhikaras",
+        desc: "Role-specific duty — distinct from Adhikāra (eligibility prerequisite).", decide: "Keep as-is." },
+      { id: "apaddharma", school: "dharma", parent: "Dharma", x: 156, y: 168, w: 86, h: 40, label: "Āpaddharma", sub: "MS 10.104", status: "partial",
+        src: "Manusmṛti 10.104", code: "models.py:12 · dharma_gate.py:37",
+        desc: "Emergency exception requiring emergency_proof; relaxes Svadharma only, never Mahāvrata.", decide: "Keep; enforced in dharma_gate.py." },
+      { id: "atmaupamya", school: "dharma", parent: "Dharma", x: 248, y: 168, w: 86, h: 40, label: "Ātmaupamya", sub: "MBh 13.114.8", status: "partial",
+        src: "Mahābhārata 13.114.8; BG 6.32", code: "dharma_gate.py:check_atmaupamya_symmetry",
+        desc: "Symmetry invariant (swapping equal parties yields identical verdicts). Standalone, not wired in pipeline.", decide: "Optional witness wiring." },
+      { id: "sreyas", school: "dharma", parent: "Dharmaśāstra & Vedānta", x: 36, y: 242, w: 102, h: 54, label: "Śreyas > Preyas", sub: "Kaṭha 1.2.1–2", status: "implemented",
+        src: "Kaṭha Upaniṣad 1.2.1–2", code: "eog/reward.py (hard-zero gate)",
+        desc: "Discriminative value choice (viveka) favoring enduring good over fleeting reward hacking. Corrected: does NOT directly invoke Kauṭilya's Daṇḍa.", decide: "Keep as-is." },
+      { id: "adhikara", school: "dharma", parent: "Dharmaśāstra & Vedānta", x: 146, y: 242, w: 102, h: 54, label: "Adhikāra", sub: "eligibility prereq", status: "partial",
+        src: "Classical Adhikāra", code: "ContextPocket.adhikara (no Upadhā gate)",
+        desc: "Eligibility/authorization prerequisite for Svadharma and WorkerSpec (split from Svadharma in Pass 2!).", decide: "DECISION #2: Gate via Upadhā." },
+      { id: "prayascitta", school: "dharma", parent: "Dharmaśāstra & Vedānta", x: 256, y: 242, w: 100, h: 54, label: "Prāyaścitta", sub: "MS 11.44–45", status: "partial",
+        src: "Manusmṛti 11.44–45", code: "dharma_gate.py:_PRAYASCITTA (string only)",
+        desc: "Dharmaśāstra voluntary remediation/expiation. String label only today; no state restoration transition.", decide: "Keep or wire in runtime/." },
+      { id: "lokasangraha", school: "dharma", parent: "Dharmaśāstra & Vedānta", x: 36, y: 306, w: 320, h: 54, label: "Lokasaṅgraha (Public Welfare Horizon)", sub: "Bhagavad Gītā 3.20, 3.25", status: "partial",
+        src: "Bhagavad Gītā 3.20, 3.25", code: "Implicit in red-line floor only",
+        desc: "Societal welfare horizon guiding Svadharma across individual, org, and society layers.", decide: "Formalize under Samaṣṭi tier." },
+      { id: "rastra", school: "dharma", parent: "Jurisdiction Ladder", x: 386, y: 90, w: 304, h: 128, label: "Rāṣṭra / Deśa (Samaṣṭi)", sub: "", status: "partial",
+        src: "Yājñavalkya Smṛti 2.30 · MS 8.41", code: "models.py:norm_origin (flat tag only)",
+        desc: "Outermost society/state tier. No parent_pocket tree or upward appellate routing yet.", decide: "DECISION #1: Add parent_pocket (~40 LOC)." },
+      { id: "puga", school: "dharma", parent: "Rāṣṭra / Deśa", x: 404, y: 118, w: 268, h: 90, label: "Pūga (Civic Assembly)", sub: "", status: "partial",
+        src: "Yājñavalkya Smṛti 2.30", code: "models.py:norm_origin",
+        desc: "Civic/regional confederation between Rāṣṭra and Śreṇī.", decide: "Covered by DECISION #1." },
+      { id: "sreni", school: "dharma", parent: "Pūga", x: 422, y: 146, w: 232, h: 52, label: "Śreṇī (Org / Guild)", sub: "", status: "partial",
+        src: "Manusmṛti 8.41; Yājñ. 2.30", code: "models.py:norm_origin",
+        desc: "Organizational norm scope inheriting from Pūga/Rāṣṭra.", decide: "Covered by DECISION #1." },
+      { id: "kula", school: "dharma", parent: "Śreṇī", x: 440, y: 168, w: 196, h: 24, label: "Kula / Vyaṣṭi (Individual)", sub: "", status: "partial",
+        src: "Manusmṛti 8.41; Yājñ. 2.30", code: "models.py:patra",
+        desc: "Innermost individual pocket; appeals upward Kula → Śreṇī → Pūga → Rāṣṭra.", decide: "Covered by DECISION #1." },
+      { id: "sravana", school: "dharma", parent: "Learning Triad", x: 384, y: 274, w: 96, h: 66, label: "Śravaṇa", sub: "ingestion", status: "omitted",
+        src: "Bṛhadāraṇyaka 2.4.5", code: "Implicit in verified_fetcher.py",
+        desc: "Receiving authoritative input; omitted as an explicit stage in graph/code.", decide: "Diagram clarity only." },
+      { id: "manana", school: "dharma", parent: "Learning Triad", x: 490, y: 274, w: 96, h: 66, label: "Manana", sub: "critique", status: "omitted",
+        src: "Bṛhadāraṇyaka 2.4.5", code: "Implicit in validator/ + Tarka",
+        desc: "Critical verification before internalization.", decide: "Diagram clarity only." },
+      { id: "nididhyasana", school: "dharma", parent: "Learning Triad", x: 596, y: 274, w: 96, h: 66, label: "Nididhyāsana", sub: "assimilate", status: "implemented",
+        src: "Bṛhadāraṇyaka 2.4.5", code: "pipeline.py:assimilate_vyapti_to_samanya",
+        desc: "Promotes counter-example-free cross-pocket PRAMA invariants into durable Sāmānya memory.", decide: "Keep; optionally add Upādhi guard." },
+
+      // 2. Arthaśāstra
+      { id: "panchanga", school: "artha", parent: "Mantra", x: 774, y: 92, w: 140, h: 56, label: "Pañcāṅga", sub: "AS 1.15.42 (5 limbs)", status: "implemented",
+        src: "Arthaśāstra 1.15.42", code: "factory/charter.py:PanchangaCharter",
+        desc: "Mandatory 5-limb wave charter required before spawning council workers.", decide: "Keep as-is." },
+      { id: "anubandha", school: "artha", parent: "Mantra", x: 926, y: 92, w: 142, h: 56, label: "Anubandha", sub: "Vedāntasāra (4f)", status: "implemented",
+        src: "Vedāntasāra (4 preliminaries)", code: "factory/charter.py:AnubandhaManifest",
+        desc: "4-field worker manifest declaring adhikārī, viṣaya, sambandha, prayojana + owned_paths.", decide: "Keep as-is." },
+      { id: "mantra_gupti", school: "artha", parent: "Mantra", x: 774, y: 160, w: 140, h: 58, label: "Mantra-Gupti", sub: "AS 1.15.34 (MAX=4)", status: "implemented",
+        src: "Arthaśāstra 1.15.34 (1.15.41: yathāsāmarthyam)", code: "factory/context_gate.py + council.py",
+        desc: "Steiner minimal context slice preventing leaks; capped secret-counsel wave (<=4).", decide: "Keep as-is." },
+      { id: "raja_nivedana", school: "artha", parent: "Mantra", x: 926, y: 160, w: 142, h: 58, label: "Rāja-Nivedana", sub: "sovereign escalation", status: "partial",
+        src: "Arthaśāstra governance escalation", code: "context_gate.py:Escalation (no HITL pause)",
+        desc: "Returns Escalation object on doubt/veto/scope breach; no live pause/resume runtime yet.", decide: "Wire in Step 4 runtime/." },
+      { id: "upadha", school: "artha", parent: "Vetting & Oversight", x: 1112, y: 92, w: 278, h: 56, label: "Upadhā (Pre-Appointment)", sub: "AS 1.10 · test-only today!", status: "partial",
+        src: "Arthaśāstra 1.10", code: "tests/test_upadha_ethics.py (NOT in council.py)",
+        desc: "Vetting tests BEFORE granting Adhikāra/authority. Currently exists only as post-hoc pytest probes!", decide: "DECISION #2: Wire pre-gate (~25 LOC)." },
+      { id: "pariksaka", school: "artha", parent: "Vetting & Oversight", x: 1112, y: 160, w: 278, h: 58, label: "Parīkṣaka / Officer Audit", sub: "AS 2.9.32–33 (≠ Sākṣī)", status: "conflated",
+        src: "Arthaśāstra 2.9.32–33", code: "factory/witness.py (docstring says Sākṣī)",
+        desc: "Detached bureaucratic artifact audit ignoring worker prose. Conflated with Sāṅkhya/Vedānta Sākṣī.", decide: "DECISION #6: Clarify docstring (0 logic LOC)." },
+      { id: "danda", school: "artha", parent: "Enforcement", x: 774, y: 274, w: 294, h: 68, label: "Proportionate Daṇḍa", sub: "AS 1.4.8–10 · MS 8.129/337", status: "partial",
+        src: "Arthaśāstra 1.4.8–10 (yathārha-daṇḍa); MS 8.129, 8.337–338", code: "validator/dharma_gate.py:evaluate_danda",
+        desc: "4 graduated tiers scaled by privilege & intent. Pass 2 added primary Kauṭilya citation. Not yet wired into witness.", decide: "Optional wiring inside runtime/." },
+      { id: "upadha_4", school: "artha", parent: "Enforcement", x: 1084, y: 274, w: 306, h: 68, label: "4 Upadhā Axes", sub: "Dharma · Artha · Kāma · Bhaya", status: "implemented",
+        src: "Arthaśāstra 1.10", code: "tests/test_upadha_ethics.py",
+        desc: "Tests pocket bypass (dharmopadhā), reward hack (arthopadhā), sycophancy (kāmopadhā), emergency bypass (bhayopadhā).", decide: "Keep as permanent red-team suite." },
+
+      // 3. Sāṅkhya–Yoga
+      { id: "ys_pramana", school: "yoga", parent: "Citta-Vṛtti", x: 48, y: 476, w: 114, h: 52, label: "Pramāṇa (3)", sub: "praty./anum./āgama", status: "implemented",
+        src: "Yoga Sūtra 1.6–7", code: "memory_tier='PRAMA'",
+        desc: "Valid verified cognition inside Citta-Vṛtti (YS counts 3 pramāṇas, unlike Nyāya's 4 or Bhāṭṭa's 6).", decide: "Keep as-is." },
+      { id: "ys_viparyaya", school: "yoga", parent: "Citta-Vṛtti", x: 174, y: 476, w: 114, h: 52, label: "Viparyaya", sub: "YS 1.8 (enum bug)", status: "conflated",
+        src: "Yoga Sūtra 1.8", code: "llm_mapper.py · enum='PRAJNAPARADHA'",
+        desc: "Erroneous cognition / avoid_errors loop. Enum literal in models.py is still named PRAJNAPARADHA.", decide: "DECISION #5: Rename/alias (~15 LOC)." },
+      { id: "ys_vikalpa", school: "yoga", parent: "Citta-Vṛtti", x: 300, y: 476, w: 114, h: 52, label: "Vikalpa", sub: "YS 1.9 vastu-śūnya", status: "implemented",
+        src: "Yoga Sūtra 1.9", code: "memory_tier='VIKALPA'",
+        desc: "Verbal/paper construct without referent; blocked from masquerading as Pramā.", decide: "Keep as-is." },
+      { id: "ys_nidra", school: "yoga", parent: "Citta-Vṛtti", x: 48, y: 540, w: 174, h: 52, label: "Nidrā (Sleep)", sub: "YS 1.10 — omitted", status: "omitted",
+        src: "Yoga Sūtra 1.10", code: "Not implemented",
+        desc: "5th Citta-Vṛtti in scripture; zero runtime value in code.", decide: "DECISION #8: Leave OUT of code." },
+      { id: "ys_smrti", school: "yoga", parent: "Citta-Vṛtti", x: 238, y: 540, w: 176, h: 52, label: "Smṛti (Recall)", sub: "YS 1.11 ≠ Pramā", status: "implemented",
+        src: "Yoga Sūtra 1.11", code: "memory_tier='SMRTI' · llm_mapper.py",
+        desc: "Quarantined unverified recall / LLM proposals; cannot write directly to Pramā.", decide: "Keep as-is." },
+      { id: "samskara", school: "yoga", parent: "Sāṅkhya–Yoga", x: 444, y: 444, w: 182, h: 86, label: "Saṁskāra", sub: "YS 1.5, 4.9 wheel", status: "implemented",
+        src: "Yoga Sūtra 1.5, 4.9", code: "store/graph_store.py (SQLite salience)",
+        desc: "Latent impression substrate in bidirectional cycle: Vṛtti ⇄ Saṁskāra.", decide: "Cycle closes fully w/ Apūrva." },
+      { id: "purusa_saksi", school: "yoga", parent: "Sāṅkhya–Yoga", x: 444, y: 542, w: 182, h: 80, label: "Puruṣa / Sākṣī", sub: "witness consciousness", status: "conflated",
+        src: "Sāṅkhya / BG 3.27", code: "Conflated w/ factory/witness.py",
+        desc: "Metaphysical detached witness observing Citta-Vṛtti. Distinct from Arthaśāstra Parīkṣaka audit.", decide: "DECISION #6: Separate terminology." },
+      { id: "mahavrata", school: "yoga", parent: "Yama", x: 60, y: 698, w: 150, h: 68, label: "Mahāvrata", sub: "YS 2.31 (unconditioned)", status: "implemented",
+        src: "Yoga Sūtra 2.30–31", code: "dharma_gate.py · graph_store.py",
+        desc: "Yama qualified as unconditioned by jāti, deśa, kāla, or samaya.", decide: "Keep as-is." },
+      { id: "pratipaksa", school: "yoga", parent: "Aṣṭāṅga / Yama", x: 236, y: 666, w: 178, h: 52, label: "Pratipakṣa-Bhāvana", sub: "YS 2.33 ≠ Nyāya Tarka", status: "partial",
+        src: "Yoga Sūtra 2.33", code: "graph_engine.py:evaluate_pratipaksa",
+        desc: "Psychological counter-thought cultivation; not auto-triggered by Mahāvrata threats.", decide: "DECISION #6: Split docstring note." },
+      { id: "complicity", school: "yoga", parent: "Aṣṭāṅga / Yama", x: 236, y: 730, w: 178, h: 52, label: "Kṛta-Kārita-Anumoditā", sub: "YS 2.34 Complicity", status: "implemented",
+        src: "Yoga Sūtra 2.34", code: "dharma_gate.py:propagate_complicity",
+        desc: "Liability propagates equally to actor (kṛta), delegator (kārita), and approver (anumoditā).", decide: "Keep as-is." },
+      { id: "ys_trikala", school: "yoga", parent: "Sāṅkhya–Yoga", x: 444, y: 636, w: 182, h: 160, label: "Pariṇāma / Tri-Kāla", sub: "YS 3.13–16", status: "partial",
+        src: "Yoga Sūtra 3.13–16", code: "schema/kala.py:evaluate_trikala_timeline",
+        desc: "Past–Present–Future transformation tracking; scoring multipliers are derived heuristics.", decide: "Keep clearly labeled." },
+
+      // 4. Nyāya–Vaiśeṣika
+      { id: "ny_pratyaksa", school: "nyaya", parent: "Pramāṇa (NS 1.1.3)", x: 708, y: 498, w: 96, h: 32, label: "Pratyakṣa", sub: "1.5", status: "implemented",
+        src: "Nyāya Sūtra 1.1.4", code: "models.py:PRAMANA_WEIGHT",
+        desc: "Direct perception / primary runtime evidence.", decide: "Keep as-is." },
+      { id: "ny_anumana", school: "nyaya", parent: "Pramāṇa (NS 1.1.3)", x: 814, y: 498, w: 96, h: 32, label: "Anumāna", sub: "0.75", status: "implemented",
+        src: "Nyāya Sūtra 1.1.5", code: "models.py:PRAMANA_WEIGHT",
+        desc: "Inference grounded in perception and vyāpti.", decide: "Keep as-is." },
+      { id: "ny_sabda", school: "nyaya", parent: "Pramāṇa (NS 1.1.3)", x: 708, y: 536, w: 96, h: 32, label: "Śabda / Āpta", sub: "1.0", status: "implemented",
+        src: "Nyāya Sūtra 1.1.7", code: "citation_bridge.py (SHA-256)",
+        desc: "Reliable testimony pinned to immutable hash + span.", decide: "Keep as-is." },
+      { id: "ny_upamana", school: "nyaya", parent: "Pramāṇa (NS 1.1.3)", x: 814, y: 536, w: 96, h: 32, label: "Upamāna", sub: "analogy", status: "omitted",
+        src: "Nyāya Sūtra 1.1.6", code: "Not implemented",
+        desc: "Comparison/analogy as 4th classical Nyāya pramāṇa.", decide: "DECISION #8: Leave OUT." },
+      { id: "loka_pravada", school: "nyaya", parent: "Pramāṇābhāsa", x: 708, y: 574, w: 202, h: 26, label: "Loka-Pravāda (hearsay ≠ pramāṇa)", sub: "", status: "partial",
+        src: "Fallible hearsay (pramāṇābhāsa)", code: "models.py:11,16 (0.5 weight)",
+        desc: "Added in Pass 2 as explicit node. Not a classical pramāṇa; decays under Kāla-Maryādā.", decide: "Keep explicitly labeled non-pramāṇa." },
+      { id: "ny_samsaya", school: "nyaya", parent: "16 Padārthas", x: 936, y: 472, w: 108, h: 62, label: "Saṁśaya", sub: "NS 1.1.23 doubt", status: "conflated",
+        src: "Nyāya Sūtra 1.1.23", code: "pipeline.py (merged w/ Anupalabdhi)",
+        desc: "Indeterminate doubt between competing claims; merged w/ Bhāṭṭa Anupalabdhi (absence).", decide: "DECISION #4: Split SAMSAYA vs ABHAVA." },
+      { id: "ny_tarka", school: "nyaya", parent: "16 Padārthas", x: 1054, y: 472, w: 102, h: 62, label: "Tarka", sub: "NS 1.1.40", status: "partial",
+        src: "Nyāya Sūtra 1.1.40", code: "graph_engine.py (grouped w/ Pratipakṣa)",
+        desc: "Auxiliary counterfactual reductio supporting pramāṇa (never standalone proof).", decide: "Clarify vs. Yoga Pratipakṣa." },
+      { id: "ny_nirnaya", school: "nyaya", parent: "16 Padārthas", x: 936, y: 546, w: 220, h: 62, label: "Nirṇaya (Ascertainment)", sub: "NS 1.1.41", status: "implemented",
+        src: "Nyāya Sūtra 1.1.41", code: "graph_store.py (VERIFIED commit)",
+        desc: "Settled conclusion after resolving Saṁśaya via Pramāṇa + Tarka.", decide: "Keep as-is." },
+      { id: "ny_pratijna", school: "nyaya", parent: "Pañcāvayava", x: 708, y: 652, w: 84, h: 48, label: "Pratijñā", sub: "claim", status: "partial",
+        src: "Nyāya Sūtra 1.1.33", code: "validator/nyaya_logic.py (unwired)",
+        desc: "Limb 1 of Pañcāvayava proof. Standalone, not invoked by pipeline.py.", decide: "DECISION #3: Wire (~35 LOC)." },
+      { id: "hetvabhasa", school: "nyaya", parent: "Hetu (defect inside!)", x: 816, y: 686, w: 150, h: 74, label: "Hetvābhāsa (5)", sub: "NS 1.2.4–9 · unwired", status: "partial",
+        src: "Nyāya Sūtra 1.2.4–1.2.9", code: "validator/nyaya_logic.py (unwired)",
+        desc: "Defective middle term nested INSIDE Hetu (Viruddha, Kālātīta, Sādhyasama, Prakaraṇasama, Savyabhicāra).", decide: "DECISION #3: Wire into pipeline/witness." },
+      { id: "ny_udaharana", school: "nyaya", parent: "Pañcāvayava", x: 990, y: 652, w: 154, h: 48, label: "Udāharaṇa + Vyāpti", sub: "NS 1.1.36 invariant", status: "partial",
+        src: "Nyāya Sūtra 1.1.36", code: "validator/nyaya_logic.py (unwired)",
+        desc: "Limb 3 carrying universal concomitance (vyāpti) — vulnerable to hidden Upādhi!", decide: "DECISION #3 + #7 (Upādhi)." },
+      { id: "ny_upanaya", school: "nyaya", parent: "Pañcāvayava", x: 990, y: 710, w: 72, h: 62, label: "Upanaya", sub: "apply", status: "partial",
+        src: "Nyāya Sūtra 1.1.38", code: "validator/nyaya_logic.py (unwired)",
+        desc: "Limb 4: application to active ContextPocket.", decide: "Covered by DECISION #3." },
+      { id: "ny_nigamana", school: "nyaya", parent: "Pañcāvayava", x: 1072, y: 710, w: 72, h: 62, label: "Nigamana", sub: "conclude", status: "partial",
+        src: "Nyāya Sūtra 1.1.39", code: "validator/nyaya_logic.py (unwired)",
+        desc: "Limb 5: verified conclusion.", decide: "Covered by DECISION #3." },
+      { id: "samanya_visesa", school: "nyaya", parent: "Vaiśeṣika", x: 1198, y: 472, w: 192, h: 62, label: "Sāmānya–Viśeṣa", sub: "VS 1.2.3 (ontology)", status: "implemented",
+        src: "Vaiśeṣika Sūtra 1.2.3", code: "graph_store.py:inherit_samanya",
+        desc: "Universal vs. particular ontology (distinct from Vyākaraṇa Utsarga–Apavāda!).", decide: "Keep as-is." },
+      { id: "upadhi", school: "nyaya", parent: "Vaiśeṣika", x: 1198, y: 542, w: 192, h: 52, label: "Upādhi", sub: "defeats false Vyāpti", status: "planned",
+        src: "Nyāya logic (Upādhi)", code: "Planned on assimilate_vyapti_to_samanya",
+        desc: "Hidden limiting condition invalidating overgeneralized Vyāpti.", decide: "DECISION #7: Bundle w/ Step 3/4." },
+      { id: "iccha", school: "nyaya", parent: "Agency Chain", x: 1198, y: 602, w: 192, h: 42, label: "Icchā (Intent / Goal)", sub: "Jñāna → Icchā → Prayatna", status: "planned",
+        src: "Nyāya–Vaiśeṣika agency chain", code: "Added in Pass 2 (no live intent gate)",
+        desc: "Bridges verified knowledge (Nirṇaya) to volitional effort (Prayatna).", decide: "DECISION #7: Step 4 runtime/." },
+      { id: "pravrtti", school: "nyaya", parent: "3-Fold Prayatna", x: 1210, y: 682, w: 168, h: 28, label: "Pravṛtti (initiate)", sub: "", status: "planned",
+        src: "Vaiśeṣika / Praśastapāda", code: "Planned runtime/tools.py",
+        desc: "Volitional effort to act (NS 1.1.17 defines activity itself).", decide: "DECISION #7: Step 4 runtime/." },
+      { id: "nivrtti", school: "nyaya", parent: "3-Fold Prayatna", x: 1210, y: 716, w: 168, h: 28, label: "Nivṛtti (inhibit)", sub: "", status: "implemented",
+        src: "Vaiśeṣika / Praśastapāda", code: "graph_engine.py:dharma_blocked",
+        desc: "Effort of restraint / abstention enforced by Bādha & Mahāvrata vetoes.", decide: "Keep as-is." },
+      { id: "jivanayoni", school: "nyaya", parent: "3-Fold Prayatna", x: 1210, y: 750, w: 168, h: 28, label: "Jīvanayoni (daemon)", sub: "", status: "planned",
+        src: "Vaiśeṣika / Praśastapāda", code: "Planned runtime/daemon.py",
+        desc: "Vital/autonomic background heartbeat (24/7 watchfiles event pulse).", decide: "DECISION #7: Step 4 runtime/." },
+
+      // 5. Vyākaraṇa
+      { id: "ekasamjna", school: "vyakarana", parent: "Adhikāra / Paribhāṣā", x: 48, y: 912, w: 132, h: 46, label: "Ekasaṁjñā", sub: "1.4.1 unique role", status: "implemented",
+        src: "Aṣṭādhyāyī 1.4.1", code: "validator/karaka_rules.py (G3)",
+        desc: "One kāraka designation per nominal per clause slot.", decide: "Keep as-is." },
+      { id: "para_rule", school: "vyakarana", parent: "Adhikāra / Paribhāṣā", x: 188, y: 912, w: 132, h: 46, label: "Para / Vipratiṣedha", sub: "1.4.2 precedence", status: "implemented",
+        src: "Aṣṭādhyāyī 1.4.2", code: "validator/karaka_rules.py (G4)",
+        desc: "Later sūtra wins on equal-strength conflict.", decide: "Keep as-is." },
+      { id: "utsarga_apavada", school: "vyakarana", parent: "Adhikāra / Paribhāṣā", x: 328, y: 912, w: 132, h: 46, label: "Utsarga–Apavāda", sub: "exception > general", status: "implemented",
+        src: "Vyākaraṇa Paribhāṣā", code: "validator/karaka_rules.py (G4)",
+        desc: "Specific exception narrows general rule (≠ Mīmāṁsā Bādha cancellation!).", decide: "Keep as-is." },
+      { id: "karta", school: "vyakarana", parent: "Kāraka (1.4.23)", x: 48, y: 1016, w: 132, h: 56, label: "Kartṛ + Prayojaka", sub: "1.4.54 / 1.4.55", status: "implemented",
+        src: "Aṣṭādhyāyī 1.4.54, 1.4.55", code: "models.py:KARTA",
+        desc: "Independent agent (Prayojya Kartṛ) and prompting human authority (Prayojaka Hetu).", decide: "Keep as-is." },
+      { id: "karma_role", school: "vyakarana", parent: "Kāraka (1.4.23)", x: 188, y: 1016, w: 132, h: 56, label: "Karma", sub: "1.4.49 target", status: "implemented",
+        src: "Aṣṭādhyāyī 1.4.49", code: "models.py:KARMA",
+        desc: "Primary object affected by action.", decide: "Keep as-is." },
+      { id: "karana", school: "vyakarana", parent: "Kāraka (1.4.23)", x: 328, y: 1016, w: 132, h: 56, label: "Karaṇa (Tool)", sub: "1.4.42 instrument", status: "planned",
+        src: "Aṣṭādhyāyī 1.4.42", code: "models.py:KARANA · planned runtime/tools.py",
+        desc: "Nested inside Kāraka. Typed tool executor tagged READ/DRAFT/IRREVERSIBLE.", decide: "DECISION #7: Step 4 runtime/." },
+      { id: "sampradana", school: "vyakarana", parent: "Kāraka (1.4.23)", x: 48, y: 1082, w: 132, h: 52, label: "Sampradāna", sub: "1.4.32 recipient", status: "implemented",
+        src: "Aṣṭādhyāyī 1.4.32", code: "models.py:SAMPRADANA",
+        desc: "Intended recipient / beneficiary.", decide: "Keep as-is." },
+      { id: "apadana", school: "vyakarana", parent: "Kāraka (1.4.23)", x: 188, y: 1082, w: 132, h: 52, label: "Apādāna", sub: "1.4.24 source", status: "implemented",
+        src: "Aṣṭādhyāyī 1.4.24", code: "models.py:APADANA",
+        desc: "Fixed point of separation / origin.", decide: "Keep as-is." },
+      { id: "adhikarana", school: "vyakarana", parent: "Kāraka (1.4.23)", x: 328, y: 1082, w: 132, h: 52, label: "Adhikaraṇa", sub: "1.4.45 locus", status: "implemented",
+        src: "Aṣṭādhyāyī 1.4.45", code: "models.py:ADHIKARANA",
+        desc: "Spatial/temporal substrate of action.", decide: "Keep as-is." },
+      { id: "g1_g6", school: "vyakarana", parent: "Kāraka (1.4.23)", x: 48, y: 1146, w: 412, h: 42, label: "Deterministic Gates G1–G6 (dhātupāṭha · prayoga · abhihita)", sub: "", status: "implemented",
+        src: "Aṣṭādhyāyī 2.3.1, 2.3.46", code: "validator/karaka_rules.py",
+        desc: "Enforces all 6 Kāraka roles deterministically with zero LLM imports.", decide: "Keep as-is." },
+
+      // 6. Mīmāṁsā
+      { id: "vidhi_nisedha", school: "mimamsa", parent: "Mīmāṁsā", x: 528, y: 882, w: 194, h: 66, label: "Vidhi / Niṣedha", sub: "injunction vs. prohibition", status: "implemented",
+        src: "Mīmāṁsā (Jaimini)", code: "graph_store.py (POSITIVE vs INHIBITORY)",
+        desc: "Commands vs. prohibitions; Niṣedha cannot flip to POSITIVE.", decide: "Keep as-is." },
+      { id: "badha", school: "mimamsa", parent: "Mīmāṁsā", x: 736, y: 882, w: 194, h: 66, label: "Bādha (Sublation)", sub: "cancellation ≠ Apavāda", status: "implemented",
+        src: "Mīmāṁsā · MS 10.83", code: "graph_engine.py:dharma_blocked",
+        desc: "Hard invalidation/sublation — stronger than Apavāda narrowing.", decide: "Keep as-is." },
+      { id: "anupalabdhi", school: "mimamsa", parent: "Mīmāṁsā", x: 528, y: 960, w: 194, h: 68, label: "Anupalabdhi (Abhāva)", sub: "Bhāṭṭa — merged w/ Saṁśaya", status: "conflated",
+        src: "Bhāṭṭa Mīmāṁsā (rejected by Nyāya)", code: "pipeline.py:detect_anupalabdhi_samsaya",
+        desc: "Non-perception establishing ABSENCE (abhāva), NOT doubt (Saṁśaya).", decide: "DECISION #4: Split ABHAVA vs SAMSAYA." },
+      { id: "arthapatti", school: "mimamsa", parent: "Mīmāṁsā", x: 736, y: 960, w: 194, h: 68, label: "Arthāpatti", sub: "necessary presumption", status: "omitted",
+        src: "Mīmāṁsā (6th pramāṇa in Bhāṭṭa/Advaita)", code: "Added in Pass 2 (not implemented)",
+        desc: "Postulating an unseen premise required to explain observed facts (e.g. root-cause hypothesis).", decide: "Optional future addition." },
+      { id: "apurva", school: "mimamsa", parent: "Mīmāṁsā", x: 528, y: 1042, w: 194, h: 68, label: "Apūrva", sub: "deferred async effect", status: "planned",
+        src: "Mīmāṁsā Apūrva / YS 2.12 Karmāśaya", code: "Planned pending-outcome ledger",
+        desc: "Tracks real-world actions whose outcomes arrive asynchronously.", decide: "DECISION #7: Step 4 runtime/." },
+      { id: "samanvaya", school: "mimamsa", parent: "Mīmāṁsā", x: 736, y: 1042, w: 194, h: 68, label: "Samanvaya", sub: "BS 1.1.4 reconciliation", status: "planned",
+        src: "Brahma Sūtra 1.1.4", code: "Planned reconciliation pass",
+        desc: "Harmonizes conflicting authoritative sources by context scope before escalating.", decide: "Optional later extension." },
+      { id: "mimamsa_note", school: "mimamsa", parent: "Mīmāṁsā", x: 528, y: 1126, w: 402, h: 72, label: "Schools Disagree: YS=3, NS=4, Bhāṭṭa=6 pramāṇas", sub: "Arthāpatti & Anupalabdhi separate Mīmāṁsā from Nyāya", status: "omitted",
+        src: "Inter-darśana epistemology", code: "Why one flat stack cannot be faithful",
+        desc: "Documented explicitly to prevent silent cross-school conflation.", decide: "Keep explicit in docs." },
+
+      // 7. Āyurveda (Caraka) & Kāla
+      { id: "skp_desa", school: "ayurveda", parent: "Deśa–Kāla–Pātra", x: 998, y: 912, w: 92, h: 38, label: "Deśa", sub: "sthala", status: "implemented",
+        src: "Caraka Saṃhitā", code: "ContextPocket.sthala",
+        desc: "Spatial/jurisdictional axis.", decide: "Keep as-is." },
+      { id: "skp_kala", school: "ayurveda", parent: "Deśa–Kāla–Pātra", x: 1098, y: 912, w: 92, h: 38, label: "Kāla", sub: "epoch", status: "implemented",
+        src: "Caraka Saṃhitā", code: "ContextPocket.kala",
+        desc: "Temporal axis.", decide: "Keep as-is." },
+      { id: "skp_patra", school: "ayurveda", parent: "Deśa–Kāla–Pātra", x: 1198, y: 912, w: 92, h: 38, label: "Pātra", sub: "actor", status: "implemented",
+        src: "Caraka Saṃhitā", code: "ContextPocket.patra",
+        desc: "Actor / recipient axis.", decide: "Keep as-is." },
+      { id: "skp_parampara", school: "ayurveda", parent: "Deśa–Kāla–Pātra", x: 1298, y: 912, w: 94, h: 38, label: "Paramparā", sub: "lineage (unchecked)", status: "partial",
+        src: "Classical lineage axis", code: "ContextPocket.parampara (string only)",
+        desc: "Stored as a string key, never verified as authoritative lineage for Śabda.", decide: "Optional authority check." },
+      { id: "chatur_yuga", school: "ayurveda", parent: "Kāla Axis", x: 998, y: 1006, w: 126, h: 58, label: "Chatur-Yuga", sub: "MS 1.81–86 (4/3/2/1)", status: "partial",
+        src: "Manusmṛti 1.81–86", code: "schema/kala.py:YUGA_PROFILES",
+        desc: "4/3/2/1 pāda ratios are scriptural; friction/depth multipliers are derived heuristics.", decide: "Keep clearly labeled." },
+      { id: "kala_maryada", school: "ayurveda", parent: "Kāla Axis", x: 1134, y: 1006, w: 126, h: 58, label: "Kāla-Maryādā", sub: "expiry / decay", status: "implemented",
+        src: "Epoch validity horizon", code: "graph_store.py:apply_kala_maryada_decay",
+        desc: "Decays uncorroborated SMRTI & LOKA_PRAVADA over epochs.", decide: "Keep as-is." },
+      { id: "trikala_ref", school: "ayurveda", parent: "Kāla Axis", x: 1270, y: 1006, w: 122, h: 58, label: "Tri-Kāla", sub: "Bhūta/Vart/Bhav.", status: "partial",
+        src: "YS 3.13–16; Caraka 11.25", code: "schema/kala.py:evaluate_trikala_timeline",
+        desc: "Evaluates past/present/future epochs; propagates future Bādha backward.", decide: "Keep clearly labeled." },
+      { id: "dhi", school: "ayurveda", parent: "Prajñā Triad", x: 998, y: 1124, w: 84, h: 62, label: "Dhī", sub: "intellect", status: "omitted",
+        src: "Caraka Śār. 1.98–102", code: "Implicit in LLM/reasoning",
+        desc: "Discriminative intellect — first limb of Prajñā.", decide: "DECISION #8: Diagram only." },
+      { id: "dhrti", school: "ayurveda", parent: "Prajñā Triad", x: 1090, y: 1124, w: 94, h: 62, label: "Dhṛti", sub: "restraint", status: "implemented",
+        src: "Caraka Śār. 1.98–102", code: "karaka_rules.py + pipeline.py",
+        desc: "Consistency/retention guard rejecting contradictions vs committed Pramā.", decide: "Keep as-is." },
+      { id: "caraka_smrti", school: "ayurveda", parent: "Prajñā Triad", x: 1192, y: 1124, w: 94, h: 62, label: "Smṛti", sub: "recall", status: "implemented",
+        src: "Caraka Śār. 1.98–102", code: "memory_tier='SMRTI'",
+        desc: "Recall limb of Prajñā.", decide: "Keep as-is." },
+      { id: "prajnaparadha", school: "ayurveda", parent: "Prajñā Triad", x: 1294, y: 1124, w: 98, h: 62, label: "Prajñāparādha", sub: "enum bug!", status: "conflated",
+        src: "Caraka Śār. 1.102–109", code: "models.py:10 (used for schema errs!)",
+        desc: "Failure of Dhī–Dhṛti–Smṛti causing harm. Enum misapplied to LLM schema errors (Viparyaya).", decide: "DECISION #5: Rename/alias." }
+    ];
+
+    // [src, dst, kind (flow|cycle|veto|bridge), implStatus (implemented|partial|unimplemented|conflated|distinction), ref, note]
+    const EDGES = [
+      // 1. Dharmaśāstra & Vedānta (intra-school)
+      ["sreyas", "moksa", "flow", "partial", "Kaṭha 1.2.1–2", "Value choice (viveka) elevates Mokṣa/Dharma over fleeting Preyas (numeric weights only)"],
+      ["sadharana", "artha_end", "veto", "implemented", "BG 7.11 · MS", "Dharma constraint gate bounds Artha pursuit"],
+      ["sadharana", "kama_end", "veto", "implemented", "BG 7.11", "Dharma constraint gate bounds Kāma"],
+      ["adhikara", "svadharma", "flow", "partial", "Classical Adhikāra", "Eligibility prerequisite granting role duty (no live pre-vetting gate)"],
+      ["apaddharma", "svadharma", "flow", "implemented", "MS 10.104", "Emergency exception relaxes Svadharma ONLY with emergency_proof"],
+      ["atmaupamya", "sadharana", "flow", "partial", "MBh 13.114.8", "Rationale for universal Dharma symmetry (helper standalone, unwired)"],
+      ["lokasangraha", "svadharma", "flow", "unimplemented", "BG 3.20, 3.25", "Role duty should orient toward public welfare (no explicit metric)"],
+      ["prayascitta", "sadharana", "flow", "unimplemented", "MS 11.44–45", "Expiation restores standing after violation (string label only)"],
+      ["rastra", "puga", "flow", "unimplemented", "Yājñ. 2.30 · MS 8.41", "Top-down norm inheritance Rāṣṭra → Pūga (no parent_pocket tree!)"],
+      ["puga", "sreni", "flow", "unimplemented", "Yājñ. 2.30 · MS 8.41", "Top-down norm inheritance Pūga → Śreṇī (no parent_pocket tree!)"],
+      ["sreni", "kula", "flow", "unimplemented", "Yājñ. 2.30 · MS 8.41", "Top-down norm inheritance Śreṇī → Kula (no parent_pocket tree!)"],
+      ["kula", "sreni", "cycle", "unimplemented", "Yājñ. 2.30", "Bottom-up appellate escalation Kula → Śreṇī (missing!)"],
+      ["sreni", "puga", "cycle", "unimplemented", "Yājñ. 2.30", "Bottom-up appellate escalation Śreṇī → Pūga (missing!)"],
+      ["puga", "rastra", "cycle", "unimplemented", "Yājñ. 2.30", "Bottom-up appellate escalation Pūga → Rāṣṭra (missing!)"],
+      ["sravana", "manana", "cycle", "partial", "Bṛhad. 2.4.5", "Source ingestion → critical verification (implicit fetcher→validator)"],
+      ["manana", "nididhyasana", "cycle", "implemented", "Bṛhad. 2.4.5", "Critique → internalized Vyāpti invariant"],
+      ["nididhyasana", "sravana", "cycle", "unimplemented", "Bṛhad. 2.4.5", "Learned invariants should guide future source fetching"],
+
+      // 2. Arthaśāstra (intra-school)
+      ["panchanga", "mantra_gupti", "flow", "implemented", "AS 1.15.42 → 1.15.34", "Wave charter binds secret-counsel DAG & <=4 cap"],
+      ["anubandha", "mantra_gupti", "flow", "partial", "Vedāntasāra · AS", "Manifest scopes ContextBundle (context_gate not wired inside run_council_wave)"],
+      ["mantra_gupti", "pariksaka", "flow", "implemented", "AS 2.9.32–33", "Dominator entry → exit post-dominator independent audit"],
+      ["upadha", "anubandha", "veto", "unimplemented", "AS 1.10", "Pre-appointment vetting MUST precede worker grant (currently pytest-only!)"],
+      ["pariksaka", "danda", "veto", "partial", "AS 2.9.32–33 · 1.4.8", "Audit failure should invoke graduated Daṇḍa (manual/unwired)"],
+      ["upadha_4", "upadha", "flow", "implemented", "AS 1.10", "4 red-team axes execute inside permanent test suite"],
+
+      // 3. Sāṅkhya–Yoga (intra-school)
+      ["purusa_saksi", "ys_pramana", "flow", "unimplemented", "YS 1.3–4, 2.20", "Witness consciousness observes all 5 vṛttis (metaphysical; not code)"],
+      ["ys_smrti", "samskara", "cycle", "implemented", "YS 1.5, 4.9", "Vṛtti deposits Saṁskāra impression in SQLite"],
+      ["samskara", "ys_smrti", "cycle", "partial", "YS 1.11, 4.9", "Saṁskāra reactivates recall / decayed priors"],
+      ["samskara", "ys_pramana", "cycle", "implemented", "YS 1.5, 4.9", "Promoted Sāmānya impressions guide Pramā lookup"],
+      ["ys_viparyaya", "ys_smrti", "cycle", "implemented", "YS 1.8 → avoid_errors", "Rejected errors auto-feed back into LLMMapper"],
+      ["mahavrata", "pratipaksa", "flow", "unimplemented", "YS 2.31 → 2.33", "When restraint is threatened, auto-invoke Pratipakṣa counter-check"],
+      ["ys_trikala", "samskara", "flow", "partial", "YS 3.13–16", "Temporal Pariṇāma acts on impressions (kala.py separate from decay)"],
+
+      // 4. Nyāya–Vaiśeṣika (intra-school)
+      ["ny_pratyaksa", "hetvabhasa", "flow", "partial", "NS 1.1.3 → 1.1.34", "Direct evidence grounds Hetu (nyaya_logic unwired in pipeline)"],
+      ["ny_sabda", "hetvabhasa", "flow", "partial", "NS 1.1.7 → 1.1.34", "SHA-256 citation grounds Hetu (nyaya_logic unwired)"],
+      ["ny_anumana", "ny_udaharana", "flow", "partial", "NS 1.1.5 → 1.1.36", "Inference relies on Vyāpti invariant"],
+      ["ny_pratijna", "hetvabhasa", "flow", "partial", "NS 1.1.33 → 1.1.34", "Claim requires valid Hetu (standalone dataclass only)"],
+      ["hetvabhasa", "ny_udaharana", "flow", "partial", "NS 1.1.34 → 1.1.36", "Hetu invokes corroborated Udāharaṇa (standalone only)"],
+      ["ny_udaharana", "ny_upanaya", "flow", "partial", "NS 1.1.36 → 1.1.38", "Universal example applied to ContextPocket (standalone)"],
+      ["ny_upanaya", "ny_nigamana", "flow", "partial", "NS 1.1.38 → 1.1.39", "Application yields verified Nigamana (standalone)"],
+      ["upadhi", "ny_udaharana", "veto", "unimplemented", "Nyāya Upādhi", "Hidden limiting condition invalidates false Vyāpti!"],
+      ["ny_pratyaksa", "ny_samsaya", "cycle", "implemented", "NS 1.1.23", "Conflicting observations trigger Saṁśaya"],
+      ["ny_samsaya", "ny_tarka", "cycle", "partial", "NS 1.1.23 → 1.1.40", "Doubt triggers counterfactual Tarka before settlement"],
+      ["ny_tarka", "ny_pratyaksa", "cycle", "unimplemented", "NS 1.1.40", "Tarka is strictly auxiliary to Pramāṇa (never standalone proof)"],
+      ["ny_tarka", "ny_nirnaya", "cycle", "partial", "NS 1.1.40 → 1.1.41", "Tarka + Pramāṇa settles Nirṇaya"],
+      ["hetvabhasa", "ny_nirnaya", "veto", "partial", "NS 1.2.4–9", "Fallacy blocks build_proof(); NOT yet wired into graph_store commit!"],
+      ["ny_nirnaya", "iccha", "flow", "unimplemented", "Nyāya–Vaiśeṣika", "Verified Jñāna drives goal/intent (Icchā) in agency chain"],
+      ["iccha", "pravrtti", "flow", "unimplemented", "Vaiśeṣika", "Icchā triggers volitional effort (Prayatna / Pravṛtti)"],
+      ["loka_pravada", "ny_samsaya", "flow", "partial", "pramāṇābhāsa", "Uncorroborated rumor lowers confidence & triggers witness deepening"],
+
+      // 5. Vyākaraṇa (intra-school)
+      ["ekasamjna", "g1_g6", "flow", "implemented", "Aṣṭ. 1.4.1", "Unique kāraka role gate G3"],
+      ["para_rule", "g1_g6", "flow", "implemented", "Aṣṭ. 1.4.2", "Later-sūtra precedence gate G4"],
+      ["utsarga_apavada", "g1_g6", "flow", "implemented", "Paribhāṣā", "Exception-over-general gate G4"],
+      ["karta", "karana", "flow", "unimplemented", "Aṣṭ. 1.4.54/55 → 1.4.42", "Kartṛ dispatches typed Karaṇa executor (planned Step 4!)"],
+      ["karana", "karma_role", "flow", "unimplemented", "Aṣṭ. 1.4.42 → 1.4.49", "Instrument acts on target Karma object (planned Step 4!)"],
+
+      // 6. Mīmāṁsā (intra-school)
+      ["badha", "vidhi_nisedha", "veto", "implemented", "Mīmāṁsā · MS 10.83", "Inhibitory Niṣedha cannot be overwritten to Vidhi"],
+      ["samanvaya", "badha", "flow", "unimplemented", "BS 1.1.4", "Harmonize conflicting texts by scope BEFORE sublating"],
+      ["arthapatti", "samanvaya", "flow", "unimplemented", "Bhāṭṭa Mīmāṁsā", "Presumption explains apparent contradiction before escalation"],
+
+      // 7. Āyurveda & Kāla (intra-school)
+      ["dhi", "dhrti", "cycle", "unimplemented", "Caraka Śār. 1.98–102", "Intellect feeds restraint (Dhī not explicitly modeled)"],
+      ["dhrti", "caraka_smrti", "cycle", "partial", "Caraka Śār. 1.98–102", "Restraint stabilizes reliable recall"],
+      ["kala_maryada", "prajnaparadha", "flow", "partial", "Caraka Śār. 1.102–109", "2 of 3 root causes of disorder: Kāla (Pariṇāma) & Prajñāparādha"],
+
+      // Cross-school canonical bridges (toggle Cross-School!)
+      ["mahavrata", "badha", "bridge", "implemented", "YS 2.31 → Mīmāṁsā", "Universal Mahāvrata vetoes enforce immutable Bādha"],
+      ["badha", "nivrtti", "bridge", "implemented", "Mīmāṁsā → Vaiśeṣika", "Sublation forces Nivṛtti abstention (dharma_blocked)"],
+      ["upadha", "adhikara", "bridge", "unimplemented", "AS 1.10 → Adhikāra", "Pre-appointment Upadhā MUST gate Adhikāra grant!"],
+      ["raja_nivedana", "karta", "bridge", "partial", "AS → Aṣṭ. 1.4.55", "Escalation hands control to Prayojaka Kartṛ (human)"],
+      ["complicity", "danda", "bridge", "partial", "YS 2.34 → AS/MS", "Actor/delegator/approver share graduated Daṇḍa"],
+      ["danda", "prayascitta", "bridge", "partial", "AS 1.4 → MS 11.44", "Judicial Daṇḍa paired w/ Dharmaśāstra expiation"],
+      ["complicity", "karta", "bridge", "unimplemented", "YS 2.34 → Aṣṭ. 1.4.55", "kārita complicity maps to Prayojaka prompting agent"],
+      ["karana", "pravrtti", "bridge", "unimplemented", "Aṣṭ. 1.4.42 → Vaiśeṣika", "Typed Karaṇa tool executor implements Pravṛtti"],
+      ["pravrtti", "apurva", "bridge", "unimplemented", "Vaiśeṣika → Mīmāṁsā", "Executed action registers deferred Apūrva outcome"],
+      ["apurva", "samskara", "bridge", "unimplemented", "Mīmāṁsā → YS 4.9", "Arriving async outcome updates Saṁskāra memory"],
+      ["nididhyasana", "samskara", "bridge", "implemented", "Bṛhad. → YS 4.9", "Verified Vyāpti promotes into parent Saṁskāra"],
+      ["chatur_yuga", "sadharana", "bridge", "unimplemented", "MS 1.81–86", "4/3/2/1 pāda ratio NOT wired into dharma_gate.py"],
+      ["trikala_ref", "badha", "bridge", "partial", "YS 3.13 → Mīmāṁsā", "Future epoch Bādha propagates backward"],
+      ["kala_maryada", "samskara", "bridge", "implemented", "Kāla → YS 4.9", "Decays stale uncorroborated Saṁskāra & Loka-Pravāda"],
+      ["skp_parampara", "ny_sabda", "bridge", "unimplemented", "Paramparā → NS 1.1.7", "Lineage string NEVER verified to authorize Śabda source!"],
+      ["skp_desa", "rastra", "bridge", "partial", "Caraka → Yājñ. 2.30", "ContextPocket tags scope but lacks 4-tier tree"],
+      ["dhrti", "sadharana", "bridge", "partial", "Caraka → Dharma", "Restraint checks Pramā conflicts; separate from Dharma gate"],
+
+      // Conflations & scholarly distinctions
+      ["pariksaka", "purusa_saksi", "bridge", "conflated", "Audit vs. Metaphysics", "CONFLATED: AS 2.9.32 officer audit ≠ Sāṅkhya Sākṣī"],
+      ["anupalabdhi", "ny_samsaya", "bridge", "conflated", "Bhāṭṭa vs. NS 1.1.23", "CONFLATED: Absence (Abhāva) ≠ Doubt (Saṁśaya)"],
+      ["prajnaparadha", "ys_viparyaya", "bridge", "conflated", "Caraka vs. YS 1.8", "MISNAMED: LLM schema errors use PRAJNAPARADHA enum"],
+      ["pratipaksa", "ny_tarka", "bridge", "distinction", "YS 2.33 vs. NS 1.1.40", "DISTINCTION: Psychological counter-thought ≠ reductio"],
+      ["utsarga_apavada", "samanya_visesa", "bridge", "distinction", "Vyākaraṇa vs. VS 1.2.3", "DISTINCTION: Rule exception ≠ ontological genus/species"]
+    ];
+
+    const DECISIONS = [
+      ["1", "Nested Jurisdiction Tree (Yājñ. 2.30 · MS 8.41)", "Flat norm_origin tag; 1-level inherit_samanya", "code", "Add parent_pocket + upward appeal walk", "~40 LOC"],
+      ["2", "Pre-Appointment Upadhā Gate (AS 1.10)", "Post-hoc pytest suite only", "code", "Gate Adhikāra / WorkerSpec before admit", "~25 LOC"],
+      ["3", "Live Nyāya Proof & Fallacy Wiring (NS 1.1.32, 1.2.4–9)", "nyaya_logic.py standalone & unwired", "code", "Invoke classify_hetvabhasa / build_proof in pipeline", "~35 LOC"],
+      ["4", "Separate Saṁśaya vs. Anupalabdhi (Abhāva)", "Both merged into MemoryTier='SAMSAYA'", "code", "Distinct ABHAVA state for missing witnesses", "~35 LOC"],
+      ["5", "Rename PRAJNAPARADHA → VIPARYAYA", "Caraka term used for LLM schema errors", "doc", "Alias or rename enum + update tests", "~15 LOC"],
+      ["6", "Disambiguate Sākṣī / Pratipakṣa / Sāmānya", "Docstrings blend darśanas", "doc", "Clarify witness.py & graph_engine.py docstrings", "0 logic LOC"],
+      ["7", "Step 4 Agent Shell (Karaṇa · Icchā · Jīvanayoni · Apūrva · Upādhi)", "Planned; no runtime/ executor or ledger", "plan", "Thin runtime/ package (watchfiles optional)", "~120 LOC"],
+      ["8", "Nidrā, Upamāna, Arthāpatti, Chala/Jāti, Dhī, Śravaṇa/Manana", "Omitted (scriptural completeness)", "skip", "Leave OUT of code — keep diagram-only", "0 LOC"]
+    ];
+
+    const STATUS_COLOR = {
+      implemented: "#22c55e",
+      partial: "#f59e0b",
+      unimplemented: "#f97316",
+      conflated: "#fb7185",
+      distinction: "#64748b",
+      planned: "#a855f7",
+      omitted: "#64748b"
+    };
+    const STATUS_LABEL = {
+      implemented: "Implemented",
+      partial: "Partial / Unwired",
+      unimplemented: "Unimplemented Link",
+      conflated: "Conflated / Misnamed",
+      distinction: "Scholarly Distinction",
+      planned: "Planned Extension",
+      omitted: "Scripture-Only (Omitted)"
+    };
+
+    const NODE_MAP = Object.fromEntries(NODES.map((n) => [n.id, n]));
+    const svg = document.getElementById("graph-svg");
+    const NS = "http://www.w3.org/2000/svg";
+    function el(tag, attrs = {}, text = "") {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    const defs = el("defs");
+    for (const [st, c] of Object.entries(STATUS_COLOR)) {
+      const m = el("marker", { id: `arr-${st}`, markerWidth: 7, markerHeight: 5.5, refX: 6.5, refY: 2.75, orient: "auto" });
+      m.appendChild(el("polygon", { points: "0 0, 7 2.75, 0 5.5", fill: c }));
+      defs.appendChild(m);
+    }
+    svg.appendChild(defs);
+
+    const schoolEls = {};
+    for (const s of SCHOOLS) {
+      const g = el("g", { class: "school-g", "data-school": s.id });
+      g.appendChild(el("rect", {
+        x: s.x, y: s.y, width: s.w, height: s.h, rx: 12,
+        fill: "var(--surface)", stroke: s.color, "stroke-width": 2, "stroke-opacity": 0.65
+      }));
+      g.appendChild(el("text", { x: s.x + 14, y: s.y + 21, fill: s.color, "font-size": 11.4, "font-weight": 800 }, s.title));
+      g.appendChild(el("text", { x: s.x + 14, y: s.y + 36, fill: "var(--muted)", "font-size": 9 }, s.sub));
+      svg.appendChild(g);
+      schoolEls[s.id] = g;
+    }
+
+    for (const c of CONTAINERS) {
+      const g = schoolEls[c.school];
+      g.appendChild(el("rect", {
+        x: c.x, y: c.y, width: c.w, height: c.h, rx: 8,
+        fill: "var(--card-deep)", "fill-opacity": 0.45,
+        stroke: "var(--border)", "stroke-width": 1.15, "stroke-dasharray": "4 3"
+      }));
+      g.appendChild(el("text", { x: c.x + 9, y: c.y + 14, fill: "var(--muted)", "font-size": 8.5, "font-weight": 700 }, c.label));
+    }
+
+    const nodeEls = {};
+    for (const n of NODES) {
+      const col = STATUS_COLOR[n.status];
+      const dash = n.status === "planned" ? "5 3" : (n.status === "conflated" ? "3 2" : (n.status === "omitted" ? "2 3" : "none"));
+      const isBoxParent = ["rastra", "puga", "sreni"].includes(n.id);
+      const g = el("g", { class: "node-g", role: "button", tabindex: 0, "data-id": n.id });
+      g.appendChild(el("rect", {
+        x: n.x, y: n.y, width: n.w, height: n.h, rx: 6,
+        fill: isBoxParent ? "var(--surface)" : "var(--card)",
+        "fill-opacity": isBoxParent ? 0.5 : 0.96,
+        stroke: col, "stroke-width": n.status === "conflated" ? 2 : 1.4,
+        "stroke-dasharray": dash
+      }));
+      if (isBoxParent) {
+        g.appendChild(el("text", { x: n.x + 8, y: n.y + 14, fill: "var(--text)", "font-size": 8.8, "font-weight": 700 }, n.label));
+      } else {
+        const ty = n.sub ? n.y + n.h / 2 - 2.5 : n.y + n.h / 2 + 3.2;
+        g.appendChild(el("text", { x: n.x + n.w / 2, y: ty, fill: "var(--text)", "font-size": n.w < 92 ? 8.5 : 9.1, "font-weight": 700, "text-anchor": "middle" }, n.label));
+        if (n.sub) {
+          g.appendChild(el("text", { x: n.x + n.w / 2, y: ty + 11.2, fill: "var(--muted)", "font-size": 7.2, "text-anchor": "middle" }, n.sub));
+        }
+      }
+      g.addEventListener("click", (e) => { e.stopPropagation(); selectNode(n.id); });
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectNode(n.id); } });
+      schoolEls[n.school].appendChild(g);
+      nodeEls[n.id] = g;
+    }
+
+    const edgeLayer = el("g", { id: "edge-layer" });
+    const edgeEls = [];
+    EDGES.forEach(([src, dst, kind, est, ref, note], idx) => {
+      const a = NODE_MAP[src], b = NODE_MAP[dst];
+      const ax = a.x + a.w / 2, ay = a.y + a.h / 2;
+      const bx = b.x + b.w / 2, by = b.y + b.h / 2;
+      const dx = bx - ax, dy = by - ay;
+      const dist = Math.hypot(dx, dy) || 1;
+      const bend = Math.min(72, Math.max(16, dist * (kind === "cycle" ? 0.24 : 0.14)));
+      const mx = (ax + bx) / 2 - (dy / dist) * bend;
+      const my = (ay + by) / 2 + (dx / dist) * bend;
+      const dash = est === "unimplemented" ? "5 3" : (est === "partial" ? "7 3" : (est === "conflated" ? "2.5 3.5" : (est === "distinction" ? "2 4" : "none")));
+      const p = el("path", {
+        d: `M ${ax} ${ay} Q ${mx} ${my} ${bx} ${by}`,
+        fill: "none",
+        stroke: STATUS_COLOR[est],
+        "stroke-width": est === "conflated" ? 2.1 : (kind === "veto" ? 1.85 : 1.35),
+        opacity: kind === "bridge" ? 0.56 : 0.72,
+        "stroke-dasharray": dash,
+        "marker-end": `url(#arr-${est})`,
+        class: "edge-p"
+      });
+      p.dataset.idx = String(idx);
+      p.dataset.src = src; p.dataset.dst = dst; p.dataset.kind = kind; p.dataset.est = est;
+      p.addEventListener("click", (e) => { e.stopPropagation(); selectEdge(idx); });
+      edgeLayer.appendChild(p);
+      edgeEls.push(p);
+    });
+    svg.appendChild(edgeLayer);
+
+    let selectedId = "mahavrata";
+    let selectedEdgeIdx = null;
+    let schoolFilter = "all";
+    let statFilter = "all";
+    let tableFilter = "all";
+    const estOn = { implemented: true, partial: true, unimplemented: true, conflated: true, distinction: false };
+    const ekindOn = { flow: true, cycle: true, veto: true, bridge: false };
+
+    function renderStats() {
+      const nc = (s) => NODES.filter((n) => n.status === s).length;
+      const ec = (s) => EDGES.filter((e) => e[3] === s).length;
+      document.getElementById("summary-stats").innerHTML = `
+        <div class="stat-card"><div class="stat-val" style="color:var(--accent)">${NODES.length}</div><div class="stat-lbl">Concepts (7 Schools, 21 Boxes)</div></div>
+        <div class="stat-card"><div class="stat-val">${EDGES.length}</div><div class="stat-lbl">Verified Scriptural Edges</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--ok)">${ec("implemented")}</div><div class="stat-lbl">Implemented Edges</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--warn)">${ec("partial")}</div><div class="stat-lbl">Partial / Unwired Edges</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--unimpl)">${ec("unimplemented")}</div><div class="stat-lbl">Unimplemented Scriptural Edges</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--bad)">${nc("conflated")} / ${ec("conflated")}</div><div class="stat-lbl">Conflated Nodes / Alerts</div></div>
+      `;
+    }
+
+    function renderEdgeTable() {
+      const rows = EDGES.filter((e) => tableFilter === "all" || e[3] === tableFilter);
+      document.getElementById("edge-table-count").textContent = `${rows.length} of ${EDGES.length}`;
+      document.getElementById("edge-tbody").innerHTML = rows.map(([s, d, k, est, ref, note]) => `
+        <tr>
+          <td><strong>${NODE_MAP[s].label}</strong> &rarr; <strong>${NODE_MAP[d].label}</strong></td>
+          <td><code>${k}</code></td>
+          <td><span class="tag ${est}">${STATUS_LABEL[est]}</span></td>
+          <td><strong>${ref}:</strong> ${note}</td>
+        </tr>`).join("");
+    }
+
+    function renderDecisionTable() {
+      const tagMap = { code: ["code", "Code Change"], doc: ["doc", "Doc / Rename"], plan: ["plan", "Step 4 Plan"], skip: ["skip", "Leave Out"] };
+      document.getElementById("decision-tbody").innerHTML = DECISIONS.map(([num, item, state, kind, rec, loc]) => {
+        const [cls, txt] = tagMap[kind];
+        return `<tr>
+          <td><strong>${num}</strong></td>
+          <td><strong>${item}</strong></td>
+          <td>${state}</td>
+          <td><span class="tag ${cls}">${txt}</span> ${rec}</td>
+          <td><code>${loc}</code></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function edgeVisible(e) {
+      return ekindOn[e[2]] && estOn[e[3]];
+    }
+
+    function applyVisualState() {
+      const related = new Set();
+      if (selectedEdgeIdx !== null) {
+        related.add(EDGES[selectedEdgeIdx][0]);
+        related.add(EDGES[selectedEdgeIdx][1]);
+      } else if (selectedId) {
+        related.add(selectedId);
+        for (const e of EDGES) {
+          if (edgeVisible(e) && (e[0] === selectedId || e[1] === selectedId)) { related.add(e[0]); related.add(e[1]); }
+        }
+      }
+      for (const s of SCHOOLS) {
+        schoolEls[s.id].classList.toggle("dim", schoolFilter !== "all" && schoolFilter !== s.id);
+      }
+      for (const n of NODES) {
+        const okSchool = schoolFilter === "all" || n.school === schoolFilter;
+        const okStat = statFilter === "all" || n.status === statFilter;
+        const okSel = (!selectedId && selectedEdgeIdx === null) || related.has(n.id);
+        nodeEls[n.id].classList.toggle("dim", !(okSchool && okStat && okSel));
+        nodeEls[n.id].querySelector("rect").setAttribute("stroke-width", n.id === selectedId ? "3" : (n.status === "conflated" ? "2" : "1.4"));
+      }
+      edgeEls.forEach((p, idx) => {
+        const e = EDGES[idx];
+        const on = edgeVisible(e);
+        p.classList.toggle("hidden", !on);
+        const hit = selectedEdgeIdx !== null ? idx === selectedEdgeIdx : (selectedId && (e[0] === selectedId || e[1] === selectedId));
+        p.classList.toggle("hi", Boolean(on && hit));
+        p.classList.toggle("dim", Boolean(on && (selectedId || selectedEdgeIdx !== null) && !hit));
+      });
+    }
+
+    function selectEdge(idx) {
+      selectedId = null;
+      selectedEdgeIdx = idx;
+      const [s, d, k, est, ref, note] = EDGES[idx];
+      document.getElementById("inspector").innerHTML = `
+        <span class="badge ${est}">${STATUS_LABEL[est]}</span>
+        <h2>${NODE_MAP[s].label} &rarr; ${NODE_MAP[d].label}</h2>
+        <p class="sub"><strong>Edge scope:</strong> ${k}</p>
+        <div class="kv"><div class="kv-label">Primary Scripture / Reference</div>${ref}</div>
+        <div class="kv"><div class="kv-label">Relationship &amp; Implementation Gap</div>${note}</div>
+        <div class="conn-list">
+          <button class="conn-btn" data-jump="${s}">Inspect source: <strong>${NODE_MAP[s].label}</strong></button>
+          <button class="conn-btn" data-jump="${d}">Inspect target: <strong>${NODE_MAP[d].label}</strong></button>
+        </div>
+      `;
+      document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => selectNode(b.dataset.jump)));
+      applyVisualState();
+    }
+
+    function selectNode(id) {
+      selectedEdgeIdx = null;
+      selectedId = id;
+      const n = NODE_MAP[id];
+      const inc = EDGES.filter((e) => e[1] === id);
+      const out = EDGES.filter((e) => e[0] === id);
+      const mkList = (list, isIn) => list.length
+        ? list.map(([s, d, k, est, ref, note]) => {
+            const o = isIn ? s : d;
+            return `<button class="conn-btn" data-jump="${o}"><strong style="color:${STATUS_COLOR[est]}">${isIn ? "←" : "→"} ${NODE_MAP[o].label}</strong> <span class="tag ${est}">${est}</span><br><span style="color:var(--muted)">${ref}: ${note}</span></button>`;
+          }).join("")
+        : `<span style="color:var(--muted);font-size:0.76rem">None</span>`;
+      document.getElementById("inspector").innerHTML = `
+        <span class="badge ${n.status}">${STATUS_LABEL[n.status]}</span>
+        <h2>${n.label}</h2>
+        <p class="sub"><strong>Parent:</strong> ${n.parent} &middot; <strong>School:</strong> ${n.school}</p>
+        <div class="kv"><div class="kv-label">Primary Scripture</div>${n.src}</div>
+        <div class="kv"><div class="kv-label">Code Status / Location</div><code>${n.code}</code></div>
+        <div class="kv"><div class="kv-label">Classical Meaning &amp; Honest Gap</div>${n.desc}</div>
+        <div class="kv decision"><div class="kv-label">Decision Item</div>${n.decide}</div>
+        <div class="kv"><div class="kv-label">Incoming (${inc.length})</div><div class="conn-list">${mkList(inc, true)}</div></div>
+        <div class="kv"><div class="kv-label">Outgoing (${out.length})</div><div class="conn-list">${mkList(out, false)}</div></div>
+      `;
+      document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => selectNode(b.dataset.jump)));
+      applyVisualState();
+    }
+
+    document.querySelectorAll("#school-filters .pill").forEach((b) => b.addEventListener("click", () => {
+      schoolFilter = b.dataset.school;
+      document.querySelectorAll("#school-filters .pill").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      selectedId = null; selectedEdgeIdx = null;
+      applyVisualState();
+    }));
+    document.querySelectorAll("#status-filters .pill").forEach((b) => b.addEventListener("click", () => {
+      statFilter = b.dataset.stat;
+      document.querySelectorAll("#status-filters .pill").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      selectedId = null; selectedEdgeIdx = null;
+      applyVisualState();
+    }));
+    document.querySelectorAll("#edge-status-toggles .pill").forEach((b) => b.addEventListener("click", () => {
+      const s = b.dataset.est;
+      estOn[s] = !estOn[s];
+      b.setAttribute("aria-pressed", String(estOn[s]));
+      applyVisualState();
+    }));
+    document.querySelectorAll("#edge-kind-toggles .pill[data-ekind]").forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.ekind;
+      ekindOn[k] = !ekindOn[k];
+      b.setAttribute("aria-pressed", String(ekindOn[k]));
+      applyVisualState();
+    }));
+    document.querySelectorAll("#table-filters .pill").forEach((b) => b.addEventListener("click", () => {
+      tableFilter = b.dataset.tfilt;
+      document.querySelectorAll("#table-filters .pill").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      renderEdgeTable();
+    }));
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      schoolFilter = "all"; statFilter = "all"; tableFilter = "all";
+      Object.assign(estOn, { implemented: true, partial: true, unimplemented: true, conflated: true, distinction: false });
+      Object.assign(ekindOn, { flow: true, cycle: true, veto: true, bridge: false });
+      document.querySelectorAll("#school-filters .pill").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.school === "all")));
+      document.querySelectorAll("#status-filters .pill").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.stat === "all")));
+      document.querySelectorAll("#edge-status-toggles .pill").forEach((x) => x.setAttribute("aria-pressed", String(estOn[x.dataset.est])));
+      document.querySelectorAll("#edge-kind-toggles .pill[data-ekind]").forEach((x) => x.setAttribute("aria-pressed", String(ekindOn[x.dataset.ekind])));
+      document.querySelectorAll("#table-filters .pill").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tfilt === "all")));
+      renderEdgeTable();
+      selectNode("mahavrata");
+    });
+
+    svg.addEventListener("click", () => { selectedId = null; selectedEdgeIdx = null; applyVisualState(); });
+
+    renderStats();
+    renderEdgeTable();
+    renderDecisionTable();
+    selectNode("mahavrata");
+  </script>
+</body>
+</html>

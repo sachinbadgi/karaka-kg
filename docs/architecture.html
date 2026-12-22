@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>karaka-kg — Dual-Graph, SVTS, EoG &amp; Implementation Status</title>
+  <title>karaka-kg — Unified Core Architecture (KG + SVTS Core + Factory), Vision-to-Reality &amp; ArchUnit</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -114,13 +114,125 @@
       border-radius: 0 8px 8px 0;
       font-size: 0.9rem;
     }
+    .vtr-gold { --vtr-gold: #f59e0b; --vtr-purp: #a855f7; --vtr-rose: #fb7185; }
+    @media (prefers-color-scheme: light) {
+      .vtr-gold { --vtr-gold: #b45309; --vtr-purp: #7e22ce; --vtr-rose: #be123c; }
+    }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .guild-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    @media (max-width: 860px) {
+      .stage-grid, .guild-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .stage-btn {
+      text-align: left;
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      cursor: pointer;
+    }
+    .stage-btn:hover { border-color: var(--stage-color, var(--accent)); }
+    .stage-btn[aria-selected="true"] {
+      border-color: var(--stage-color, var(--accent));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--stage-color, var(--accent)) 22%, transparent);
+    }
+    .stage-num {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--stage-color, var(--accent));
+    }
+    .stage-name { font-size: 1rem; font-weight: 700; margin: 0.15rem 0; }
+    .stage-sub { font-size: 0.78rem; color: var(--muted); }
+    .detail-panel {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+    }
+    @media (max-width: 820px) { .detail-panel { grid-template-columns: 1fr; } }
+    .sanskrit { font-size: 1.1rem; line-height: 1.7; color: var(--todo); margin: 0.35rem 0; font-weight: 600; }
+    .iast { font-style: italic; font-size: 0.84rem; color: var(--muted); margin: 0 0 0.45rem; }
+    .meta-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+      margin-bottom: 0.65rem;
+    }
+    .meta-box:last-child { margin-bottom: 0; }
+    .meta-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.2rem;
+    }
+    .guild-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--c, var(--accent));
+      border-radius: 10px;
+      padding: 0.9rem 0.95rem;
+    }
+    .guild-card h3 { margin: 0 0 0.2rem; font-size: 0.98rem; }
+    .guild-card .tag { font-size: 0.75rem; font-weight: 700; color: var(--c, var(--accent)); margin-bottom: 0.45rem; display: block; }
+    .guild-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    .guild-card .map {
+      margin-top: 0.6rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+    .vtr-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
+    .vtr-jump {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.45rem;
+    }
+    .vtr-jump a {
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 0.18rem 0.65rem;
+    }
+    .vtr-jump a:hover { border-color: var(--accent); }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>karaka-kg — Component Architecture, Status &amp; ArchUnit Governance</h1>
-      <p>Dual-Graph (G_macro / G_micro) &middot; SVTS &middot; EoG &middot; Downstream <code>symphony-svts</code> Bridge &middot; 11/11 Components Coded &amp; Tested</p>
+      <h1>karaka-kg &mdash; Unified Core Architecture, Vision-to-Reality Blueprint &amp; ArchUnit Governance</h1>
+      <p>Dual-Graph (G_macro / G_micro) &middot; <code>svts_core</code> &middot; SVTS Bridge v2 &middot; <code>factory</code> &middot; EoG &middot; 15/15 Core Modules Coded &amp; Tested (<code>graph-harness</code> untouched as Extension)</p>
+      <div class="vtr-jump" aria-label="Section shortcuts">
+        <a href="#three-repo-stack">0b. Unified Core + Extensions</a>
+        <a href="#karaka-kg-topology">1. karaka-kg DAG</a>
+        <a href="#component-status">2. Status (15)</a>
+        <a href="#archunit-rules">3. ArchUnit &amp; LOC</a>
+        <a href="#vision-to-reality">6. Vision &rarr; Reality Explorer</a>
+        <a href="#master-unified-map">10. Master Unified Map</a>
+        <a href="#autonomous-agent-gaps">11. Local Agent Gaps</a>
+      </div>
     </div>
     <div class="legend">
       <span class="badge ok">&#10003; Coded &amp; Tested (Green)</span>
@@ -150,8 +262,103 @@
       with <strong><code>G_micro</code></strong> (instance-level KG in <code>GraphStore</code> + <code>MicroGraphReader</code> &mdash; analogous to <code>G_how</code>). Every edge in <code>G_micro</code> must conform to <code>G_macro</code> and pass Gates G1&ndash;G6 + Citation Bridge I1&ndash;I5.
     </div>
 
-    <section>
-      <h2>1. Detailed Component Topology &amp; Implementation Status</h2>
+    <section id="three-repo-stack">
+      <h2>0b. Unified Core Topology (<code>karaka-kg</code> Core + External <code>graph-harness</code> Extensions)</h2>
+      <p class="subtitle"><strong>Consolidated Core (<code>karaka-kg</code>, <code>2,390 / 2,650 LOC</code>):</strong> neuro-symbolic repo combining deterministic kernel (<code>schema/</code>, <code>validator/</code>, <code>store/</code>, <code>svts_core/</code>, <code>svts/</code>), deterministic orchestration rules (<code>factory/</code>, <code>orchestrator/</code>), and isolated LLM edges (<code>mapper/</code>, <code>eog/</code>). <strong><code>graph-harness</code></strong> stays untouched as an external extension repo (Playwright, <code>tree-sitter</code>, BIAN/FIBO domain packs).</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 1020 330" role="img" aria-label="Unified karaka-kg core topology with external graph-harness extensions">
+          <defs>
+            <marker id="tr-ok" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#38bdf8" />
+            </marker>
+            <marker id="tr-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#22c55e" />
+            </marker>
+            <marker id="tr-warn" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b" />
+            </marker>
+          </defs>
+
+          <!-- Integrated factory inside karaka-kg -->
+          <rect x="20" y="18" width="315" height="225" rx="10" fill="rgb(168 85 247 / 0.06)" stroke="#22c55e" stroke-width="2" />
+          <text x="36" y="40" fill="#22c55e" font-size="11.5" font-weight="700">&#10003; karaka_kg.factory (270 / 300 LOC)</text>
+          <text x="36" y="56" fill="#94a3b8" font-size="9.5">Zero-LLM orchestration + plugin contracts</text>
+
+          <rect x="34" y="68" width="287" height="36" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="1.6" />
+          <text x="46" y="84" fill="#f8fafc" font-size="10.5" font-weight="700">L3b&#8320;: council.py (74 / 120) — Mantri-pariṣad</text>
+          <text x="46" y="98" fill="#cbd5e1" font-size="9">MAX_WORKERS=4 · DAG · dominators · dirty_slice</text>
+
+          <rect x="34" y="112" width="139" height="48" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="1.6" />
+          <text x="44" y="128" fill="#38bdf8" font-size="10" font-weight="700">L2a: context_gate.py</text>
+          <text x="44" y="142" fill="#cbd5e1" font-size="8.8">47 / 80 · Steiner slice</text>
+          <text x="44" y="154" fill="#cbd5e1" font-size="8.8">rāja-nivedana Escalation</text>
+
+          <rect x="182" y="112" width="139" height="48" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="1.6" />
+          <text x="192" y="128" fill="#22c55e" font-size="10" font-weight="700">L2b: witness.py</text>
+          <text x="192" y="142" fill="#cbd5e1" font-size="8.8">24 / 70 · spec_lint</text>
+          <text x="192" y="154" fill="#cbd5e1" font-size="8.8">Ignores worker prose</text>
+
+          <rect x="34" y="170" width="287" height="36" rx="6" fill="#1e293b" stroke="#a855f7" stroke-width="1.6" />
+          <text x="46" y="186" fill="#f8fafc" font-size="10.5" font-weight="700">L1: charter.py (39 / 80 LOC)</text>
+          <text x="46" y="200" fill="#cbd5e1" font-size="9">PanchangaCharter · AnubandhaManifest · WorkerSpec</text>
+
+          <text x="36" y="228" fill="#f59e0b" font-size="9" font-weight="700">&#9888; Gap: run_council_wave() skips build_worker_context()</text>
+
+          <!-- Core KG + svts_core -->
+          <rect x="365" y="18" width="320" height="225" rx="10" fill="rgb(56 189 248 / 0.06)" stroke="#22c55e" stroke-width="2" />
+          <text x="381" y="40" fill="#22c55e" font-size="11.5" font-weight="700">&#10003; karaka_kg Core + svts_core (Standalone)</text>
+          <text x="381" y="56" fill="#94a3b8" font-size="9.5">Deps: networkx + pydantic + PyYAML only</text>
+
+          <rect x="380" y="68" width="290" height="52" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="1.6" />
+          <text x="392" y="85" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; svts_core/ (776 / 850 LOC — Zero Playwright)</text>
+          <text x="392" y="99" fill="#cbd5e1" font-size="9">graph · schema · solver · dual_graph · spec_lint</text>
+          <text x="392" y="112" fill="#cbd5e1" font-size="9">Single source of truth (zero dupes · nx.pagerank)</text>
+
+          <rect x="380" y="128" width="290" height="46" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="1.6" />
+          <text x="392" y="145" fill="#f8fafc" font-size="10.5" font-weight="700">svts/ (282 / 350) + store/ (216 / 250)</text>
+          <text x="392" y="160" fill="#cbd5e1" font-size="9">G_macro/G_micro · bridge_runner · spec_emitter</text>
+
+          <rect x="380" y="182" width="290" height="46" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.6" />
+          <text x="392" y="199" fill="#f8fafc" font-size="10.5" font-weight="700">L3a LLM Edges + validator/ (G1–G6, I1–I5)</text>
+          <text x="392" y="214" fill="#cbd5e1" font-size="9">mapper/ (90/250) · eog/ (37/350) · orchestrator/ (241)</text>
+
+          <!-- External graph-harness extension repo -->
+          <rect x="715" y="18" width="285" height="225" rx="10" fill="rgb(148 163 184 / 0.05)" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" />
+          <text x="731" y="40" fill="#cbd5e1" font-size="11.5" font-weight="700">External: graph-harness (Untouched)</text>
+          <text x="731" y="56" fill="#94a3b8" font-size="9.5">Optional runtime &amp; domain extensions</text>
+
+          <rect x="730" y="68" width="255" height="48" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="1.4" />
+          <text x="742" y="85" fill="#f8fafc" font-size="10.5" font-weight="700">Playwright &amp; Pytest Plugin</text>
+          <text x="742" y="100" fill="#cbd5e1" font-size="9">codegen.py · behavior.py · pytest11</text>
+          <text x="742" y="111" fill="#cbd5e1" font-size="9">RED &rarr; GREEN oracle &amp; CodeHow drift</text>
+
+          <rect x="730" y="124" width="255" height="48" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="1.4" />
+          <text x="742" y="141" fill="#f8fafc" font-size="10.5" font-weight="700">Reverse Engineering</text>
+          <text x="742" y="156" fill="#cbd5e1" font-size="9">tree-sitter + 4 language grammars</text>
+          <text x="742" y="167" fill="#cbd5e1" font-size="9">Temporal epoch slicing extension</text>
+
+          <rect x="730" y="180" width="255" height="48" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="1.4" />
+          <text x="742" y="197" fill="#f8fafc" font-size="10.5" font-weight="700">Domain Packs &amp; Sample Apps</text>
+          <text x="742" y="212" fill="#cbd5e1" font-size="9">BIAN / FIBO / ACTUS / CDM / Basel</text>
+          <text x="742" y="223" fill="#cbd5e1" font-size="9">lending_app · shopping_app · property</text>
+
+          <!-- Internal core & extension arrows -->
+          <line x1="321" y1="86" x2="378" y2="86" stroke="#22c55e" stroke-width="2" marker-end="url(#tr-green)" />
+          <line x1="173" y1="150" x2="378" y2="150" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#tr-ok)" />
+          <line x1="252" y1="112" x2="378" y2="100" stroke="#22c55e" stroke-width="1.5" marker-end="url(#tr-green)" />
+          <line x1="670" y1="150" x2="728" y2="150" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#tr-ok)" />
+
+          <!-- Bottom planned deterministic context seam -->
+          <rect x="20" y="258" width="980" height="58" rx="9" fill="rgb(245 158 11 / 0.1)" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 4" />
+          <text x="40" y="280" fill="#f59e0b" font-size="11" font-weight="700">PLANNED DETERMINISTIC CONTEXT BOUNDARY (NEXT STEP &mdash; REPLACES HEAVY FWEM SIDECAR)</text>
+          <text x="40" y="299" fill="#cbd5e1" font-size="9.6">Stateless wave boundary: <tspan font-weight="700" fill="#f8fafc">ContextBundle IN</tspan> (Charter + Bādha vetoes + Steiner slice + SHA-256 + priority budget) &rarr; Leaf LLM Worker &rarr; <tspan font-weight="700" fill="#f8fafc">WorkerReceipt OUT (TODO)</tspan> (touched paths + artifact hashes + WitnessVerdict + Escalations). Drop raw chat trace between waves.</text>
+          <line x1="103" y1="160" x2="103" y2="256" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#tr-warn)" />
+        </svg>
+      </div>
+    </section>
+
+    <section id="karaka-kg-topology">
+      <h2>1. Detailed Component Topology &amp; Implementation Status (<code>karaka-kg</code>)</h2>
       <p class="subtitle">Solid green boxes = coded &amp; unit-tested. Dashed amber boxes = TODO from Docs 1–3. Solid blue arrows = allowed imports; dashed red arrows = blocked by <code>pytest-archon</code>.</p>
       <div class="diagram-wrap">
         <svg viewBox="0 0 1020 560" role="img" aria-label="Color-coded Component Architecture Diagram for karaka-kg">
@@ -208,10 +415,10 @@
           <!-- svts (DONE) -->
           <rect x="364" y="220" width="290" height="116" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
           <text x="378" y="241" fill="#f8fafc" font-size="12.5" font-weight="700">karaka_kg.svts (2c · &lt; 350 LOC)</text>
-          <text x="378" y="260" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: svts/generator.py &amp; spec_emitter.py</text>
-          <text x="378" y="278" fill="#cbd5e1" font-size="10.5">G_macro: MacroGraphOracle (YAML)</text>
-          <text x="378" y="295" fill="#cbd5e1" font-size="10.5">G_micro: MicroGraphReader · SVTSGenerator</text>
-          <text x="378" y="312" fill="#cbd5e1" font-size="10.5">Bridge: emit_svts_specs &rarr; symphony-svts</text>
+          <text x="378" y="260" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: generator · spec_emitter</text>
+          <text x="378" y="277" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE: bridge_runner · contracts</text>
+          <text x="378" y="295" fill="#cbd5e1" font-size="10">G_macro/G_micro · HarnessRegistry</text>
+          <text x="378" y="312" fill="#cbd5e1" font-size="10">what/how/when.yaml &rarr; symphony-svts</text>
 
           <!-- store (MIXED: graph_engine DONE, graph_store TODO) -->
           <rect x="684" y="220" width="290" height="116" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
@@ -706,7 +913,7 @@
 
     <section>
       <h2>1h. Multi-Hat <code>Pātra</code> (<em>Adhikāra / Puruṣārtha</em>) &amp; Tri-Kāla + Chatur-Yuga Engine (Implemented)</h2>
-      <p class="subtitle">Layer 1 axioms in <code>models.py</code> &amp; <code>kala.py</code> with <strong>zero hardcoded weights</strong> &mdash; all Yuga values derive from <em>Manusmṛti</em> 1.81&ndash;86 (<code>4</code> Dharma pādas).</p>
+      <p class="subtitle">Layer 1 axioms in <code>models.py</code> &amp; <code>kala.py</code> &mdash; Yuga pāda ratios derive from <em>Manusmṛti</em> 1.81&ndash;86 (<code>4</code> Dharma pādas; friction/depth/mental weights are derived modeling heuristics). <code>PURUSARTHA_WEIGHT</code> ranks <code>MOKSA (2.0) &gt; DHARMA (1.5) &gt; ARTHA (1.0) &gt; KAMA (0.75)</code>, and <code>SADHARANA</code>/<code>DHARMA</code>/<code>MOKSA</code> vetoes act as strict <strong><code>dharma_blocked</code> constraint gates</strong> that high-volume <code>ARTHA</code>/<code>KAMA</code> cannot outvote.</p>
       <table>
         <thead>
           <tr><th>Yuga (<em>Nityaga</em>)</th><th>Dharma Pādas</th><th>Friction (<code>4/padas</code>)</th><th>Min Witness Depth</th><th>Smṛti Authority &amp; Dominant Vikāra</th></tr>
@@ -725,11 +932,11 @@
       </p>
     </section>
 
-    <section>
-      <h2>2. Component Implementation Status (Docs 1–3)</h2>
+    <section id="component-status">
+      <h2>2. Component Implementation Status (Unified <code>karaka-kg</code> Core)</h2>
       <div class="pill-row">
-        <button class="filter-btn status-btn" type="button" data-status="all" aria-pressed="true">All Components (11)</button>
-        <button class="filter-btn status-btn" type="button" data-status="done" aria-pressed="false">&#10003; Coded &amp; Tested (11)</button>
+        <button class="filter-btn status-btn" type="button" data-status="all" aria-pressed="true">All Components (15)</button>
+        <button class="filter-btn status-btn" type="button" data-status="done" aria-pressed="false">&#10003; Coded &amp; Tested (15)</button>
         <button class="filter-btn status-btn" type="button" data-status="todo" aria-pressed="false">&#9711; TODO (0)</button>
       </div>
       <table>
@@ -769,7 +976,19 @@
           <tr data-status="done">
             <td><code>svts/spec_emitter.py</code></td>
             <td>Layer 2c</td>
-            <td>Downstream bridge: projects verified <code>G_micro</code> facts into <code>what.yaml</code> / <code>how.yaml</code> for <code>symphony-svts</code>.</td>
+            <td>Downstream bridge: projects verified <code>G_micro</code> facts into <code>what.yaml</code> / <code>how.yaml</code> / <code>when.yaml</code> for <code>symphony-svts</code>.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
+          </tr>
+          <tr data-status="done">
+            <td><code>svts/bridge_runner.py</code></td>
+            <td>Layer 2c</td>
+            <td>Bridge v2 deterministic runner: Problem Brief &rarr; <code>G_micro</code> &rarr; coverage/Pratipakṣa audit &rarr; <code>what/how/when.yaml</code>.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
+          </tr>
+          <tr data-status="done">
+            <td><code>factory/contracts.py</code></td>
+            <td>Layer 3b&#8320;</td>
+            <td>Dynamic black-box plugin contracts (<code>VisionProvider</code>, <code>EventSensor</code>, <code>CodeBuilder</code>, <code>DriftWitness</code>, <code>HarnessRegistry</code>, <code>run_dynamic_pipeline</code>) &mdash; moved out of <code>svts/</code>.</td>
             <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
           <tr data-status="done">
@@ -803,6 +1022,18 @@
             <td><span class="badge ok">Coded &amp; Tested</span></td>
           </tr>
           <tr data-status="done">
+            <td><code>svts_core/</code></td>
+            <td>Layer 2c&#8320;</td>
+            <td>Vendored pure SVTS core engine (<code>graph</code>, <code>schema</code>, <code>solver</code>, <code>dual_graph</code>, <code>spec_lint</code>) &mdash; zero Playwright, <code>tree-sitter</code>, or <code>pytest</code> deps.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
+          </tr>
+          <tr data-status="done">
+            <td><code>factory/</code></td>
+            <td>Layer 3b&#8320;</td>
+            <td>Integrated orchestration layer (<code>charter</code>, <code>context_gate</code>, <code>witness</code>, <code>council</code>) &mdash; zero LLM/HTTP and zero <code>symphony_svts</code> dependency.</td>
+            <td><span class="badge ok">Coded &amp; Tested</span></td>
+          </tr>
+          <tr data-status="done">
             <td><code>orchestrator/pipeline.py</code> + <code>schemas/</code></td>
             <td>Layer 3b</td>
             <td><code>KarakaPipelineOrchestrator</code> + <code>schemas/karaka_macro_v1.yaml</code>.</td>
@@ -812,8 +1043,8 @@
       </table>
     </section>
 
-    <section>
-      <h2>3. ArchUnit Rules &amp; LOC Budgets (<code>tests/test_architecture.py</code> — 9/9 Passing)</h2>
+    <section id="archunit-rules">
+      <h2>3. ArchUnit Rules &amp; LOC Budgets (<code>tests/test_architecture.py</code> — 11 Rules)</h2>
       <div class="pill-row">
         <button class="filter-btn rule-btn" type="button" data-filter="all" aria-pressed="true">All Rules (9)</button>
         <button class="filter-btn rule-btn" type="button" data-filter="dag" aria-pressed="false">DAG Isolation</button>
@@ -866,11 +1097,23 @@
             <td><code>EoGRewardCalculator</code> &amp; RL rollout cannot import <code>store</code> directly; commits go through <code>orchestrator</code>.</td>
             <td>&lt; 350 LOC</td>
           </tr>
+          <tr data-kind="dag purity">
+            <td><code>test_layer2_svts_core_purity_and_isolation</code></td>
+            <td><code>karaka_kg.svts_core</code></td>
+            <td>Pure deterministic core: zero <code>symphony_svts</code>, <code>playwright</code>, <code>tree_sitter</code>, <code>pytest</code>, LLM/HTTP libs, or upper layers.</td>
+            <td>776 / &lt; 850 LOC</td>
+          </tr>
+          <tr data-kind="dag purity">
+            <td><code>test_layer3_factory_isolation_and_purity</code></td>
+            <td><code>karaka_kg.factory</code></td>
+            <td>Zero LLM/HTTP/<code>symphony_svts</code>/<code>mapper</code>; <code>charter</code> pure; <code>context_gate</code> &amp; <code>witness</code> isolated; zero reimplemented graph algorithms.</td>
+            <td>270 / &lt; 300 LOC</td>
+          </tr>
           <tr data-kind="budget">
             <td><code>test_lean_glue_code_budget</code></td>
             <td><code>src/karaka_kg/</code></td>
-            <td>Per-layer non-comment LOC caps + total cap (<code>orchestrator</code> &lt; 250 LOC).</td>
-            <td>&lt; 2,000 Total LOC</td>
+            <td>Per-layer non-comment LOC caps + per-module <code>factory/</code> caps + unified total cap.</td>
+            <td>2,390 / &lt; 2,650 Total LOC</td>
           </tr>
         </tbody>
       </table>
@@ -879,7 +1122,7 @@
     <section class="grid-2">
       <div>
         <h2>4. Banned LLM / HTTP Libraries in Deterministic Layers</h2>
-        <p class="subtitle">Blocked by <code>BANNED_LLM_LIBS</code> in <code>schema/</code>, <code>validator/</code>, <code>store/</code>, and <code>svts/</code>:</p>
+        <p class="subtitle">Blocked by <code>BANNED_LLM_LIBS</code> in <code>schema/</code>, <code>validator/</code>, <code>store/</code>, and <code>svts/</code> (and across all of <code>karaka-factory/src/</code>):</p>
         <p>
           <code>openai</code> <code>anthropic</code> <code>google.genai</code> <code>litellm</code> <code>httpx</code> <code>requests</code>
         </p>
@@ -887,8 +1130,514 @@
       <div>
         <h2>5. Verification Command</h2>
         <p class="subtitle">Run before every commit (also enforced in <code>.github/workflows/ci.yml</code>):</p>
-        <p><code>pytest -q</code> &mdash; currently <strong>95+ non-ArchUnit tests passing</strong> (plus 9 ArchUnit/LOC tests enforced in CI with <code>pytest-archon</code>; <code>MemoryTier</code> now enforces all 6 tiers).</p>
+        <p><code>pytest -q --ignore=tests/test_architecture.py</code> &mdash; <strong>114 passed</strong> (including integrated <code>svts_core</code> and <code>factory</code> tests; 11 ArchUnit/LOC tests enforced in CI with <code>pytest-archon</code> and verified locally via AST + LOC checks).</p>
       </div>
+    </section>
+
+    <section id="vision-to-reality" class="vtr-gold">
+      <div class="notice" style="border-left-color: #f59e0b; margin-bottom: 1rem;">
+        <strong>From Vision to Reality (Ṛgveda 1.164.45):</strong>
+        <em>&ldquo;Three levels stay hidden inside; humans only speak the fourth.&rdquo;</em>
+        Most AI coding fails because it jumps straight from a prompt to <strong>Stage 4 (Code)</strong>.
+        This unified 3-repo blueprint forces every wave through <strong>all three hidden stages first</strong>:
+        <strong>Vision (Parā) &rarr; Seeing the Whole (Paśyantī) &rarr; Structured Spec (Madhyamā) &rarr; Concrete Execution (Vaikharī)</strong>.
+      </div>
+      <h2>6. Interactive Vision-to-Reality Explorer (3-Repo Mapping)</h2>
+      <p class="subtitle">Select a stage to see its plain-English meaning, verified Sanskrit verse, exact mapping across <code>karaka-factory</code>, <code>karaka-kg</code> (Bridge v2), and <code>graph-harness</code>, and a BIAN + FIBO banking example.</p>
+      <div class="stage-grid" role="tablist" aria-label="Four stages from vision to reality">
+        <button class="stage-btn" role="tab" aria-selected="true" data-stage="0" style="--stage-color: #a855f7;">
+          <div class="stage-num">Stage 1 &middot; Hidden</div>
+          <div class="stage-name">Parā &middot; Kāma</div>
+          <div class="stage-sub">karaka-factory Charter</div>
+        </button>
+        <button class="stage-btn" role="tab" aria-selected="false" data-stage="1" style="--stage-color: #38bdf8;">
+          <div class="stage-num">Stage 2 &middot; Hidden</div>
+          <div class="stage-name">Paśyantī &middot; Īkṣaṇa</div>
+          <div class="stage-sub">karaka-kg + ContextGate</div>
+        </button>
+        <button class="stage-btn" role="tab" aria-selected="false" data-stage="2" style="--stage-color: #f59e0b;">
+          <div class="stage-num">Stage 3 &middot; Hidden</div>
+          <div class="stage-name">Madhyamā &middot; Kratu</div>
+          <div class="stage-sub">Bridge v2 + graph-harness</div>
+        </button>
+        <button class="stage-btn" role="tab" aria-selected="false" data-stage="3" style="--stage-color: #22c55e;">
+          <div class="stage-num">Stage 4 &middot; Visible</div>
+          <div class="stage-name">Vaikharī &middot; Karma</div>
+          <div class="stage-sub">Leaf Workers + Witness</div>
+        </button>
+      </div>
+      <div class="detail-panel" id="stage-detail" role="tabpanel"></div>
+    </section>
+
+    <section>
+      <h2>7. Four Classical Frameworks &mdash; One Unified 3-Repo Pipeline</h2>
+      <p class="subtitle">Four independent Sanskrit traditions aligned directly onto <code>karaka-factory</code> + <code>karaka-kg</code> (Bridge v2) + <code>graph-harness</code>.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 980 315" role="img" aria-label="Four aligned Sanskrit pipelines mapped to karaka-factory, karaka-kg, and graph-harness">
+          <defs>
+            <marker id="vtr-arr" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#94a3b8" />
+            </marker>
+          </defs>
+          <text x="20" y="26" fill="#94a3b8" font-size="11" font-weight="700">TRADITION</text>
+          <text x="275" y="26" fill="#a855f7" font-size="11" font-weight="700" text-anchor="middle">1. SEED / CHARTER</text>
+          <text x="480" y="26" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">2. WHOLE UNDERSTANDING</text>
+          <text x="685" y="26" fill="#f59e0b" font-size="11" font-weight="700" text-anchor="middle">3. STRUCTURED DESIGN</text>
+          <text x="890" y="26" fill="#22c55e" font-size="11" font-weight="700" text-anchor="middle">4. MANIFEST REALITY</text>
+          <rect x="180" y="36" width="600" height="260" rx="12" fill="rgb(148 163 184 / 0.05)" stroke="#475569" stroke-dasharray="5 4" />
+          <text x="480" y="288" fill="#94a3b8" font-size="10.5" font-weight="700" text-anchor="middle">GUHĀ TRĪṆI NIHITĀ &mdash; THE 3 &ldquo;HIDDEN&rdquo; STAGES (ENFORCED BEFORE LEAF LLM CODE)</text>
+
+          <text x="20" y="79" fill="#f8fafc" font-size="12" font-weight="700">Vedas &amp; Upaniṣads</text>
+          <text x="20" y="95" fill="#94a3b8" font-size="9.5">Bṛh. 4.4.5 &middot; RV 10.129.4</text>
+          <rect x="190" y="54" width="170" height="48" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.8" />
+          <text x="275" y="75" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Kāma</text>
+          <text x="275" y="91" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Desire / Primal Seed</text>
+          <line x1="362" y1="78" x2="392" y2="78" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="395" y="54" width="170" height="48" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="480" y="75" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Īkṣaṇa</text>
+          <text x="480" y="91" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Intentional Seeing</text>
+          <line x1="567" y1="78" x2="597" y2="78" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="600" y="54" width="170" height="48" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8" />
+          <text x="685" y="75" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Kratu</text>
+          <text x="685" y="91" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Resolve / Commitment</text>
+          <line x1="772" y1="78" x2="802" y2="78" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="805" y="54" width="170" height="48" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8" />
+          <text x="890" y="75" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Karma &rarr; Phala</text>
+          <text x="890" y="91" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Action &rarr; Realized Fruit</text>
+
+          <text x="20" y="139" fill="#f8fafc" font-size="12" font-weight="700">Bhartṛhari's Vāk</text>
+          <text x="20" y="155" fill="#94a3b8" font-size="9.5">RV 1.164.45 &middot; Vākyapadīya</text>
+          <rect x="190" y="114" width="170" height="48" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.8" />
+          <text x="275" y="135" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Parā</text>
+          <text x="275" y="151" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Silent Potential</text>
+          <line x1="362" y1="138" x2="392" y2="138" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="395" y="114" width="170" height="48" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="480" y="135" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Paśyantī</text>
+          <text x="480" y="151" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Holistic Flash (Sphoṭa)</text>
+          <line x1="567" y1="138" x2="597" y2="138" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="600" y="114" width="170" height="48" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8" />
+          <text x="685" y="135" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Madhyamā</text>
+          <text x="685" y="151" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Internal Syntax &amp; Logic</text>
+          <line x1="772" y1="138" x2="802" y2="138" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="805" y="114" width="170" height="48" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8" />
+          <text x="890" y="135" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Vaikharī</text>
+          <text x="890" y="151" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Uttered / Built Form</text>
+
+          <text x="20" y="199" fill="#f8fafc" font-size="12" font-weight="700">Śilpa Śāstra Guild</text>
+          <text x="20" y="215" fill="#94a3b8" font-size="9.5">Mānasāra &middot; Mayamata</text>
+          <rect x="190" y="174" width="170" height="48" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.8" />
+          <text x="275" y="195" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Sthapati</text>
+          <text x="275" y="211" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Master Architect</text>
+          <line x1="362" y1="198" x2="392" y2="198" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="395" y="174" width="170" height="48" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="480" y="195" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Sūtragrāhin</text>
+          <text x="480" y="211" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Cord-Holder / Surveyor</text>
+          <line x1="567" y1="198" x2="597" y2="198" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="600" y="174" width="170" height="48" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8" />
+          <text x="685" y="195" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Vardhakī</text>
+          <text x="685" y="211" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Assembler / Joiner</text>
+          <line x1="772" y1="198" x2="802" y2="198" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="805" y="174" width="170" height="48" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.8" />
+          <text x="890" y="195" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Takṣaka</text>
+          <text x="890" y="211" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Carver / Cutter</text>
+
+          <text x="20" y="254" fill="#f8fafc" font-size="12" font-weight="700">Your 3-Repo Stack</text>
+          <text x="20" y="270" fill="#94a3b8" font-size="9.5">factory + kg + harness</text>
+          <rect x="190" y="229" width="170" height="48" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+          <text x="275" y="250" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">karaka-factory</text>
+          <text x="275" y="266" fill="#cbd5e1" font-size="9.5" text-anchor="middle">charter.py &middot; council.py</text>
+          <line x1="362" y1="253" x2="392" y2="253" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="395" y="229" width="170" height="48" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <text x="480" y="250" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">karaka-kg</text>
+          <text x="480" y="266" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Pramā &middot; context_gate.py</text>
+          <line x1="567" y1="253" x2="597" y2="253" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="600" y="229" width="170" height="48" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+          <text x="685" y="250" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Bridge v2 + harness</text>
+          <text x="685" y="266" fill="#cbd5e1" font-size="9.5" text-anchor="middle">what/how/when + RED</text>
+          <line x1="772" y1="253" x2="802" y2="253" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#vtr-arr)" />
+          <rect x="805" y="229" width="170" height="48" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="890" y="250" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Workers + witness.py</text>
+          <text x="890" y="266" fill="#cbd5e1" font-size="9.5" text-anchor="middle">GREEN + CodeHow Drift</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>8. The Four-Role Builder Guild (<em>Mānasāra</em>)</h2>
+      <p class="subtitle">Strict separation of authority across the 3 repos &mdash; nobody grades their own work, and LLMs stay inside leaf worker slots.</p>
+      <div class="guild-grid">
+        <div class="guild-card" style="--c: #a855f7;">
+          <h3>1. Sthapati</h3>
+          <span class="tag">Vision &amp; Council Charter</span>
+          <p>Master architect who knows the domain laws, sizes waves (<code>MAX_WORKERS = 4</code>), and sets disjoint <code>owned_paths</code>.</p>
+          <div class="map"><strong>Your stack:</strong> <code>karaka-factory</code> (<code>charter.py</code> <code>PanchangaCharter</code> + <code>council.py</code> DAG &amp; dominator proof) + Human Sponsor.</div>
+        </div>
+        <div class="guild-card" style="--c: #38bdf8;">
+          <h3>2. Sūtragrāhin</h3>
+          <span class="tag">The Cord-Holder</span>
+          <p>Translates the charter into exact pocket-isolated Steiner slices, specs, lint gates, and RED tests before any code is cut.</p>
+          <div class="map"><strong>Your stack:</strong> <code>karaka-kg</code> + <code>context_gate.py</code> (<em>mantra-gupti</em>) + Bridge v2 (<code>bridge_runner.py</code>, <code>contracts.py</code>) + <code>symphony-svts</code>.</div>
+        </div>
+        <div class="guild-card" style="--c: #f59e0b;">
+          <h3>3. Vardhakī</h3>
+          <span class="tag">Master Assembler</span>
+          <p>Builds structural modules matching contracts and ArchUnit rules strictly inside its assigned <code>owned_paths</code>.</p>
+          <div class="map"><strong>Your stack:</strong> Scoped Coding Agent via <code>CodeBuilder</code> slot + ArchUnit checks + <code>ContextBundle</code> IN / <code>WorkerReceipt</code> OUT (<em>planned</em>).</div>
+        </div>
+        <div class="guild-card" style="--c: #22c55e;">
+          <h3>4. Takṣaka</h3>
+          <span class="tag">Precision Carver</span>
+          <p>Executes focused edits inside the cord lines &mdash; never redrawing the plan or self-certifying completion.</p>
+          <div class="map"><strong>Your stack:</strong> Leaf LLM tasks verified independently by <code>witness.py</code> (disk lint), GREEN Playwright, and <code>CodeHow</code> drift.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>9. Closed Self-Improvement Loop (<em>Abhyāsa&ndash;Vairāgya</em> &amp; <em>Śravaṇa&ndash;Manana&ndash;Nididhyāsana</em>)</h2>
+      <p class="subtitle">Pairing repeated execution (<em>Abhyāsa</em>) with pruning stale assumptions (<em>Vairāgya</em> / <em>Kāla-Maryādā</em> decay) so iterations converge instead of drifting.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 980 250" role="img" aria-label="Closed Self-Improvement Loop mapping Sanskrit concepts to AI agent harness">
+          <defs>
+            <marker id="loop-arr" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#38bdf8" />
+            </marker>
+            <marker id="loop-err" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#fb7185" />
+            </marker>
+            <marker id="loop-ok" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#22c55e" />
+            </marker>
+          </defs>
+          <rect x="20" y="16" width="940" height="218" rx="14" fill="rgb(56 189 248 / 0.04)" stroke="#334155" stroke-dasharray="6 4" />
+          <text x="490" y="38" fill="#94a3b8" font-size="10.5" font-weight="700" text-anchor="middle">ABHYĀSA (REPEATED LOOP &middot; YS 1.12, 1.14)  +  VAIRĀGYA (PRUNE STALE PRIORS &middot; KĀLA-MARYĀDĀ DECAY)</text>
+
+          <rect x="48" y="64" width="195" height="90" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <text x="145" y="88" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">1. Śravaṇa &middot; Vṛtti</text>
+          <text x="145" y="106" fill="#f8fafc" font-size="10.5" font-weight="600" text-anchor="middle">Observe &amp; Execute</text>
+          <text x="145" y="124" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Ingest sources / leaf rollout</text>
+          <text x="145" y="140" fill="#94a3b8" font-size="9" text-anchor="middle">(LLMMapper / CodeBuilder)</text>
+
+          <rect x="285" y="64" width="195" height="90" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+          <text x="382" y="88" fill="#f59e0b" font-size="12" font-weight="700" text-anchor="middle">2. Manana &middot; Parīkṣā</text>
+          <text x="382" y="106" fill="#f8fafc" font-size="10.5" font-weight="600" text-anchor="middle">Stress-Test &amp; Verify</text>
+          <text x="382" y="124" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Gates G1&ndash;G6 &middot; witness.py &middot; RED/GREEN</text>
+          <text x="382" y="140" fill="#94a3b8" font-size="9" text-anchor="middle">(karaka-kg + symphony-svts)</text>
+
+          <rect x="522" y="64" width="195" height="90" rx="10" fill="#1e293b" stroke="#fb7185" stroke-width="2" />
+          <text x="619" y="88" fill="#fb7185" font-size="12" font-weight="700" text-anchor="middle">3. Vairāgya &middot; Audit</text>
+          <text x="619" y="106" fill="#f8fafc" font-size="10.5" font-weight="600" text-anchor="middle">Quarantine &amp; Unlearn</text>
+          <text x="619" y="124" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Prajñāparādha / avoid_errors</text>
+          <text x="619" y="140" fill="#94a3b8" font-size="9" text-anchor="middle">(Drop bad paths &amp; raw chat trace)</text>
+
+          <rect x="759" y="64" width="180" height="90" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="849" y="88" fill="#22c55e" font-size="12" font-weight="700" text-anchor="middle">4. Nididhyāsana</text>
+          <text x="849" y="106" fill="#f8fafc" font-size="10.5" font-weight="600" text-anchor="middle">Assimilate Invariant</text>
+          <text x="849" y="124" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Promote PRAMA &rarr; Sāmānya</text>
+          <text x="849" y="140" fill="#94a3b8" font-size="9" text-anchor="middle">(Saṁskāra / EoG policy update)</text>
+
+          <line x1="245" y1="109" x2="281" y2="109" stroke="#38bdf8" stroke-width="2" marker-end="url(#loop-arr)" />
+          <line x1="482" y1="109" x2="518" y2="109" stroke="#fb7185" stroke-width="2" marker-end="url(#loop-err)" />
+          <line x1="719" y1="109" x2="755" y2="109" stroke="#22c55e" stroke-width="2" marker-end="url(#loop-ok)" />
+
+          <path d="M 619 156 L 619 190 L 145 190 L 145 158" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#loop-err)" />
+          <text x="382" y="184" fill="#fb7185" font-size="9.5" font-weight="700" text-anchor="middle">FAIL &rarr; feed error &amp; Pratipakṣa counter-example back as avoid_errors</text>
+
+          <path d="M 849 156 L 849 212 L 145 212 L 145 158" fill="none" stroke="#22c55e" stroke-width="1.8" marker-end="url(#loop-ok)" />
+          <text x="500" y="226" fill="#22c55e" font-size="9.5" font-weight="700" text-anchor="middle">PASS &rarr; durable Saṁskāra / Vāsanā memory makes the next stateless Wave smarter</text>
+        </svg>
+      </div>
+    </section>
+
+    <section id="master-unified-map">
+      <h2>10. Master Unified Map &mdash; All 3 Repos, Interrupts &amp; Verified Scriptural Sources</h2>
+      <p class="subtitle">Single end-to-end view linking the forward spine, always-on <strong>Sākṣī</strong> observer plane (<code>witness.py</code> + drift), <strong>Āpad-dharma</strong> dirty-slice pivot (<code>compute_dirty_slice()</code>), <strong>deterministic <code>ContextBundle</code> / <code>WorkerReceipt</code> seam</strong>, and learning/pruning loops.</p>
+      <div class="vtr-pills">
+        <span class="badge" style="color:#a855f7; border-color:#a855f7;">&#9679; Purple: karaka-factory Charter &amp; Sākṣī Witness</span>
+        <span class="badge" style="color:#38bdf8; border-color:#38bdf8;">&#9679; Blue: karaka-kg &amp; ContextGate</span>
+        <span class="badge" style="color:#f59e0b; border-color:#f59e0b;">&#9679; Amber: Bridge v2 / graph-harness &amp; Pivot</span>
+        <span class="badge" style="color:#22c55e; border-color:#22c55e;">&#9679; Green: Verified Reality &amp; Ratchet</span>
+        <span class="badge" style="color:#fb7185; border-color:#fb7185;">&#9679; Rose: Rejection &amp; Vairāgya Decay</span>
+      </div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 1000 432" role="img" aria-label="Master unified diagram linking karaka-factory, karaka-kg Bridge v2, and graph-harness">
+          <defs>
+            <marker id="m-fwd" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#38bdf8" />
+            </marker>
+            <marker id="m-int" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#f59e0b" />
+            </marker>
+            <marker id="m-fail" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#fb7185" />
+            </marker>
+            <marker id="m-ok" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#22c55e" />
+            </marker>
+            <marker id="m-wit" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#a855f7" />
+            </marker>
+          </defs>
+
+          <rect x="24" y="16" width="952" height="58" rx="10" fill="rgb(168 85 247 / 0.12)" stroke="#a855f7" stroke-width="2" />
+          <text x="500" y="38" fill="#a855f7" font-size="12" font-weight="700" text-anchor="middle">SĀKṢĪ &mdash; ALWAYS-ON OBSERVER PLANE (karaka-factory/witness.py + graph-harness)</text>
+          <text x="500" y="57" fill="#cbd5e1" font-size="10" text-anchor="middle">Watches raw disk specs (lint_spec_directory), drift.py, CodeHow vs How, &amp; ArchUnit invariants &mdash; ignores worker self-report prose</text>
+
+          <line x1="131" y1="74" x2="131" y2="112" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m-wit)" />
+          <line x1="377" y1="74" x2="377" y2="112" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m-wit)" />
+          <line x1="626" y1="74" x2="626" y2="112" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m-wit)" />
+          <line x1="870" y1="74" x2="870" y2="112" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#m-wit)" />
+
+          <rect x="310" y="83" width="380" height="24" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="1.6" />
+          <text x="500" y="99" fill="#f59e0b" font-size="9.5" font-weight="700" text-anchor="middle">&#9889; EXTERNAL EVENT (EventSensor SHA-256) &rarr; UDBODHAKA</text>
+
+          <rect x="24" y="116" width="215" height="132" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+          <text x="131" y="137" fill="#a855f7" font-size="10.5" font-weight="700" text-anchor="middle">1. PARĀ &middot; KĀMA</text>
+          <text x="131" y="155" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">karaka-factory Council</text>
+          <text x="131" y="175" fill="#cbd5e1" font-size="9.5" text-anchor="middle">charter.py: Panchanga + Anubandha</text>
+          <text x="131" y="191" fill="#cbd5e1" font-size="9.5" text-anchor="middle">council.py: MAX=4, owned_paths</text>
+          <text x="131" y="208" fill="#cbd5e1" font-size="9.2" text-anchor="middle">Dominator guard proof</text>
+          <text x="131" y="232" fill="#a855f7" font-size="9" font-weight="700" text-anchor="middle">RV 10.129.4 &middot; Arthaśāstra 1.15</text>
+
+          <rect x="266" y="116" width="222" height="132" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <text x="377" y="137" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="middle">2. PAŚYANTĪ &middot; ĪKṢAṆA</text>
+          <text x="377" y="155" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">karaka-kg + ContextGate</text>
+          <text x="377" y="175" fill="#cbd5e1" font-size="9.5" text-anchor="middle">G_micro: Pramā / Bādha / Saṁśaya</text>
+          <text x="377" y="191" fill="#cbd5e1" font-size="9.5" text-anchor="middle">context_gate.py: Steiner slice</text>
+          <text x="377" y="208" fill="#cbd5e1" font-size="9.2" text-anchor="middle">rāja-nivedana escalations (no leaks)</text>
+          <text x="377" y="232" fill="#38bdf8" font-size="9" font-weight="700" text-anchor="middle">Aitareya 1.1.1 &middot; Caraka 11.25</text>
+
+          <rect x="515" y="116" width="222" height="132" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+          <text x="626" y="137" fill="#f59e0b" font-size="10.5" font-weight="700" text-anchor="middle">3. MADHYAMĀ &middot; KRATU</text>
+          <text x="626" y="155" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Bridge v2 + graph-harness</text>
+          <text x="626" y="175" fill="#cbd5e1" font-size="9.5" text-anchor="middle">bridge_runner.py + contracts.py</text>
+          <text x="626" y="191" fill="#cbd5e1" font-size="9.5" text-anchor="middle">what / how / when.yaml</text>
+          <text x="626" y="208" fill="#cbd5e1" font-size="9.2" text-anchor="middle">Strict Lint &middot; RED Tests</text>
+          <text x="626" y="232" fill="#f59e0b" font-size="9" font-weight="700" text-anchor="middle">Bṛh. 4.4.5 &middot; Mānasāra</text>
+
+          <rect x="764" y="116" width="212" height="132" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="870" y="137" fill="#22c55e" font-size="10.5" font-weight="700" text-anchor="middle">4. VAIKHARĪ &middot; KARMA</text>
+          <text x="870" y="155" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Leaf Workers &amp; Verify</text>
+          <text x="870" y="175" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Vardhakī + Takṣaka (CodeBuilder)</text>
+          <text x="870" y="191" fill="#cbd5e1" font-size="9.5" text-anchor="middle">RED &rarr; GREEN Playwright / API</text>
+          <text x="870" y="208" fill="#f59e0b" font-size="8.9" font-weight="700" text-anchor="middle">IN: Bundle &middot; OUT: Receipt (TODO)</text>
+          <text x="870" y="232" fill="#22c55e" font-size="9" font-weight="700" text-anchor="middle">RV 1.164.45 &middot; Manana</text>
+
+          <line x1="239" y1="182" x2="262" y2="182" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#m-fwd)" />
+          <line x1="488" y1="182" x2="511" y2="182" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#m-fwd)" />
+          <line x1="737" y1="182" x2="760" y2="182" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="5 3" marker-end="url(#m-int)" />
+
+          <rect x="266" y="266" width="471" height="40" rx="8" fill="rgb(245 158 11 / 0.12)" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="5 3" />
+          <text x="501" y="283" fill="#f59e0b" font-size="10" font-weight="700" text-anchor="middle">ĀPAD-DHARMA (MID-FLIGHT PIVOT) &mdash; council.compute_dirty_slice()</text>
+          <text x="501" y="298" fill="#cbd5e1" font-size="9" text-anchor="middle">nx.descendants() + diagnose_failure() &rarr; new Kāla epoch &rarr; targeted RED test only (no full-wave LLM replay)</text>
+          <path d="M 377 248 L 377 264" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#m-int)" />
+          <path d="M 626 266 L 626 250" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#m-int)" />
+          <path d="M 737 286 L 840 286 L 840 250" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#m-int)" />
+
+          <path d="M 870 248 L 870 338 L 131 338 L 131 252" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-fail)" />
+          <rect x="305" y="325" width="430" height="24" rx="6" fill="#0b1120" stroke="#fb7185" stroke-width="1.2" />
+          <text x="520" y="341" fill="#fb7185" font-size="9.5" font-weight="700" text-anchor="middle">FAIL &rarr; VAIRĀGYA / PRAJÑĀPARĀDHA (avoid_errors &middot; discard raw chat trace)</text>
+
+          <path d="M 910 248 L 910 388 L 340 388 L 340 252" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#m-ok)" />
+          <rect x="360" y="374" width="480" height="26" rx="6" fill="#0b1120" stroke="#22c55e" stroke-width="1.4" />
+          <text x="600" y="391" fill="#22c55e" font-size="9.5" font-weight="700" text-anchor="middle">PASS &rarr; NIDIDHYĀSANA (Receipt [TODO] &rarr; PRAMA &rarr; Sāmānya / next stateless Wave)</text>
+
+          <text x="500" y="421" fill="#94a3b8" font-size="9.5" font-weight="700" text-anchor="middle">ABHYĀSA (YS 1.12, 1.14) &mdash; STATELESS WAVES OVER DETERMINISTIC GRAPH MEMORY (NO 100K FWEM SIDECAR NEEDED)</text>
+        </svg>
+      </div>
+
+      <h3 style="font-size: 0.98rem; margin: 1.15rem 0 0.5rem;">Verified Scriptural Sources</h3>
+      <table>
+        <thead>
+          <tr><th>Primary Text</th><th>Key Concept</th><th>Transliterated Quote &amp; Plain Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Ṛgveda 10.129.4</strong><br /><span style="color:var(--muted);font-size:0.78rem;">Nāsadīya Sūkta</span></td>
+            <td><em>Kāma</em> &amp; <em>Sato Bandhu</em></td>
+            <td><em>kāmas tad agre samavartatādhi manaso retaḥ prathamaṁ yad āsīt</em> &mdash; Primal seed of vision before differentiation.</td>
+          </tr>
+          <tr>
+            <td><strong>Aitareya 1.1.1 / Chāndogya 6.2.3</strong></td>
+            <td><em>Īkṣaṇa</em></td>
+            <td><em>sa īkṣata lokān nu sṛjā iti</em> &mdash; Deliberate seeing precedes building.</td>
+          </tr>
+          <tr>
+            <td><strong>Bṛhadāraṇyaka 4.4.5</strong></td>
+            <td><em>Kāma &rarr; Kratu &rarr; Karma &rarr; Phala</em></td>
+            <td><em>yathākāmo bhavati tatkratur bhavati; yatkratur bhavati tat karma kurute</em> &mdash; Vision &rarr; resolve (spec) &rarr; action &rarr; verified outcome.</td>
+          </tr>
+          <tr>
+            <td><strong>Ṛgveda 1.164.45 &middot; Vākyapadīya</strong></td>
+            <td><em>Parā &rarr; Paśyantī &rarr; Madhyamā &rarr; Vaikharī</em></td>
+            <td><em>guhā trīṇi nihitā neṅgayanti, turīyaṁ vāco manuṣyā vadanti</em> &mdash; Three hidden stages before visible speech/code.</td>
+          </tr>
+          <tr>
+            <td><strong>Bṛhadāraṇyaka 2.4.5</strong></td>
+            <td><em>Śravaṇa &rarr; Manana &rarr; Nididhyāsana</em></td>
+            <td><em>ātmā vā are draṣṭavyaḥ śrotavyo mantavyo nididhyāsitavyaḥ</em> &mdash; Ingest, stress-test, then promote invariants.</td>
+          </tr>
+          <tr>
+            <td><strong>Yoga Sūtra 1.12 &amp; 1.14</strong></td>
+            <td><em>Abhyāsa + Vairāgya</em></td>
+            <td><em>abhyāsa-vairāgyābhyāṁ tan-nirodhaḥ</em> &mdash; Disciplined iteration paired with pruning stale priors.</td>
+          </tr>
+          <tr>
+            <td><strong>Arthaśāstra 1.15.34 (secret counsel: 3–4; 1.15.41: yathāsāmarthyam)</strong></td>
+            <td><em>Pañcāṅga</em> &amp; Council Bound</td>
+            <td>5-limb wave charter (<code>PanchangaCharter</code>) + bounded council (<code>MAX_WORKERS = 4</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Vedāntasāra</strong></td>
+            <td><em>Anubandha-Catuṣṭaya</em></td>
+            <td>4-field plugin manifest (<code>adhikari</code>, <code>visaya</code>, <code>sambandha</code>, <code>prayojana</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Mānasāra / Mayamata</strong></td>
+            <td><em>Sthapati, Sūtragrāhin, Vardhakī, Takṣaka</em></td>
+            <td>Strict separation of architect, cord-holder, assembler, and carver &mdash; zero self-grading.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="autonomous-agent-gaps">
+      <h2>11. Local Autonomous Agent Gaps &amp; 3-Tier Vision Tracking (<code>Vyaṣṭi &harr; Śreṇī &harr; Samaṣṭi</code>)</h2>
+      <p class="subtitle">Shows the exact amber-dashed gaps required to turn unified <code>karaka-kg</code> into a <strong>fully local Grok-Bot-style autonomous agent</strong> (local LLM inside stateless leaf turns, zero cloud VM, zero LLM self-grading). Core deterministic layers stay zero-LLM; new outer shell lives in a dedicated <code>agent/</code> (or <code>runtime/</code>) layer so existing tight LOC budgets don't blow up.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 1020 355" role="img" aria-label="Local Autonomous Agent Gaps and Vyaṣṭi Śreṇī Samaṣṭi Topology">
+          <defs>
+            <marker id="ag-ok" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#22c55e" />
+            </marker>
+            <marker id="ag-warn" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#f59e0b" />
+            </marker>
+            <marker id="ag-block" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 9 3, 0 6" fill="#fb7185" />
+            </marker>
+          </defs>
+
+          <!-- Top: Gap 4 — 3-Tier Vyaṣṭi / Śreṇī / Samaṣṭi -->
+          <rect x="20" y="14" width="980" height="78" rx="10" fill="rgb(168 85 247 / 0.07)" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 4" />
+          <text x="36" y="34" fill="#f59e0b" font-size="10.5" font-weight="700">GAP 4 (TODO) &mdash; 3-TIER VISION TREE: parent_pocket / charter_ref + evaluate_alignment() (Manusmṛti 8.41 &middot; Yājñavalkya 2.30 &middot; Vidura Nīti 5.37.17)</text>
+          <rect x="38" y="44" width="280" height="38" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="1.4" />
+          <text x="178" y="61" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">Samaṣṭi (Society / SADHARANA 3.0x)</text>
+          <text x="178" y="75" fill="#cbd5e1" font-size="8.6" text-anchor="middle">Universal BADHA &middot; Lokasaṅgraha</text>
+          <rect x="370" y="44" width="280" height="38" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4" />
+          <text x="510" y="61" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">Śreṇī (Org / SRENI Charter)</text>
+          <text x="510" y="75" fill="#cbd5e1" font-size="8.6" text-anchor="middle">Policies &middot; SLAs &middot; inherit_samanya=True</text>
+          <rect x="702" y="44" width="280" height="38" rx="6" fill="#1e293b" stroke="#a855f7" stroke-width="1.4" />
+          <text x="842" y="61" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">Vyaṣṭi (Individual / KULACARA Charter)</text>
+          <text x="842" y="75" fill="#cbd5e1" font-size="8.6" text-anchor="middle">Private PRAMA / Phala &middot; Svadharma</text>
+          <line x1="318" y1="63" x2="368" y2="63" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#ag-warn)" />
+          <line x1="650" y1="63" x2="700" y2="63" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#ag-warn)" />
+
+          <!-- Middle left: Gap 3 — Local Daemon (Jīvanayoni) -->
+          <rect x="20" y="122" width="190" height="128" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" />
+          <text x="115" y="143" fill="#f59e0b" font-size="10.5" font-weight="700" text-anchor="middle">GAP 3 (TODO)</text>
+          <text x="115" y="160" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">Local Event Daemon</text>
+          <text x="115" y="176" fill="#cbd5e1" font-size="8.8" text-anchor="middle">(Jīvanayoni Prayatna)</text>
+          <text x="115" y="196" fill="#94a3b8" font-size="8.5" text-anchor="middle">cron &middot; fswatch &middot; IMAP/API</text>
+          <text x="115" y="211" fill="#94a3b8" font-size="8.5" text-anchor="middle">Emits SHA-256 EventSensor</text>
+          <text x="115" y="226" fill="#22c55e" font-size="8.5" text-anchor="middle">Zero idle LLM token burn</text>
+
+          <!-- Middle center-left: Existing Core Council + Gap 1 -->
+          <rect x="235" y="122" width="230" height="128" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <text x="350" y="143" fill="#22c55e" font-size="10.5" font-weight="700" text-anchor="middle">&#10003; CORE TRAFFIC COP</text>
+          <text x="350" y="160" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">factory/council + context_gate</text>
+          <text x="350" y="178" fill="#cbd5e1" font-size="8.8" text-anchor="middle">compute_dirty_slice() &middot; DAG</text>
+          <text x="350" y="193" fill="#cbd5e1" font-size="8.8" text-anchor="middle">build_worker_context() (Steiner)</text>
+          <rect x="249" y="205" width="202" height="34" rx="5" fill="rgb(245 158 11 / 0.14)" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 2" />
+          <text x="350" y="220" fill="#f59e0b" font-size="8.8" font-weight="700" text-anchor="middle">GAP 1: Wire Bundle IN / Receipt OUT</text>
+          <text x="350" y="232" fill="#cbd5e1" font-size="8" text-anchor="middle">Priority budget &middot; SHA-256 &middot; drop chat</text>
+
+          <!-- Middle center-right: Leaf Local LLM -->
+          <rect x="492" y="122" width="185" height="128" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <text x="584" y="143" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="middle">LEAF LLM WORKER</text>
+          <text x="584" y="160" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">(Prayojya Kartā)</text>
+          <text x="584" y="178" fill="#cbd5e1" font-size="8.8" text-anchor="middle">Local qwen / muse-glimmer</text>
+          <text x="584" y="194" fill="#cbd5e1" font-size="8.8" text-anchor="middle">Stateless ~1–4k token turn</text>
+          <text x="584" y="210" fill="#94a3b8" font-size="8.5" text-anchor="middle">Proposes typed tool calls</text>
+          <text x="584" y="226" fill="#94a3b8" font-size="8.5" text-anchor="middle">Cannot write store/ directly</text>
+
+          <!-- Middle right: Gap 2 — Typed Tool Executors (Karaṇa) -->
+          <rect x="704" y="122" width="296" height="128" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" />
+          <text x="852" y="143" fill="#f59e0b" font-size="10.5" font-weight="700" text-anchor="middle">GAP 2 (TODO) &mdash; Karaṇa Tool Executors</text>
+          <text x="852" y="160" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">fs &middot; mail &middot; calendar &middot; browser &middot; shell</text>
+          <rect x="719" y="172" width="84" height="28" rx="4" fill="rgb(34 197 94 / 0.16)" stroke="#22c55e" stroke-width="1.2" />
+          <text x="761" y="190" fill="#22c55e" font-size="8.6" font-weight="700" text-anchor="middle">READ (auto)</text>
+          <rect x="811" y="172" width="84" height="28" rx="4" fill="rgb(56 189 248 / 0.16)" stroke="#38bdf8" stroke-width="1.2" />
+          <text x="853" y="190" fill="#38bdf8" font-size="8.6" font-weight="700" text-anchor="middle">DRAFT (auto)</text>
+          <rect x="903" y="172" width="84" height="28" rx="4" fill="rgb(251 113 133 / 0.18)" stroke="#fb7185" stroke-width="1.2" />
+          <text x="945" y="190" fill="#fb7185" font-size="8.1" font-weight="700" text-anchor="middle">IRREV (HITL!)</text>
+          <text x="852" y="220" fill="#fb7185" font-size="8.4" font-weight="700" text-anchor="middle">IRREVERSIBLE &rarr; rāja-nivedana pause to Human (Prayojaka)</text>
+          <text x="852" y="235" fill="#94a3b8" font-size="8.2" text-anchor="middle">Daiva failure / UI drift &rarr; SAMSAYA (never bluff)</text>
+
+          <!-- Bottom: Gap 5 — Persistent G_micro + Sākṣī Post-Conditions -->
+          <rect x="20" y="278" width="980" height="62" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 4" />
+          <text x="38" y="301" fill="#f59e0b" font-size="10.2" font-weight="700">GAP 5 (TODO) &mdash; PERSISTENT CROSS-WAVE G_micro + SĀKṢĪ TOOL POST-CONDITIONS</text>
+          <text x="38" y="320" fill="#cbd5e1" font-size="9">Pass shared SQLite-backed <tspan font-weight="700" fill="#f8fafc">GraphStore</tspan> into <tspan font-family="monospace">bridge_runner.py</tspan> (stop recreating <tspan font-family="monospace">InMemoryGraphStore()</tspan>) &middot; <tspan font-family="monospace">witness.py</tspan> checks real file SHA-256 / HTTP / DOM receipts &middot; drop raw LLM trace.</text>
+
+          <!-- Arrows -->
+          <line x1="210" y1="186" x2="233" y2="186" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#ag-warn)" />
+          <line x1="465" y1="186" x2="490" y2="186" stroke="#22c55e" stroke-width="2" marker-end="url(#ag-ok)" />
+          <line x1="677" y1="186" x2="702" y2="186" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#ag-warn)" />
+          <line x1="852" y1="250" x2="852" y2="276" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#ag-block)" />
+          <line x1="350" y1="278" x2="350" y2="252" stroke="#22c55e" stroke-width="1.8" marker-end="url(#ag-ok)" />
+          <line x1="510" y1="92" x2="350" y2="120" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#ag-warn)" />
+        </svg>
+      </div>
+
+      <table style="margin-top: 1rem;">
+        <thead>
+          <tr><th>Gap</th><th>Target Module</th><th>Est. LOC</th><th>Config / Budget Impact</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Deterministic Context / Receipt</strong></td>
+            <td><code>factory/context_gate.py</code> + <code>factory/council.py</code></td>
+            <td>~70&ndash;95 LOC</td>
+            <td>Fits inside <code>factory/</code> (<code>211 &rarr; ~290 / 300</code>; tighten or bump <code>factory</code> to <code>350</code>, <code>council</code> to <code>140</code>)</td>
+            <td><span class="badge todo">TODO</span></td>
+          </tr>
+          <tr>
+            <td><strong>2. Typed <em>Karaṇa</em> Tool Executors</strong></td>
+            <td>New <code>src/karaka_kg/runtime/tools.py</code> + post-check hook in <code>factory/witness.py</code></td>
+            <td>~140&ndash;180 LOC</td>
+            <td>New <code>runtime/</code> layer in <code>LAYER_BUDGETS</code> (<code>&lt; 350</code>); LLM/HTTP/shell allowed <em>only</em> behind <code>ActionContract</code></td>
+            <td><span class="badge todo">TODO</span></td>
+          </tr>
+          <tr>
+            <td><strong>3. Local Event Daemon (<em>Jīvanayoni</em>)</strong></td>
+            <td>New <code>src/karaka_kg/runtime/daemon.py</code> + <code>pyproject.toml</code> script</td>
+            <td>~100&ndash;130 LOC</td>
+            <td>Optional extra <code>[agent]</code> (zero core dep bloat); CLI entry point <code>karaka-agent</code>; <code>launchd</code> plist optional</td>
+            <td><span class="badge todo">TODO</span></td>
+          </tr>
+          <tr>
+            <td><strong>4. 3-Tier Vision Tree (<em>Vyaṣṭi / Śreṇī / Samaṣṭi</em>)</strong></td>
+            <td><code>schema/models.py</code> (optional field) + <code>factory/charter.py</code> (<code>evaluate_alignment</code>)</td>
+            <td>~45&ndash;65 LOC</td>
+            <td><code>schema/</code> is <code>292 / 300</code> (only 8 LOC left &mdash; bump to <code>330</code> or put tier link in <code>factory/</code>)</td>
+            <td><span class="badge todo">TODO</span></td>
+          </tr>
+          <tr>
+            <td><strong>5. Persistent Cross-Wave Store</strong></td>
+            <td><code>svts/bridge_runner.py</code> optional <code>store</code> arg</td>
+            <td>~10&ndash;20 LOC</td>
+            <td><code>svts/</code> is <code>349 / 350</code> (1 LOC left!) &mdash; bump <code>svts</code> to <code>380</code> or move <code>run_dynamic_pipeline</code> out</td>
+            <td><span class="badge todo">TODO</span></td>
+          </tr>
+          <tr>
+            <td><strong>Total Estimated Impact</strong></td>
+            <td><code>src/karaka_kg/</code></td>
+            <td><strong>~365&ndash;490 LOC</strong></td>
+            <td><code>2,464 &rarr; ~2,830&ndash;2,955 LOC</code> &mdash; bump total cap <code>2,650 &rarr; 3,100</code>; <strong>zero</strong> Playwright/<code>tree-sitter</code> added</td>
+            <td><span class="badge todo">Ready to Build</span></td>
+          </tr>
+        </tbody>
+      </table>
     </section>
   </main>
 
@@ -909,6 +1658,79 @@
     }
     bindFilter('.status-btn', '#status-body tr', 'status');
     bindFilter('.rule-btn', '#rules-body tr', 'kind');
+
+    const VTR_STAGES = [
+      {
+        title: "Stage 1 — Parā Vāk & Kāma (Charter & Wave Sizing)",
+        color: "#a855f7",
+        plain: "Before any spec or code exists, a broad intention is cut into bounded, non-overlapping waves with explicit ownership and fallback rules.",
+        sanskrit: "कामस्तदग्रे समवर्तताधि मनसो रेतः प्रथमं यदासीत् ।",
+        iast: "kāmas tad agre samavartatādhi manaso retaḥ prathamaṁ yad āsīt (Ṛgveda 10.129.4)",
+        meaning: "First arose desire (vision), the primal seed of mind — sages searched carefully to connect the unmanifest idea to what can exist.",
+        stack: "karaka-factory (charter.py + council.py): PanchangaCharter (5 limbs), AnubandhaManifest (4 fields), WorkerSpec with disjoint owned_paths, MAX_WORKERS = 4, and Lengauer-Tarjan dominator proof.",
+        banking: "“Build Wave 1: a compliant Commercial Lending slice anchored in BIAN CorporateLoan and FIBO collateral eligibility — not all 300 BIAN domains at once.”"
+      },
+      {
+        title: "Stage 2 — Paśyantī Vāk & Īkṣaṇa (Grounded Truth & ContextGate)",
+        color: "#38bdf8",
+        plain: "Grasp laws, exceptions, relationships, and hard vetoes across isolated context pockets — and slice only what each worker actually needs.",
+        sanskrit: "स ईक्षत लोकान्नु सृजा इति । / तदैक्षत बहु स्यां प्रजायेयेति ।",
+        iast: "sa īkṣata lokān nu sṛjā iti (Aitareya 1.1.1) · tad aikṣata bahu syām (Chāndogya 6.2.3)",
+        meaning: "It deliberated and saw clearly before creating anything. Seeing precedes building.",
+        stack: "karaka-kg + karaka-factory/context_gate.py: G_micro stores Pramā, Bādha, and Saṁśaya per ContextPocket; mantra-gupti builds a minimal Steiner ContextBundle and emits rāja-nivedana escalations.",
+        banking: "Ingests BIAN, FIBO, Basel III, and jurisdiction caps — surfacing missing evidence or conflicting norms before any spec is written."
+      },
+      {
+        title: "Stage 3 — Madhyamā Vāk & Kratu (Bridge v2 Specs & RED Oracle)",
+        color: "#f59e0b",
+        plain: "The holistic model crystallizes into exact contracts, YAML specs, strict lint checks, and failing RED tests before a single line of app code is written.",
+        sanskrit: "स यथाकामो भवति तत्क्रतुर्भवति ।",
+        iast: "sa yathākāmo bhavati tatkratur bhavati (Bṛhadāraṇyaka Upaniṣad 4.4.5)",
+        meaning: "As is one's desire (vision), so becomes one's resolve (structured commitment / spec).",
+        stack: "karaka-kg Bridge v2 (bridge_runner.py + contracts.py + spec_emitter.py) + graph-harness (symphony-svts): emits what/how/when.yaml, runs strict lint, and prepares HarnessRegistry dynamic slots.",
+        banking: "Compiles collateral vetoes into 422/409 rules, borrower/approver hats into 403 RBAC barriers, and loan lifecycle transitions into state-matrix tests — all RED before coding."
+      },
+      {
+        title: "Stage 4 — Vaikharī Vāk & Karma (Leaf Workers & Witness Proof)",
+        color: "#22c55e",
+        plain: "Only now do leaf LLM workers execute within deterministic boundaries — returning structured receipts verified strictly from raw disk artifacts and test results.",
+        sanskrit: "यत्क्रतुर्भवति तत्कर्म कुरुते यत्कर्म कुरुते तदभिसंपद्यते ।",
+        iast: "yatkratur bhavati tat karma kurute, yat karma kurute tad abhisaṃpadyate (Bṛhadāraṇyaka 4.4.5)",
+        meaning: "As is one's resolve, so is the work performed; and whatever work is performed, that exact reality is realized.",
+        stack: "CodeBuilder leaf workers + karaka-factory/witness.py + symphony-svts: IN = ContextBundle (Charter + Bādha + Steiner + SHA-256), OUT = WorkerReceipt (never raw prose). Verified by lint_spec_directory + GREEN Playwright + CodeHow drift.",
+        banking: "Delivers a working, tested Commercial Lending slice (API + UI + audit + enforcement) proven GREEN — never self-graded by the LLM."
+      }
+    ];
+    const vtrButtons = document.querySelectorAll('.stage-btn');
+    const vtrPanel = document.getElementById('stage-detail');
+    function renderVtrStage(idx) {
+      const s = VTR_STAGES[idx];
+      vtrButtons.forEach((b, i) => b.setAttribute('aria-selected', String(i === idx)));
+      vtrPanel.innerHTML = `
+        <div>
+          <h3 style="margin:0 0 0.4rem; color:${s.color}; font-size:1.05rem;">${s.title}</h3>
+          <p style="margin:0 0 0.75rem; font-size:0.9rem;">${s.plain}</p>
+          <div class="meta-box" style="border-left:3px solid ${s.color};">
+            <div class="meta-label">Primary Sanskrit Verse</div>
+            <div class="sanskrit">${s.sanskrit}</div>
+            <div class="iast">${s.iast}</div>
+            <div style="font-size:0.84rem;">&ldquo;${s.meaning}&rdquo;</div>
+          </div>
+        </div>
+        <div>
+          <div class="meta-box">
+            <div class="meta-label">3-Repo Module Mapping</div>
+            <div style="font-size:0.88rem;">${s.stack}</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">BIAN + FIBO Banking Example</div>
+            <div style="font-size:0.88rem;">${s.banking}</div>
+          </div>
+        </div>
+      `;
+    }
+    vtrButtons.forEach((btn) => btn.addEventListener('click', () => renderVtrStage(Number(btn.dataset.stage))));
+    renderVtrStage(0);
   </script>
 </body>
 </html>

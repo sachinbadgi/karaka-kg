@@ -78,7 +78,7 @@ class SVTSGenerator:
                             candidates.append((rel, edge))
             if not candidates:
                 break
-            candidates.sort(key=lambda item: float(item[1].get("salience", 1.0)), reverse=True)
+            candidates.sort(key=lambda item: (1 if item[1].get("verification_status") == "VERIFIED" else 0, float(item[1].get("salience", 1.0))), reverse=True)
             rel, chosen = candidates[0]
             path.append((current, rel, chosen["target_id"]))
             citations.append(chosen["citation_span"])

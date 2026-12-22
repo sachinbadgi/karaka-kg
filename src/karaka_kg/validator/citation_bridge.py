@@ -23,9 +23,12 @@ class CorpusDocument:
             self.sha256 = hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def slice_tokens(self, line_range: str, token_start: int, token_end: int) -> List[str]:
-        parts = line_range.split("-")
-        l1 = int(parts[0])
-        l2 = int(parts[1]) if len(parts) > 1 else l1
+        parts = str(line_range).split("-")
+        try:
+            l1 = int(parts[0])
+            l2 = int(parts[1]) if len(parts) > 1 else l1
+        except ValueError:
+            return []
         if l1 < 1 or l2 > len(self.lines) or l1 > l2:
             return []
         tokens = [tok for idx in range(l1 - 1, l2) for tok in self.lines[idx]]

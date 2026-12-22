@@ -8,11 +8,11 @@ from typing import Dict, Literal, Set, Tuple
 KarakaRole = Literal["KARTA", "KARMA", "KARANA", "SAMPRADANA", "APADANA", "ADHIKARANA"]
 Prayoga = Literal["KARTARI", "KARMANI", "BHAVE"]
 MemoryTier = Literal["PRAMA", "SMRTI", "SAMSKARA", "SAMSAYA", "VIKALPA", "PRAJNAPARADHA"]
-PramanaType = Literal["PRATYAKSA", "APTA_VAKYA", "ANUMANA", "LOKA_PRAVADA"]
+PramanaType = Literal["PRATYAKSA", "APTA_VAKYA", "ANUMANA", "LOKA_PRAVADA"]  # LOKA_PRAVADA = fallible hearsay (pramāṇābhāsa), not classical pramāṇa
 DharmaScope = Literal["SADHARANA", "SVADHARMA", "APADDHARMA"]
 Purusartha = Literal["DHARMA", "ARTHA", "KAMA", "MOKSA"]
 DHARMA_SCOPE_WEIGHT: Dict[str, float] = {"SADHARANA": 2.0, "APADDHARMA": 1.5, "SVADHARMA": 1.0}
-PURUSARTHA_WEIGHT: Dict[str, float] = {"DHARMA": 1.5, "MOKSA": 1.25, "ARTHA": 1.0, "KAMA": 0.75}
+PURUSARTHA_WEIGHT: Dict[str, float] = {"MOKSA": 2.0, "DHARMA": 1.5, "ARTHA": 1.0, "KAMA": 0.75}  # Mokṣa is parama-puruṣārtha; DHARMA acts as constraint gate
 PRAMANA_WEIGHT: Dict[str, float] = {"PRATYAKSA": 1.5, "APTA_VAKYA": 1.0, "ANUMANA": 0.75, "LOKA_PRAVADA": 0.5}
 Vibhakti = Literal["V1_PRATHAMA", "V2_DVITIYA", "V3_TRITIYA", "V4_CATURTHI", "V5_PANCAMI", "V6_SASTHI", "V7_SAPTAMI", "SAMBODHANA"]
 

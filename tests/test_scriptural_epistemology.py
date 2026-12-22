@@ -35,6 +35,20 @@ class _StubSandhi:
 def test_pramana_weight_hierarchy_and_yukti_scoring() -> None:
     assert PRAMANA_WEIGHT["PRATYAKSA"] > PRAMANA_WEIGHT["APTA_VAKYA"] > PRAMANA_WEIGHT["ANUMANA"] > PRAMANA_WEIGHT["LOKA_PRAVADA"]
 
+
+def test_moksa_precedence_and_dharma_constraint_gate() -> None:
+    """Mokṣa outranks Dharma, and high-volume ARTHA/KAMA cannot numerically outvote a SADHARANA/DHARMA veto."""
+    from karaka_kg.schema.models import PURUSARTHA_WEIGHT
+
+    assert PURUSARTHA_WEIGHT["MOKSA"] > PURUSARTHA_WEIGHT["DHARMA"] > PURUSARTHA_WEIGHT["ARTHA"] > PURUSARTHA_WEIGHT["KAMA"]
+    g = nx.DiGraph()
+    g.add_edge("P_SHORTCUT", "ACT_BRIBE", salience=25.0, witness_count=4, dharma_scope="SVADHARMA", purusartha="ARTHA")
+    g.add_edge("P_LAW", "ACT_BRIBE", polarity="INHIBITORY", salience=1.0, witness_count=1, dharma_scope="SADHARANA", purusartha="DHARMA")
+    cov = compute_query_coverage_subgraph(g, ["P_SHORTCUT", "P_LAW", "ACT_BRIBE"])
+    assert "ACT_BRIBE" in cov["dharma_blocked"]
+    assert "ACT_BRIBE" in cov["inhibited_nodes"]
+    assert cov["norm_scores"]["ACT_BRIBE"] <= 0.0
+
     g = nx.DiGraph()
     g.add_node("P1", label="PredicateNode")
     g.add_node("N_DIRECT", label="NominalNode")

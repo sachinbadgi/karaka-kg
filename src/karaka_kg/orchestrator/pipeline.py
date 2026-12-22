@@ -71,8 +71,10 @@ class KarakaPipelineOrchestrator:
         )
 
         np_nodes: Dict[str, RegisteredNode] = {}
+        np_spans: Dict[str, CitationSpan] = {}
         for np_spec in raw["nominals"]:
             np_span = CitationSpan.from_dict(np_spec["citation_span"])
+            np_spans[np_spec["local_ref"]] = np_span
             np_nodes[np_spec["local_ref"]] = self.registry.register_nominal(
                 span=np_span,
                 surface=np_spec["surface_form"],
@@ -94,16 +96,19 @@ class KarakaPipelineOrchestrator:
                     "role": edge["role"],
                     "sutra_ref": edge["sutra_ref"],
                     "morph_confidence": edge["morph_confidence"],
-                    "citation_span": CitationSpan.from_dict(target_node.properties["citation_span"]),
+                    "citation_span": np_spans[edge["target_local_ref"]],
                     "predicate_span": pred_span,
                     "source_hash": pred_span.source_hash,
                 }
             )
 
+        prama_g = self.graph_store.query_pocket(pocket, memory_tier="PRAMA") if pocket is not None else self.graph_store.get_graph()
+        existing_prama = {(u, v): str(d["role"]) for u, v, d in (prama_g.edges(data=True) if prama_g is not None else ()) if d.get("rel_type") == "HAS_KARAKA" and d.get("role") and d.get("memory_tier", "PRAMA") == "PRAMA"}
         report = self.validator.validate_clause_graph(
             clause_id=clause_payload["clause_id"],
             predicate={**pred_node.properties, "linga": pred_spec.get("linga")},
             candidate_edges=staged_edges,
+            existing_prama=existing_prama or None,
         )
 
         tx = self.graph_store.begin_tx()
@@ -142,6 +147,8 @@ class KarakaPipelineOrchestrator:
 
             if report["rejected_edges"]:
                 self.graph_store.write_audit_log(tx, clause_payload["clause_id"], report["rejected_edges"])
+                for _, reason in (report["rejected_edges"] if hasattr(self.mapper, "record_rejection") else ()):
+                    self.mapper.record_rejection(reason)
 
             tx_id = self.graph_store.commit_tx(tx)
             svts_tasks: List[SVTSTask] = []

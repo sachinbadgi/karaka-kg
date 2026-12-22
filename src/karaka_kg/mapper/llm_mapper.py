@@ -28,7 +28,7 @@ class LLMMapper:
         self.rejection_history: List[str] = []
 
     def record_rejection(self, reason: str) -> None:
-        """Records a Prajñāparādha rejection reason for closed-loop prompt avoidance."""
+        """Records a Viparyaya (misparse/hallucination) rejection reason for closed-loop prompt avoidance."""
         if reason and reason not in self.rejection_history:
             self.rejection_history.append(reason)
 
@@ -60,5 +60,7 @@ class LLMMapper:
         return proposal
 
     def repair_clause(self, clause_payload: Dict[str, Any], error_feedback: str) -> Dict[str, Any]:
-        prompt = json.dumps({"clause": clause_payload, "schema_error": error_feedback}, ensure_ascii=False)
-        return self._transport(prompt)
+        payload: Dict[str, Any] = {"clause": clause_payload, "schema_error": error_feedback}
+        if self.rejection_history:
+            payload["avoid_errors"] = self.rejection_history[-10:]
+        return self._transport(json.dumps(payload, ensure_ascii=False))

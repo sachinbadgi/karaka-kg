@@ -8,7 +8,7 @@ from typing import Any, Dict
 
 import pytest
 
-from karaka_kg.svts.contracts import (
+from karaka_kg.factory.contracts import (
     ContractError,
     HarnessRegistry,
     run_dynamic_pipeline,

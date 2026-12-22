@@ -12,9 +12,11 @@
 - `src/karaka_kg/schema/` — **Layer 1:** Canonical node/edge models (`PredicateNode`, `NominalNode`, `DhatuNode`, `SutraNode`, `CorpusSpanNode`, `CitationSpan`), `ContextPocket` (`Sthala × Kāla × Pātra × Adhikāra × Paramparā`), `DharmaScope`/`Purusartha` axioms, `TypeRegistry`, `NodeRegistry` (SHA-256 content-addressed IDs, NFC/IAST/SLP1 normalization), and `kala.py` (Tri-Kāla *Bhūta–Vartamāna–Bhaviṣya*, Chatur-Yuga *Manusmṛti* 1.81–86 zero-hardcode profiles, *Pāpa–Puṇya* qualifiers, `predicted_behavioral_choice`, `actual_decision`, and `governance_gap`).
 - `src/karaka_kg/validator/` — **Layer 2a (Pure Deterministic):** Citation Bridge invariants (I1–I5), 6-stage *Aṣṭādhyāyī* kāraka validation gates (G1–G6), and *Dhṛti* `existing_prama` contradiction guard.
 - `src/karaka_kg/store/` — **Layer 2b (Transactional Graph Store):** `G_micro` instance store with SQLite persistence, *Sāmānya–Viśeṣa* `inherit_samanya` fallback, `query_patra_adhikaras` multi-hat reconciliation, *Saṁskāra* salience/decay, `Pramāṇa-bāhulya` `witness_count`, *Bādha* inhibitory vetoes, *Yukti* `norm_scores`, and NetworkX PageRank + Steiner Tree coverage (`compute_query_coverage_subgraph`).
-- `src/karaka_kg/svts/` — **Layer 2c (Pure Deterministic SVTS):** `MacroGraphOracle` (`G_macro`), `MicroGraphReader` (`G_micro`), `SVTSTask`, and `SVTSGenerator` ($k$-hop task synthesis).
-- `src/karaka_kg/mapper/` — **Layer 3a (Probabilistic Proposer):** `LLMMapper` structured-output candidate extraction (with `avoid_errors` rejection feedback) and `VerifiedSourceFetcher` (allowlisted SHA-256 domain fetcher; isolated from `store/`, `svts/`, `eog/`).
+- `src/karaka_kg/svts_core/` — **Layer 2c₀ (Vendored Pure SVTS Core):** `graph.py`, `schema.py`, `solver.py`, `dual_graph.py`, and pure `spec_lint.py` (zero Playwright, `tree-sitter`, `pytest`, or `symphony_svts` deps).
+- `src/karaka_kg/svts/` — **Layer 2c (Pure Deterministic SVTS Bridge):** `MacroGraphOracle` (`G_macro`), `MicroGraphReader` (`G_micro`), `SVTSTask`, `SVTSGenerator`, `spec_emitter.py`, and `bridge_runner.py`.
+- `src/karaka_kg/mapper/` — **Layer 3a (Probabilistic Proposer):** `LLMMapper` structured-output candidate extraction (with `avoid_errors` rejection feedback) and `VerifiedSourceFetcher` (allowlisted SHA-256 domain fetcher; isolated from `store/`, `svts_core/`, `svts/`, `eog/`, `factory/`).
 - `src/karaka_kg/eog/` — **Layer 3a (EoG Self-Evolution):** `EoGRewardCalculator` (`R_acc`, `R_path`, `R_cite`, `R_eff`) and RL rollout loop.
+- `src/karaka_kg/factory/` — **Layer 3b₀ (Zero-LLM Governance Traffic Cop):** `charter.py` (`PanchangaCharter`, `AnubandhaManifest`, `WorkerSpec`, `paths_overlap`, `path_in_scope`), `contracts.py` (`HarnessRegistry`, `run_dynamic_pipeline`), `context_gate.py` (*mantra-gupti* Steiner slice + *rāja-nivedana* `Escalation`), `witness.py` (raw-disk `spec_lint` auditor), and `council.py` (`MAX_WORKERS = 4`, dominators, `compute_dirty_slice`, `run_council_wave`).
 - `src/karaka_kg/orchestrator/` — **Layer 3b:** `KarakaPipelineOrchestrator` state-machine loop (`process_clause` & `answer_on_demand` with closed-loop `min_witness_depth` corroboration deepening).
 - `docs/` — [master-eog-svts-dual-graph.md](docs/master-eog-svts-dual-graph.md), [core-framework-architecture.md](docs/core-framework-architecture.md), [karaka-extraction-and-validation.md](docs/karaka-extraction-and-validation.md), and [architecture.html](docs/architecture.html).
 - `tests/test_architecture.py` — ArchUnit (`pytest-archon`) DAG isolation and LOC budget gates.
@@ -23,14 +25,16 @@
 - `schema/`: `< 300` non-comment LOC
 - `validator/`: `< 450` non-comment LOC
 - `store/`: `< 250` non-comment LOC
+- `svts_core/`: `< 850` non-comment LOC
 - `svts/`: `< 350` non-comment LOC
 - `mapper/`: `< 250` non-comment LOC
 - `eog/`: `< 350` non-comment LOC
+- `factory/`: `< 300` non-comment LOC (`charter < 80`, `context_gate < 80`, `witness < 70`, `council < 120`)
 - `orchestrator/`: `< 250` non-comment LOC
-- Total `src/karaka_kg/`: `< 2000` non-comment LOC
+- Total `src/karaka_kg/`: `< 2650` non-comment LOC
 
 ## Verification
 ```bash
-PYTHONPATH=src .venv/bin/pytest tests/test_architecture.py -q
-PYTHONPATH=src .venv/bin/pytest -q  # 35 passed (9 ArchUnit/LOC + 26 core/Tri-Kāla/Yuga/E2E)
+PYTHONPATH=src pytest tests/test_architecture.py -q  # in CI with pytest-archon
+PYTHONPATH=src pytest -q --ignore=tests/test_architecture.py  # 114 passed
 ```

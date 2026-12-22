@@ -173,7 +173,8 @@ def test_complex_nonorthodox_orbital_ayurveda_full_lifecycle(tmp_path: Path) -> 
     assert len(dhrti_report["committed_edges"]) == 0
     assert any("DHRT" in reason or "CONFLICT" in reason or "DHRTI" in reason for _, reason in dhrti_report["rejected_edges"])
     mapper.record_rejection(dhrti_report["rejected_edges"][0][1])
-    assert len(mapper.avoid_errors) == 1
+    assert any("G2_CITATION_FAILED" in e for e in mapper.avoid_errors)
+    assert any("DHRTI_CONTRADICTION_KARTA" in e for e in mapper.avoid_errors)
 
     # 5. Enrich multi-level Sthala (internal body locus), Kala (macro bala_scale=0.50), Patra history, & Parampara guard
     tx_ctx = store.begin_tx()

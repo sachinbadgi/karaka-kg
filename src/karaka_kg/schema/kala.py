@@ -21,7 +21,7 @@ _YUGA_SCRIPTURAL_FACTS: Dict[str, Tuple[int, str, str, str]] = {
 
 
 def build_yuga_profile(yuga: str) -> Dict[str, Any]:
-    """Derives all Yuga metrics directly from Manusmṛti 1.81-86 pāda count (no arbitrary constants)."""
+    """Pāda ratios from Manusmṛti 1.81-86; friction/depth/mental weights are derived modeling heuristics."""
     padas, authority, guna, vikara = _YUGA_SCRIPTURAL_FACTS[yuga]
     dharma_ratio = padas / TOTAL_DHARMA_PADAS
     return {
@@ -39,7 +39,7 @@ def build_yuga_profile(yuga: str) -> Dict[str, Any]:
 
 
 YUGA_PROFILES: Dict[str, Dict[str, Any]] = {y: build_yuga_profile(y) for y in YUGA_CYCLE}
-# Yoga Sūtra 3.13-3.16: Pariṇāma-traya across Bhūta, Vartamāna, and Bhaviṣya
+# Yoga Sūtra 3.13-3.16 pariṇāma-traya inspired phase weights (equal weight is a modeling heuristic)
 KALA_PHASE_WEIGHT: Dict[str, float] = {p: 1.0 for p in ("BHUTA", "VARTAMANA", "BHAVISYA")}
 
 

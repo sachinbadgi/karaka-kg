@@ -1,5 +1,6 @@
-"""Layer 2c: Dynamic black-box plugin contracts and monotone ratchet runner."""
+"""Layer 3b₀: Dynamic black-box plugin contracts and monotone ratchet runner."""
 from __future__ import annotations
+import hashlib, re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Protocol, Tuple, runtime_checkable
@@ -31,9 +32,18 @@ def validate_brief_contract(brief: Dict[str, Any]) -> Dict[str, Any]:
         raise ContractError("Vision brief must be a dict with non-empty 'domain' and list 'entities'.")
     return brief
 
-def validate_event_contract(event: Dict[str, Any]) -> Dict[str, Any]:
-    if not isinstance(event, dict) or any(not event.get(k) for k in ("event_id", "kala", "source_hash", "target_ids")) or len(str(event["source_hash"])) != 64:
-        raise ContractError("Event must include event_id, kala, 64-char SHA-256 source_hash, and target_ids.")
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+def validate_event_contract(event: Dict[str, Any], raw_payload: Any = None) -> Dict[str, Any]:
+    h = str(event.get("source_hash", "")) if isinstance(event, dict) else ""
+    if not isinstance(event, dict) or any(not event.get(k) for k in ("event_id", "kala", "source_hash", "target_ids")) or not _HEX64.match(h):
+        raise ContractError("Event must include event_id, kala, lowercase 64-char hex SHA-256 source_hash, and target_ids.")
+    if raw_payload is not None:
+        cands = {hashlib.sha256(str(raw_payload).encode("utf-8")).hexdigest()}
+        if isinstance(raw_payload, dict) and "text" in raw_payload:
+            cands.add(hashlib.sha256(str(raw_payload["text"]).encode("utf-8")).hexdigest())
+        if h not in cands:
+            raise ContractError("Event source_hash does not match SHA-256 digest of raw_payload.")
     return event
 
 @dataclass
@@ -65,7 +75,7 @@ def run_dynamic_pipeline(registry: HarnessRegistry, raw_input: Any, out_dir: str
         sname, payload = event_payload
         if sname not in registry.sensors:
             raise ContractError(f"Unregistered sensor: {sname!r}")
-        sensed = validate_event_contract(registry.sensors[sname].sense(payload))
+        sensed = validate_event_contract(registry.sensors[sname].sense(payload), raw_payload=payload)
         brief = {**brief, "kala": sensed["kala"], "relations": [*brief.get("relations", []), *({**r, "kala": sensed["kala"]} for r in sensed.get("relations", []))]}
     spec_report = run_vision_to_specs(brief, out_dir)
     build_report = registry.builder.build(spec_report) if registry.builder else {"status": "SKIPPED", "green": True}

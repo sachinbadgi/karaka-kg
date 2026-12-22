@@ -222,7 +222,7 @@ def test_orchestrator_closed_loop_corroboration_deepening() -> None:
     orch = KarakaPipelineOrchestrator(_MemMapper(), NodeRegistry(sutra_index, dhatu_catalog), val, store)
     pocket = ContextPocket(sthala="bhu_loka/new_delhi", kala="kali_yuga/contemporary", patra="india", parampara="strategic_autonomy")
 
-    fetcher = VerifiedSourceFetcher(transport=lambda _u: "vadati bharatam shantih")
+    fetcher = VerifiedSourceFetcher(transport=lambda u: "vadati bharatam shantih" if "mea_1" in u else "vadati bharatam shantih mea2")
     res = orch.answer_on_demand(
         clause_id="INDIA_STMT",
         pocket=pocket,
