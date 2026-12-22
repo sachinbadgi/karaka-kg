@@ -73,12 +73,14 @@ class InMemoryGraphStore:
         """YS 2.31 Mahāvrata: SADHARANA INHIBITORY vetoes always apply regardless of pocket/alias/inherit_samanya."""
         pkey, allowed_keys = pocket.key(), {pocket.key()}
         if inherit_samanya:
-            sp, kp = pocket.sthala.split("/"), pocket.kala.split("/")
-            for i in range(1, len(sp) + 1):
-                for j in range(1, len(kp) + 1):
-                    allowed_keys.add(ContextPocket("/".join(sp[:i]), "/".join(kp[:j]), pocket.patra, pocket.parampara).key())
-                    if pocket.norm_origin != "SASTRA":
-                        allowed_keys.add(ContextPocket("/".join(sp[:i]), "/".join(kp[:j]), pocket.patra, pocket.parampara, norm_origin=pocket.norm_origin).key())
+            for anc in pocket.lineage():
+                allowed_keys.add(anc.key())
+                sp, kp = anc.sthala.split("/"), anc.kala.split("/")
+                for i in range(1, len(sp) + 1):
+                    for j in range(1, len(kp) + 1):
+                        allowed_keys.add(ContextPocket("/".join(sp[:i]), "/".join(kp[:j]), anc.patra, anc.parampara).key())
+                        if anc.norm_origin != "SASTRA":
+                            allowed_keys.add(ContextPocket("/".join(sp[:i]), "/".join(kp[:j]), anc.patra, anc.parampara, norm_origin=anc.norm_origin).key())
         allowed_frozen, sub = frozenset(allowed_keys), nx.DiGraph()
         for src, dst, edata in self._iter_edges():
             epkey, ec = str(edata.get("pocket_key", "")), resolve_edge_contract(edata)

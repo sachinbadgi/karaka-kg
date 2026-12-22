@@ -248,12 +248,12 @@ class KarakaPipelineOrchestrator:
                 present_roles = {str(ed.get("role", "")) for _, _, ed in sub.out_edges(nid, data=True)}
                 missing = [r for r in expected_roles if r not in present_roles]
                 if missing:
-                    doubts.append({"predicate_id": nid, "pocket_key": pocket.key(), "memory_tier": "SAMSAYA", "missing_roles": missing})
+                    doubts.append({"predicate_id": nid, "pocket_key": pocket.key(), "memory_tier": "ABHAVA", "missing_roles": missing})
                     if tx is not None:
                         for role in missing:
                             dst_id = f"ANUPALABDHI:{role}"
-                            self.graph_store.upsert_node(tx, RegisteredNode(node_id=dst_id, label="NominalNode", natural_key={"role": role}, properties={"surface_form": f"Missing {role}", "citation_span": nd.get("citation_span")}), pocket=pocket, memory_tier="SAMSAYA")
-                            self.graph_store.upsert_edge(tx, "HAS_KARAKA", nid, dst_id, {"role": role}, pocket=pocket, memory_tier="SAMSAYA")
+                            self.graph_store.upsert_node(tx, RegisteredNode(node_id=dst_id, label="NominalNode", natural_key={"role": role}, properties={"surface_form": f"Missing {role}", "citation_span": nd.get("citation_span")}), pocket=pocket, memory_tier="ABHAVA")
+                            self.graph_store.upsert_edge(tx, "HAS_KARAKA", nid, dst_id, {"role": role}, pocket=pocket, memory_tier="ABHAVA")
             if tx is not None:
                 self.graph_store.commit_tx(tx)
         except Exception:

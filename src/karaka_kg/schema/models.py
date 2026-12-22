@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, Literal, Set, Tuple
+from typing import Dict, List, Literal, Optional, Set, Tuple
 
 KarakaRole = Literal["KARTA", "KARMA", "KARANA", "SAMPRADANA", "APADANA", "ADHIKARANA"]
 Prayoga = Literal["KARTARI", "KARMANI", "BHAVE"]
-MemoryTier = Literal["PRAMA", "SMRTI", "SAMSKARA", "SAMSAYA", "VIKALPA", "PRAJNAPARADHA"]
+MemoryTier = Literal["PRAMA", "SMRTI", "SAMSKARA", "SAMSAYA", "ABHAVA", "VIKALPA", "PRAJNAPARADHA"]
 PramanaType = Literal["PRATYAKSA", "APTA_VAKYA", "ANUMANA", "LOKA_PRAVADA"]  # LOKA_PRAVADA = fallible hearsay (pramāṇābhāsa), not classical pramāṇa
 DharmaScope = Literal["SADHARANA", "SVADHARMA", "APADDHARMA"]
 Purusartha = Literal["DHARMA", "ARTHA", "KAMA", "MOKSA"]
@@ -27,6 +27,18 @@ class ContextPocket:
     parampara: str = "default"
     adhikara: str = "default"
     norm_origin: str = "SASTRA"
+    parent_pocket: Optional["ContextPocket"] = None
+
+    def lineage(self, max_depth: int = 8) -> List["ContextPocket"]:
+        """Returns [self, parent, ...] up the jurisdiction ladder (Kula → Śreṇī → Pūga → Rāṣṭra)."""
+        chain: List[ContextPocket] = []
+        seen: Set[str] = set()
+        cur: Optional[ContextPocket] = self
+        while cur is not None and len(chain) < max_depth and cur.key() not in seen:
+            seen.add(cur.key())
+            chain.append(cur)
+            cur = cur.parent_pocket
+        return chain
 
     def key(self) -> str:
         base = f"{self.sthala}|{self.kala}|{self.patra}"

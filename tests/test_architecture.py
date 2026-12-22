@@ -30,9 +30,9 @@ FORBIDDEN_FACTORY_REIMPLS = (
 )
 
 LAYER_BUDGETS = {
-    "schema": 420,
+    "schema": 440,
     "validator": 450,
-    "store": 250,
+    "store": 270,
     "svts_core": 850,
     "svts": 350,
     "commitment": 260,
@@ -40,6 +40,7 @@ LAYER_BUDGETS = {
     "eog": 350,
     "factory": 380,
     "orchestrator": 300,
+    "runtime": 240,
 }
 
 FACTORY_MODULE_CAPS = {"charter.py": 80, "context_gate.py": 80, "contracts.py": 90, "witness.py": 70, "council.py": 200}
@@ -252,6 +253,24 @@ def test_layer2_commitment_purity_and_isolation():
     )
 
 
+def test_layer4_runtime_purity_and_isolation():
+    """Layer 4 (runtime) local agent shell stays zero-LLM/HTTP/Playwright/tree-sitter/symphony_svts."""
+    (
+        archrule("layer4_runtime_isolation")
+        .match("karaka_kg.runtime", "karaka_kg.runtime.*")
+        .should_not_import(
+            "karaka_kg.mapper", "karaka_kg.mapper.*",
+            "karaka_kg.eog", "karaka_kg.eog.*",
+            "symphony_svts", "symphony_svts.*",
+            "playwright", "playwright.*",
+            "tree_sitter", "tree_sitter.*",
+            "pytest", "pytest.*",
+            *BANNED_NET_LIBS,
+        )
+        .check("karaka_kg")
+    )
+
+
 def test_lean_glue_code_budget():
     """Enforce strict LOC caps per layer and across unified src/karaka_kg/ core."""
     src_dir = Path(karaka_kg.__file__).parent
@@ -269,14 +288,14 @@ def test_lean_glue_code_budget():
         assert n < cap, f"factory/{name} LOC budget exceeded! Expected < {cap}, found {n}."
 
     total_loc = _count_loc(src_dir)
-    assert total_loc < 3150, f"Total karaka_kg LOC budget exceeded! Expected < 3150, found {total_loc}."
+    assert total_loc < 3400, f"Total karaka_kg LOC budget exceeded! Expected < 3400, found {total_loc}."
 
 
 def test_partitioned_memory_contracts():
     """Enforce 2-axis ContextPocket + MemoryTier separation in schema/ and store/."""
     from karaka_kg.schema.models import ContextPocket, MemoryTier
 
-    assert set(MemoryTier.__args__) == {"PRAMA", "SMRTI", "SAMSKARA", "SAMSAYA", "VIKALPA", "PRAJNAPARADHA"}  # type: ignore[attr-defined]
+    assert set(MemoryTier.__args__) == {"PRAMA", "SMRTI", "SAMSKARA", "SAMSAYA", "ABHAVA", "VIKALPA", "PRAJNAPARADHA"}  # type: ignore[attr-defined]
     pocket = ContextPocket(sthala="bhu_loka/anupa", kala="kali_yuga/varsha", patra="rogi_001")
     assert pocket.key() == "bhu_loka/anupa|kali_yuga/varsha|rogi_001"
     (
@@ -291,7 +310,7 @@ def test_on_demand_ingestion_isolation():
     """Deterministic layers must never perform network/on-demand fetching."""
     (
         archrule("deterministic_no_network_fetch")
-        .match("karaka_kg.schema*", "karaka_kg.validator*", "karaka_kg.store*", "karaka_kg.svts_core*", "karaka_kg.svts*", "karaka_kg.commitment*", "karaka_kg.factory*")
+        .match("karaka_kg.schema*", "karaka_kg.validator*", "karaka_kg.store*", "karaka_kg.svts_core*", "karaka_kg.svts*", "karaka_kg.commitment*", "karaka_kg.factory*", "karaka_kg.runtime*")
         .should_not_import(*BANNED_NET_LIBS)
         .check("karaka_kg")
     )

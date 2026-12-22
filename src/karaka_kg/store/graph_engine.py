@@ -41,7 +41,7 @@ def compute_query_coverage_subgraph(
         return {"is_unified": False, "coverage_ratio": 0.0, "steiner_nodes": [], "pagerank_top": [], "badha_vetoes": [], "norm_scores": {}, "shallow_edges": [], "meets_depth": False}
     pos_g = nx.DiGraph()
     pos_g.add_nodes_from(g.nodes(data=True))
-    badha_vetoes, shallow_edges, samsaya_edges, vikalpa_edges = [], [], [], []
+    badha_vetoes, shallow_edges, samsaya_edges, abhava_edges, vikalpa_edges = [], [], [], [], []
     dharma_blocked: set[str] = set()
     norm_scores: Dict[str, float] = {}
     for u, v, d in g.edges(data=True):
@@ -50,7 +50,9 @@ def compute_query_coverage_subgraph(
         p_w = PRAMANA_WEIGHT.get(str(d.get("pramana_type", "APTA_VAKYA")), 1.0)
         d_w = DHARMA_SCOPE_WEIGHT.get(scope, 1.0) * PURUSARTHA_WEIGHT.get(pur, 1.0) * p_w
         if d.get("memory_tier") == "SAMSAYA":
-            samsaya_edges.append((u, v, str(d.get("role", "ANUPALABDHI"))))
+            samsaya_edges.append((u, v, str(d.get("role", "SAMSAYA"))))
+        if d.get("memory_tier") == "ABHAVA":
+            abhava_edges.append((u, v, str(d.get("role", "ANUPALABDHI"))))
         if d.get("memory_tier") == "VIKALPA":
             vikalpa_edges.append((u, v, str(d.get("role", "VIKALPA"))))
         if d.get("polarity") == "INHIBITORY" or sal < 0:
@@ -68,7 +70,7 @@ def compute_query_coverage_subgraph(
     ug = pos_g.to_undirected()
     active_seeds = [n for n in present if n not in dharma_blocked]
     if not active_seeds:
-        return {"is_unified": False, "coverage_ratio": 0.0, "steiner_nodes": [], "steiner_edge_count": 0, "pagerank_top": [], "badha_vetoes": badha_vetoes, "dharma_blocked": sorted(dharma_blocked), "inhibited_nodes": sorted({v for _, v, _ in badha_vetoes}), "norm_scores": norm_scores, "shallow_edges": shallow_edges, "meets_depth": not shallow_edges, "samsaya_edges": samsaya_edges, "has_unresolved_doubt": bool(samsaya_edges), "vikalpa_edges": vikalpa_edges, "has_vikalpa_ungrounded": bool(vikalpa_edges), "is_complete": False}
+        return {"is_unified": False, "coverage_ratio": 0.0, "steiner_nodes": [], "steiner_edge_count": 0, "pagerank_top": [], "badha_vetoes": badha_vetoes, "dharma_blocked": sorted(dharma_blocked), "inhibited_nodes": sorted({v for _, v, _ in badha_vetoes}), "norm_scores": norm_scores, "shallow_edges": shallow_edges, "meets_depth": not shallow_edges, "samsaya_edges": samsaya_edges, "abhava_edges": abhava_edges, "has_abhava_absence": bool(abhava_edges), "has_unresolved_doubt": bool(samsaya_edges or abhava_edges), "vikalpa_edges": vikalpa_edges, "has_vikalpa_ungrounded": bool(vikalpa_edges), "is_complete": False}
     active_total = max(1, len([n for n in seed_nodes if n not in dharma_blocked]))
     pers = {n: (1.0 / len(active_seeds) if n in active_seeds else 0.0) for n in ug.nodes()}
     pr = nx.pagerank(ug, alpha=0.85, personalization=pers)
@@ -91,10 +93,12 @@ def compute_query_coverage_subgraph(
         "shallow_edges": shallow_edges,
         "meets_depth": len(shallow_edges) == 0,
         "samsaya_edges": samsaya_edges,
-        "has_unresolved_doubt": len(samsaya_edges) > 0,
+        "abhava_edges": abhava_edges,
+        "has_abhava_absence": len(abhava_edges) > 0,
+        "has_unresolved_doubt": len(samsaya_edges) > 0 or len(abhava_edges) > 0,
         "vikalpa_edges": vikalpa_edges,
         "has_vikalpa_ungrounded": len(vikalpa_edges) > 0,
-        "is_complete": (len(reachable_seeds) == len(seed_nodes)) and not shallow_edges and not samsaya_edges and not vikalpa_edges and not badha_vetoes,
+        "is_complete": (len(reachable_seeds) == len(seed_nodes)) and not shallow_edges and not samsaya_edges and not abhava_edges and not vikalpa_edges and not badha_vetoes,
     }
 
 
@@ -103,6 +107,6 @@ def evaluate_pratipaksa(g: nx.DiGraph, candidate_node_id: str) -> Dict[str, Any]
     counters = [
         (u, d.get("memory_tier", "PRAMA"), d.get("polarity", "POSITIVE"))
         for u, v, d in g.edges(data=True)
-        if v == candidate_node_id and (d.get("polarity") == "INHIBITORY" or d.get("memory_tier") in ("SAMSAYA", "VIKALPA"))
+        if v == candidate_node_id and (d.get("polarity") == "INHIBITORY" or d.get("memory_tier") in ("SAMSAYA", "ABHAVA", "VIKALPA"))
     ]
     return {"candidate_id": candidate_node_id, "counter_claims": counters, "counter_claim_count": len(counters), "passes_tarka": len(counters) == 0}
