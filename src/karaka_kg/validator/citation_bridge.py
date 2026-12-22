@@ -71,7 +71,7 @@ def verify_citation_bridge(
         return False, "REJECTED", ["I1_FAILED: Predicate and argument spans reference different corpora."]
 
     doc = corpus_store.get_document(np_span.corpus_id)
-    if doc is None or doc.sha256 != source_hash:
+    if doc is None or doc.sha256 != source_hash or (np_span.source_hash and np_span.source_hash != doc.sha256):
         return False, "REJECTED", ["I1_FAILED: Unknown corpus_id or SHA-256 hash mismatch."]
 
     # I2: Bounded contiguous span grounding

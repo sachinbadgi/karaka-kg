@@ -10,6 +10,7 @@ from karaka_kg.schema.registry import NodeRegistry
 from karaka_kg.store.graph_engine import compute_query_coverage_subgraph, evaluate_pratipaksa
 from karaka_kg.svts.generator import NetworkXMicroReader, SVTSGenerator, SVTSTask
 from karaka_kg.validator.karaka_rules import KarakaValidator
+from karaka_kg.validator.nyaya_logic import PancavayavaProof, build_proof, classify_hetvabhasa
 
 
 class LLMMapperProtocol(Protocol):
@@ -151,6 +152,21 @@ class KarakaPipelineOrchestrator:
                     self.mapper.record_rejection(reason)
 
             tx_id = self.graph_store.commit_tx(tx)
+            rej_reasons = [str(r) for _, r in report["rejected_edges"]]
+            fallacies = classify_hetvabhasa(
+                is_contradicted=any("DHRTI" in r or "CONTRADICTION" in r for r in rej_reasons),
+                has_unproven_premise=any("CITATION" in r or "I1_" in r or "I2_" in r for r in rej_reasons),
+            )
+            proof: Optional[PancavayavaProof] = None
+            if report["committed_edges"] and not fallacies:
+                e0 = report["committed_edges"][0]
+                proof = build_proof(
+                    claim=f"{pred_node.node_id}->{e0['target_node_id']}:{e0['role']}",
+                    reason=f"Validated by {e0['sutra_ref']} (G1-G6 & I1-I5)",
+                    example=f"Sūtra rule {e0['sutra_ref']}",
+                    application=f"Pocket {(pocket or ContextPocket()).key()} hash={pred_span.source_hash[:12]}",
+                    fallacies=fallacies,
+                )
             svts_tasks: List[SVTSTask] = []
             if self.svts_generator is not None and report["committed_edges"]:
                 svts_tasks.append(self.svts_generator.synthesize_task(f"SVTS_{tx_id}", pred_node.node_id, target_hops=2))
@@ -158,6 +174,8 @@ class KarakaPipelineOrchestrator:
                 "tx_id": tx_id,
                 "committed_edge_count": len(report["committed_edges"]),
                 "rejected_edge_count": len(report["rejected_edges"]),
+                "hetvabhasa_codes": fallacies,
+                "pancavayava_proof": proof,
                 "svts_tasks": svts_tasks,
             }
         except Exception:

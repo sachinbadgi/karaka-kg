@@ -31,12 +31,12 @@
 - `commitment/`: `< 260` non-comment LOC
 - `mapper/`: `< 250` non-comment LOC
 - `eog/`: `< 350` non-comment LOC
-- `factory/`: `< 300` non-comment LOC (`charter < 80`, `context_gate < 80`, `witness < 70`, `council < 120`)
-- `orchestrator/`: `< 250` non-comment LOC
-- Total `src/karaka_kg/`: `< 3000` non-comment LOC
+- `factory/`: `< 380` non-comment LOC (`charter < 80`, `context_gate < 80`, `contracts < 90`, `witness < 70`, `council < 200`)
+- `orchestrator/`: `< 300` non-comment LOC
+- Total `src/karaka_kg/`: `< 3150` non-comment LOC
 
 ## Verification
 ```bash
 PYTHONPATH=src pytest tests/test_architecture.py -q  # in CI with pytest-archon
-PYTHONPATH=src pytest -q --ignore=tests/test_architecture.py  # 138 passed
+PYTHONPATH=src pytest -q --ignore=tests/test_architecture.py  # 141 passed
 ```

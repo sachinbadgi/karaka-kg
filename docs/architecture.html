@@ -264,7 +264,7 @@
 
     <section id="three-repo-stack">
       <h2>0b. Unified Core Topology (<code>karaka-kg</code> Core + External <code>graph-harness</code> Extensions)</h2>
-      <p class="subtitle"><strong>Consolidated Core (<code>karaka-kg</code>, <code>2,895 / 3,000 LOC</code>):</strong> neuro-symbolic repo combining deterministic kernel (<code>schema/</code> incl. DRY <code>contracts.py</code>, <code>validator/</code>, <code>store/</code>, <code>svts_core/</code>, <code>svts/</code>, <code>commitment/</code> <code>G_runtime</code>), deterministic orchestration rules (<code>factory/</code>, <code>orchestrator/</code>), and isolated LLM edges (<code>mapper/</code>, <code>eog/</code>). <strong><code>graph-harness</code></strong> and <strong><code>graph-deterministic-harness</code></strong> stay untouched.</p>
+      <p class="subtitle"><strong>Consolidated Core (<code>karaka-kg</code>, <code>2,962 / 3,150 LOC</code>):</strong> neuro-symbolic repo combining deterministic kernel (<code>schema/</code> incl. DRY <code>contracts.py</code>, <code>validator/</code>, <code>store/</code>, <code>svts_core/</code>, <code>svts/</code>, <code>commitment/</code> <code>G_runtime</code>), deterministic orchestration rules (<code>factory/</code>, <code>orchestrator/</code>), and isolated LLM edges (<code>mapper/</code>, <code>eog/</code>). <strong><code>graph-harness</code></strong> and <strong><code>graph-deterministic-harness</code></strong> stay untouched.</p>
       <div class="diagram-wrap">
         <svg viewBox="0 0 1020 330" role="img" aria-label="Unified karaka-kg core topology with external graph-harness extensions">
           <defs>
@@ -1107,13 +1107,13 @@
             <td><code>test_layer3_factory_isolation_and_purity</code></td>
             <td><code>karaka_kg.factory</code></td>
             <td>Zero LLM/HTTP/<code>symphony_svts</code>/<code>mapper</code>; <code>charter</code> pure; <code>context_gate</code> &amp; <code>witness</code> isolated; zero reimplemented graph algorithms.</td>
-            <td>298 / &lt; 300 LOC</td>
+            <td>347 / &lt; 380 LOC</td>
           </tr>
           <tr data-kind="budget">
             <td><code>test_lean_glue_code_budget</code></td>
             <td><code>src/karaka_kg/</code></td>
             <td>Per-layer non-comment LOC caps + per-module <code>factory/</code> caps + unified total cap.</td>
-            <td>2,895 / &lt; 3,000 Total LOC</td>
+            <td>2,962 / &lt; 3,150 Total LOC</td>
           </tr>
         </tbody>
       </table>
@@ -1130,7 +1130,7 @@
       <div>
         <h2>5. Verification Command</h2>
         <p class="subtitle">Run before every commit (also enforced in <code>.github/workflows/ci.yml</code>):</p>
-        <p><code>pytest -q --ignore=tests/test_architecture.py</code> &mdash; <strong>138 passed</strong> (including integrated <code>svts_core</code>, <code>factory</code>, <code>contracts</code>, and <code>commitment</code> tests; 12 ArchUnit/LOC tests enforced in CI with <code>pytest-archon</code> and verified locally via AST + LOC checks).</p>
+        <p><code>pytest -q --ignore=tests/test_architecture.py</code> &mdash; <strong>141 passed</strong> (including integrated <code>svts_core</code>, <code>factory</code>, <code>contracts</code>, <code>commitment</code>, and Phase 3b wiring tests; 12 ArchUnit/LOC tests enforced in CI with <code>pytest-archon</code> and verified locally via AST + LOC checks).</p>
       </div>
     </section>
 
