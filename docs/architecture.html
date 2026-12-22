@@ -264,7 +264,7 @@
 
     <section id="three-repo-stack">
       <h2>0b. Unified Core Topology (<code>karaka-kg</code> Core + External <code>graph-harness</code> Extensions)</h2>
-      <p class="subtitle"><strong>Consolidated Core (<code>karaka-kg</code>, <code>2,390 / 2,650 LOC</code>):</strong> neuro-symbolic repo combining deterministic kernel (<code>schema/</code>, <code>validator/</code>, <code>store/</code>, <code>svts_core/</code>, <code>svts/</code>), deterministic orchestration rules (<code>factory/</code>, <code>orchestrator/</code>), and isolated LLM edges (<code>mapper/</code>, <code>eog/</code>). <strong><code>graph-harness</code></strong> stays untouched as an external extension repo (Playwright, <code>tree-sitter</code>, BIAN/FIBO domain packs).</p>
+      <p class="subtitle"><strong>Consolidated Core (<code>karaka-kg</code>, <code>2,895 / 3,000 LOC</code>):</strong> neuro-symbolic repo combining deterministic kernel (<code>schema/</code> incl. DRY <code>contracts.py</code>, <code>validator/</code>, <code>store/</code>, <code>svts_core/</code>, <code>svts/</code>, <code>commitment/</code> <code>G_runtime</code>), deterministic orchestration rules (<code>factory/</code>, <code>orchestrator/</code>), and isolated LLM edges (<code>mapper/</code>, <code>eog/</code>). <strong><code>graph-harness</code></strong> and <strong><code>graph-deterministic-harness</code></strong> stay untouched.</p>
       <div class="diagram-wrap">
         <svg viewBox="0 0 1020 330" role="img" aria-label="Unified karaka-kg core topology with external graph-harness extensions">
           <defs>
@@ -434,14 +434,14 @@
 
           <!-- schema/models.py (DONE) -->
           <rect x="55" y="416" width="440" height="104" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
-          <text x="72" y="438" fill="#f8fafc" font-size="12.5" font-weight="700">schema/models.py (&lt; 300 LOC layer)</text>
+          <text x="72" y="438" fill="#f8fafc" font-size="12.5" font-weight="700">schema/models.py (&lt; 420 LOC layer)</text>
           <text x="72" y="458" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE &amp; Tested</text>
           <text x="72" y="476" fill="#cbd5e1" font-size="10.5">KarakaRole · Prayoga · Vibhakti · CitationSpan</text>
           <text x="72" y="494" fill="#cbd5e1" font-size="10.5">RegisteredNode · TypeRegistry (G_macro conformance)</text>
 
           <!-- schema/registry.py (DONE) -->
           <rect x="525" y="416" width="440" height="104" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
-          <text x="542" y="438" fill="#f8fafc" font-size="12.5" font-weight="700">schema/registry.py (&lt; 300 LOC layer)</text>
+          <text x="542" y="438" fill="#f8fafc" font-size="12.5" font-weight="700">schema/registry.py (&lt; 420 LOC layer)</text>
           <text x="542" y="458" fill="#22c55e" font-size="10.5" font-weight="700">&#10003; DONE &amp; Tested</text>
           <text x="542" y="476" fill="#cbd5e1" font-size="10.5">NodeRegistry (SHA-256 canonical node_id)</text>
           <text x="542" y="494" fill="#cbd5e1" font-size="10.5">NFC normalization · Sūtra &amp; Dhātupāṭha indices</text>
@@ -1107,13 +1107,13 @@
             <td><code>test_layer3_factory_isolation_and_purity</code></td>
             <td><code>karaka_kg.factory</code></td>
             <td>Zero LLM/HTTP/<code>symphony_svts</code>/<code>mapper</code>; <code>charter</code> pure; <code>context_gate</code> &amp; <code>witness</code> isolated; zero reimplemented graph algorithms.</td>
-            <td>270 / &lt; 300 LOC</td>
+            <td>298 / &lt; 300 LOC</td>
           </tr>
           <tr data-kind="budget">
             <td><code>test_lean_glue_code_budget</code></td>
             <td><code>src/karaka_kg/</code></td>
             <td>Per-layer non-comment LOC caps + per-module <code>factory/</code> caps + unified total cap.</td>
-            <td>2,390 / &lt; 2,650 Total LOC</td>
+            <td>2,895 / &lt; 3,000 Total LOC</td>
           </tr>
         </tbody>
       </table>
@@ -1130,7 +1130,7 @@
       <div>
         <h2>5. Verification Command</h2>
         <p class="subtitle">Run before every commit (also enforced in <code>.github/workflows/ci.yml</code>):</p>
-        <p><code>pytest -q --ignore=tests/test_architecture.py</code> &mdash; <strong>114 passed</strong> (including integrated <code>svts_core</code> and <code>factory</code> tests; 11 ArchUnit/LOC tests enforced in CI with <code>pytest-archon</code> and verified locally via AST + LOC checks).</p>
+        <p><code>pytest -q --ignore=tests/test_architecture.py</code> &mdash; <strong>138 passed</strong> (including integrated <code>svts_core</code>, <code>factory</code>, <code>contracts</code>, and <code>commitment</code> tests; 12 ArchUnit/LOC tests enforced in CI with <code>pytest-archon</code> and verified locally via AST + LOC checks).</p>
       </div>
     </section>
 

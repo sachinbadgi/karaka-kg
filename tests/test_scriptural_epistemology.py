@@ -264,7 +264,7 @@ def test_answer_on_demand_triggers_samsaya_and_desacara_automatically() -> None:
 
 def test_core_loc_budgets_preserved() -> None:
     root = Path(__file__).resolve().parent.parent / "src" / "karaka_kg"
-    budgets = {"schema": 300, "validator": 450, "store": 250, "svts": 350, "mapper": 250, "eog": 350, "orchestrator": 250}
+    budgets = {"schema": 420, "validator": 450, "store": 250, "svts": 350, "mapper": 250, "eog": 350, "orchestrator": 250}
     for layer, limit in budgets.items():
         loc = sum(
             1

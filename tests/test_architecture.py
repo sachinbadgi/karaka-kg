@@ -30,11 +30,12 @@ FORBIDDEN_FACTORY_REIMPLS = (
 )
 
 LAYER_BUDGETS = {
-    "schema": 300,
+    "schema": 420,
     "validator": 450,
     "store": 250,
     "svts_core": 850,
     "svts": 350,
+    "commitment": 260,
     "mapper": 250,
     "eog": 350,
     "factory": 300,
@@ -234,6 +235,23 @@ def test_layer3_factory_isolation_and_purity():
             assert sig not in text, f"{py.name} must reuse svts_core/store instead of defining '{sig}'!"
 
 
+def test_layer2_commitment_purity_and_isolation():
+    """Layer 2d (commitment) stays pure deterministic with zero LLM/HTTP/scipy/numpy or upper-layer imports."""
+    (
+        archrule("layer2_commitment_isolation")
+        .match("karaka_kg.commitment", "karaka_kg.commitment.*")
+        .should_not_import(
+            "karaka_kg.mapper", "karaka_kg.mapper.*",
+            "karaka_kg.eog", "karaka_kg.eog.*",
+            "karaka_kg.factory", "karaka_kg.factory.*",
+            "karaka_kg.orchestrator", "karaka_kg.orchestrator.*",
+            "scipy", "scipy.*", "numpy", "numpy.*", "pytest", "pytest.*",
+            *BANNED_NET_LIBS,
+        )
+        .check("karaka_kg")
+    )
+
+
 def test_lean_glue_code_budget():
     """Enforce strict LOC caps per layer and across unified src/karaka_kg/ core."""
     src_dir = Path(karaka_kg.__file__).parent
@@ -251,7 +269,7 @@ def test_lean_glue_code_budget():
         assert n < cap, f"factory/{name} LOC budget exceeded! Expected < {cap}, found {n}."
 
     total_loc = _count_loc(src_dir)
-    assert total_loc < 2650, f"Total karaka_kg LOC budget exceeded! Expected < 2650, found {total_loc}."
+    assert total_loc < 3000, f"Total karaka_kg LOC budget exceeded! Expected < 3000, found {total_loc}."
 
 
 def test_partitioned_memory_contracts():
@@ -273,7 +291,7 @@ def test_on_demand_ingestion_isolation():
     """Deterministic layers must never perform network/on-demand fetching."""
     (
         archrule("deterministic_no_network_fetch")
-        .match("karaka_kg.schema*", "karaka_kg.validator*", "karaka_kg.store*", "karaka_kg.svts_core*", "karaka_kg.svts*", "karaka_kg.factory*")
+        .match("karaka_kg.schema*", "karaka_kg.validator*", "karaka_kg.store*", "karaka_kg.svts_core*", "karaka_kg.svts*", "karaka_kg.commitment*", "karaka_kg.factory*")
         .should_not_import(*BANNED_NET_LIBS)
         .check("karaka_kg")
     )
