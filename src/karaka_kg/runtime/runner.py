@@ -79,6 +79,7 @@ class AgentRunner:
         history: List[Dict[str, Any]] = []
         escalations: List[Dict[str, Any]] = []
         blocked_set = set(mahavrata_blocked_tools)
+        seen_calls: set[str] = set()
         status = "MAX_STEPS_REACHED"
 
         for idx in range(self.max_steps):
@@ -91,6 +92,11 @@ class AgentRunner:
             if plugin is None:
                 status = "UNKNOWN_TOOL"
                 escalations.append({"step": idx, "tool": prop.tool, "kind": "UNKNOWN_TOOL"})
+                break
+            call_sig = f"{prop.tool}:{sorted(prop.args.items())}"
+            if call_sig in seen_calls and plugin.contract.risk == "IRREVERSIBLE":
+                status = "ESCALATED"
+                escalations.append({"step": idx, "tool": prop.tool, "kind": "DUPLICATE_CALL_GUARD", "reason": "Blocked duplicate IRREVERSIBLE tool call."})
                 break
             approved = False
             if plugin.contract.risk == "IRREVERSIBLE" and self.approver is not None and prop.tool not in blocked_set:
@@ -114,6 +120,7 @@ class AgentRunner:
                     escalations.append({"step": idx, "tool": prop.tool, "kind": res.escalation.kind, "reason": res.escalation.reason})
                 break
             if res.status == "EXECUTED" and res.risk == "IRREVERSIBLE":
+                seen_calls.add(call_sig)
                 self.apurva.register_pending(f"step_{idx}_{prop.tool}", self.worker_id, prop.tool, detail={"receipt": res.receipt_hash})
 
         self._persist()

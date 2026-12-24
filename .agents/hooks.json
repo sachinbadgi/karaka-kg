@@ -1,0 +1,35 @@
+{
+  "karaka-kg-governor": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "/opt/homebrew/bin/python3.11 ../integrations/antigravity/karaka_hook.py",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command|edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/python3.11 ../integrations/antigravity/karaka_hook.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command|edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/python3.11 ../integrations/antigravity/karaka_hook.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

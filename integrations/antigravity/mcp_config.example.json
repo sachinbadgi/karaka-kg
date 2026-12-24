@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "karaka-kg": {
+      "command": "/opt/homebrew/bin/python3.11",
+      "args": ["/Users/sachinbadgi/code/karaka-kg/integrations/antigravity/karaka_mcp_server.py"],
+      "env": {
+        "KARAKA_STATE_DIR": "/Users/sachinbadgi/code/karaka-kg/.agents/.karaka_state"
+      }
+    }
+  }
+}

@@ -22,11 +22,23 @@ OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
 OLLAMA_MODEL = "muse-glimmer-1.5:latest"
 
 
+def _compact_history(history: List[Dict[str, Any]]) -> str:
+    compact = []
+    for item in history[-5:]:
+        out = item.get("output")
+        summary = (
+            {k: out[k] for k in ("path", "passed", "files", "lint_errors", "returncode") if k in out}
+            if isinstance(out, dict) else out
+        )
+        compact.append({"step": item.get("step"), "tool": item.get("tool"), "status": item.get("status"), "output": summary})
+    return json.dumps(compact, default=str)[:2000]
+
+
 def _ollama_planner(goal: str, history: List[Dict[str, Any]], step: int) -> StepProposal:
     prompt = (
         "You are a governed local agent planner. Return ONLY JSON with keys:\n"
         '  {"done": bool, "tool": "read_file"|"search_files"|"run_pytest"|"invoke_graph_harness", "args": {...}, "intent": "...", "summary": "..."}\n'
-        f"Goal: {goal}\nStep: {step}\nHistory: {json.dumps(history, default=str)[:2000]}\n"
+        f"Goal: {goal}\nStep: {step}\nHistory: {_compact_history(history)}\n"
     )
     body = json.dumps({"model": OLLAMA_MODEL, "prompt": prompt, "stream": False, "format": "json"}).encode("utf-8")
     req = urllib.request.Request(OLLAMA_URL, data=body, headers={"Content-Type": "application/json"}, method="POST")
