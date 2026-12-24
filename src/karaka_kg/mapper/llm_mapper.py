@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+import os
 import urllib.request
 from typing import Any, Callable, Dict, List, Optional
 
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
 DEFAULT_MODEL = "muse-glimmer-1.5"
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 _REQUIRED_KEYS = ("predicate", "nominals", "candidate_edges")
 
 
@@ -19,11 +21,40 @@ def _default_ollama_transport(prompt: str, model: str = DEFAULT_MODEL, url: str 
     return json.loads(body.get("response", "{}"))
 
 
+def _gemini_transport(prompt: str, model: Optional[str] = None, api_key: Optional[str] = None) -> Dict[str, Any]:
+    key = api_key or os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        raise ValueError("GEMINI_API_KEY is required when using the Gemini cloud transport.")
+    mdl = model or os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent?key={key}"
+    body_dict = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json"},
+    }
+    req = urllib.request.Request(url, data=json.dumps(body_dict).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    text = body["candidates"][0]["content"]["parts"][0]["text"]
+    return json.loads(text)
+
+
+def resolve_default_transport(provider: Optional[str] = None) -> Callable[[str], Dict[str, Any]]:
+    """Selects Gemini cloud transport when configured, falling back to local Ollama."""
+    choice = (provider or os.environ.get("KARAKA_LLM_PROVIDER", "")).strip().lower()
+    if choice == "gemini":
+        return _gemini_transport
+    if choice == "ollama":
+        return _default_ollama_transport
+    if choice in ("", "auto") and os.environ.get("GEMINI_API_KEY", "").strip():
+        return _gemini_transport
+    return _default_ollama_transport
+
+
 class LLMMapper:
     """Proposes CandidateClauseGraph triples with up to max_repairs schema repair retries."""
 
-    def __init__(self, transport: Optional[Callable[[str], Dict[str, Any]]] = None, max_repairs: int = 2) -> None:
-        self._transport = transport or _default_ollama_transport
+    def __init__(self, transport: Optional[Callable[[str], Dict[str, Any]]] = None, max_repairs: int = 2, provider: Optional[str] = None) -> None:
+        self._transport = transport or resolve_default_transport(provider)
         self.max_repairs = max_repairs
         self.rejection_history: List[str] = []
 

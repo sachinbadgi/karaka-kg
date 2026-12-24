@@ -50,7 +50,12 @@ def lint_spec_directory(directory: str, pattern: str = "**/*.yaml", strict_compl
         spec = DomainSpec(domain=raw.get("domain", path.stem), **{k: v for k, v in raw.items() if k != "domain"})
         new_p = [p for p in spec.plugins if p not in loaded_plugins]
         if new_p:
-            load_plugins(new_p, type_reg=treg, trusted_prefixes=("karaka_kg.", "symphony_svts."))
+            try:
+                load_plugins(new_p, type_reg=treg, trusted_prefixes=("karaka_kg.", "symphony_svts."))
+            except ModuleNotFoundError as exc:
+                missing = exc.name or ""
+                if not missing.startswith("symphony_svts"):
+                    raise
             loaded_plugins.update(new_p)
         edges.extend((path, e) for e in spec.edges)
         bindings.extend((path, b) for b in spec.bindings)

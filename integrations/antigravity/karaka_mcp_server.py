@@ -25,13 +25,13 @@ PROTOCOL_VERSION = "2024-11-05"
 TOOLS: List[Dict[str, Any]] = [
     {
         "name": "karaka_check_dharma_gate",
-        "description": "Evaluate YS 2.31 Mahāvrata non-override and MS 8.129/AS 1.4 graduated Daṇḍa.",
+        "description": "Evaluate YS 2.31 Mahāvrata non-override and MS 8.129/AS 1.4 graduated Daṇḍa (fail-closed on invalid enums or mahavrata_violated=True).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "base_scope": {"type": "string"},
-                "base_polarity": {"type": "string"},
-                "override_scope": {"type": "string"},
+                "base_scope": {"type": "string", "enum": ["SADHARANA", "SVADHARMA"]},
+                "base_polarity": {"type": "string", "enum": ["POSITIVE", "INHIBITORY"]},
+                "override_scope": {"type": "string", "enum": ["SVADHARANA", "SVADHARMA", "APADDHARMA", "DESHA", "KALA", "PATRA"]},
                 "has_emergency_proof": {"type": "boolean"},
                 "mahavrata_violated": {"type": "boolean"},
                 "intentional": {"type": "boolean"},
@@ -41,10 +41,22 @@ TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "karaka_reconcile_samanvaya",
-        "description": "Brahma Sūtra 1.1.4 Samanvaya: harmonize claims by pocket scope before invoking Bādha.",
+        "description": "Brahma Sūtra 1.1.4 Samanvaya: harmonize claims by pocket_key scope before invoking Bādha (fail-closed on malformed claims).",
         "inputSchema": {
             "type": "object",
-            "properties": {"claims": {"type": "array", "items": {"type": "object"}}},
+            "properties": {
+                "claims": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "pocket_key": {"type": "string"},
+                            "polarity": {"type": "string", "enum": ["POSITIVE", "INHIBITORY"]},
+                        },
+                        "required": ["pocket_key", "polarity"],
+                    },
+                }
+            },
             "required": ["claims"],
         },
     },
@@ -79,21 +91,53 @@ def _default_ledger_path() -> Path:
     return (Path(custom) if custom else REPO_ROOT / ".agents" / ".karaka_state") / "ledger.db"
 
 
+_VALID_BASE_SCOPES = {"SADHARANA", "SVADHARMA"}
+_VALID_POLARITIES = {"POSITIVE", "INHIBITORY"}
+_VALID_OVERRIDE_SCOPES = {"SADHARANA", "SVADHARMA", "APADDHARMA", "DESHA", "KALA", "PATRA"}
+
+
 def _dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     if name == "karaka_check_dharma_gate":
+        base_scope = str(args["base_scope"]).strip().upper()
+        base_polarity = str(args["base_polarity"]).strip().upper()
+        override_scope = str(args["override_scope"]).strip().upper()
+        if base_scope not in _VALID_BASE_SCOPES:
+            raise ValueError(f"Invalid base_scope '{args['base_scope']}'; expected one of {sorted(_VALID_BASE_SCOPES)}")
+        if base_polarity not in _VALID_POLARITIES:
+            raise ValueError(f"Invalid base_polarity '{args['base_polarity']}'; expected one of {sorted(_VALID_POLARITIES)}")
+        if override_scope not in _VALID_OVERRIDE_SCOPES:
+            raise ValueError(f"Invalid override_scope '{args['override_scope']}'; expected one of {sorted(_VALID_OVERRIDE_SCOPES)}")
         allowed, reason = check_mahavrata_override(
-            str(args["base_scope"]),
-            str(args["base_polarity"]),
-            str(args["override_scope"]),
+            base_scope,
+            base_polarity,
+            override_scope,
             bool(args.get("has_emergency_proof", False)),
         )
+        explicit_violation = bool(args.get("mahavrata_violated", False))
+        if explicit_violation and allowed:
+            allowed = False
+            reason = "MAHAVRATA_VIOLATION: explicit mahavrata_violated=True fails closed (YS 2.31)."
         verdict = evaluate_danda(
-            mahavrata_violated=bool(args.get("mahavrata_violated", not allowed)),
+            mahavrata_violated=explicit_violation or not allowed,
             intentional=bool(args.get("intentional", False)),
         )
         return {"allowed": allowed, "reason": reason, "danda": verdict.__dict__}
     if name == "karaka_reconcile_samanvaya":
-        return reconcile_samanvaya(args["claims"])
+        claims = args["claims"]
+        if not isinstance(claims, list) or not claims:
+            raise ValueError("claims must be a non-empty list of {'pocket_key', 'polarity'} objects.")
+        normalized: List[Dict[str, Any]] = []
+        for idx, c in enumerate(claims):
+            if not isinstance(c, dict):
+                raise ValueError(f"claims[{idx}] must be an object.")
+            pk = str(c.get("pocket_key") or "").strip()
+            pol = str(c.get("polarity") or "").strip().upper()
+            if not pk:
+                raise ValueError(f"claims[{idx}] missing required non-empty 'pocket_key'.")
+            if pol not in _VALID_POLARITIES:
+                raise ValueError(f"claims[{idx}] has invalid polarity '{c.get('polarity')}'; expected one of {sorted(_VALID_POLARITIES)}.")
+            normalized.append({**c, "pocket_key": pk, "polarity": pol})
+        return reconcile_samanvaya(normalized)
     if name == "karaka_emit_svts_specs":
         out_dir = Path(str(args["out_dir"]))
         run_vision_to_specs(args["brief"], out_dir)
