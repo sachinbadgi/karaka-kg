@@ -31,7 +31,7 @@ TOOLS: List[Dict[str, Any]] = [
             "properties": {
                 "base_scope": {"type": "string", "enum": ["SADHARANA", "SVADHARMA"]},
                 "base_polarity": {"type": "string", "enum": ["POSITIVE", "INHIBITORY"]},
-                "override_scope": {"type": "string", "enum": ["SVADHARANA", "SVADHARMA", "APADDHARMA", "DESHA", "KALA", "PATRA"]},
+                "override_scope": {"type": "string", "enum": ["SADHARANA", "SVADHARMA", "APADDHARMA", "DESHA", "KALA", "PATRA"]},
                 "has_emergency_proof": {"type": "boolean"},
                 "mahavrata_violated": {"type": "boolean"},
                 "intentional": {"type": "boolean"},
