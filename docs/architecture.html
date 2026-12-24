@@ -264,7 +264,7 @@
 
     <section id="three-repo-stack">
       <h2>0b. Unified Core Topology (<code>karaka-kg</code> Core + External <code>graph-harness</code> Extensions)</h2>
-      <p class="subtitle"><strong>Consolidated Core (<code>karaka-kg</code>, <code>3,151 / 3,400 LOC</code>):</strong> neuro-symbolic repo combining deterministic kernel (<code>schema/</code> incl. DRY <code>contracts.py</code> &amp; <code>parent_pocket</code> lineage, <code>validator/</code>, <code>store/</code>, <code>svts_core/</code>, <code>svts/</code>, <code>commitment/</code> <code>G_runtime</code>), deterministic orchestration rules (<code>factory/</code>, <code>orchestrator/</code>), pure local agent shell (<code>runtime/</code>: <code>Karaṇa</code>, <code>Apūrva</code>, <code>Jīvanayoni</code>), and isolated LLM edges (<code>mapper/</code>, <code>eog/</code>). <strong><code>graph-harness</code></strong> and <strong><code>graph-deterministic-harness</code></strong> stay untouched.</p>
+      <p class="subtitle"><strong>Consolidated Core (<code>karaka-kg</code>, <code>3,382 / 3,600 LOC</code>):</strong> neuro-symbolic repo combining deterministic kernel (<code>schema/</code> incl. DRY <code>contracts.py</code> &amp; <code>parent_pocket</code> lineage, <code>validator/</code>, <code>store/</code>, <code>svts_core/</code>, <code>svts/</code>, <code>commitment/</code> <code>G_runtime</code> + SQLite <code>StateLedger</code>), deterministic orchestration rules (<code>factory/</code>, <code>orchestrator/</code>), pure local agent shell (<code>runtime/</code>: <code>Karaṇa</code>, 4 starter plugins, <code>AgentRunner</code>, <code>Apūrva</code>, <code>Jīvanayoni</code>), and isolated LLM edges (<code>mapper/</code>, <code>eog/</code>). <strong><code>graph-harness</code></strong> and <strong><code>graph-deterministic-harness</code></strong> stay untouched.</p>
       <div class="diagram-wrap">
         <svg viewBox="0 0 1020 330" role="img" aria-label="Unified karaka-kg core topology with external graph-harness extensions">
           <defs>
@@ -1113,7 +1113,7 @@
             <td><code>test_lean_glue_code_budget</code></td>
             <td><code>src/karaka_kg/</code></td>
             <td>Per-layer non-comment LOC caps + per-module <code>factory/</code> caps + unified total cap.</td>
-            <td>3,151 / &lt; 3,400 Total LOC</td>
+            <td>3,382 / &lt; 3,600 Total LOC</td>
           </tr>
         </tbody>
       </table>
@@ -1130,7 +1130,7 @@
       <div>
         <h2>5. Verification Command</h2>
         <p class="subtitle">Run before every commit (also enforced in <code>.github/workflows/ci.yml</code>):</p>
-        <p><code>pytest -q --ignore=tests/test_architecture.py</code> &mdash; <strong>148 passed</strong> (including integrated <code>svts_core</code>, <code>factory</code>, <code>contracts</code>, <code>commitment</code>, Phase 3b wiring, Phase 4 <code>runtime/</code>, and Sanskrit polish tests; 13 ArchUnit/LOC tests enforced in CI with <code>pytest-archon</code> and verified locally via AST + LOC checks).</p>
+        <p><code>pytest -q --ignore=tests/test_architecture.py</code> &mdash; <strong>153 passed</strong> (including integrated <code>svts_core</code>, <code>factory</code>, <code>contracts</code>, <code>commitment</code> + SQLite <code>StateLedger</code>, Phase 3b wiring, Phase 4 <code>runtime/</code>, Sanskrit polish, and <code>AgentRunner</code>/plugin tests; 13 ArchUnit/LOC tests enforced in CI with <code>pytest-archon</code> and verified locally via AST + LOC checks).</p>
       </div>
     </section>
 

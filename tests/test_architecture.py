@@ -40,7 +40,7 @@ LAYER_BUDGETS = {
     "eog": 350,
     "factory": 380,
     "orchestrator": 300,
-    "runtime": 240,
+    "runtime": 380,
 }
 
 FACTORY_MODULE_CAPS = {"charter.py": 80, "context_gate.py": 80, "contracts.py": 90, "witness.py": 70, "council.py": 200}
@@ -288,7 +288,7 @@ def test_lean_glue_code_budget():
         assert n < cap, f"factory/{name} LOC budget exceeded! Expected < {cap}, found {n}."
 
     total_loc = _count_loc(src_dir)
-    assert total_loc < 3400, f"Total karaka_kg LOC budget exceeded! Expected < 3400, found {total_loc}."
+    assert total_loc < 3600, f"Total karaka_kg LOC budget exceeded! Expected < 3600, found {total_loc}."
 
 
 def test_partitioned_memory_contracts():

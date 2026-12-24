@@ -19,7 +19,7 @@
 - `src/karaka_kg/eog/` — **Layer 3a (EoG Self-Evolution):** `EoGRewardCalculator` (`R_acc`, `R_path`, `R_cite`, `R_eff`) and RL rollout loop.
 - `src/karaka_kg/factory/` — **Layer 3b₀ (Zero-LLM Governance Traffic Cop):** `charter.py` (`PanchangaCharter`, `AnubandhaManifest`, `WorkerSpec`, `paths_overlap`, `path_in_scope`), `contracts.py` (`HarnessRegistry`, `run_dynamic_pipeline`), `context_gate.py` (*mantra-gupti* Steiner slice + *rāja-nivedana* `Escalation`), `witness.py` (raw-disk `spec_lint` auditor), and `council.py` (`MAX_WORKERS = 4`, dominators, `compute_dirty_slice`, `run_council_wave`).
 - `src/karaka_kg/orchestrator/` — **Layer 3b:** `KarakaPipelineOrchestrator` state-machine loop (`process_clause` with live `Hetvābhāsa`/`Pañcāvayava` proofs, `answer_on_demand` with closed-loop `min_witness_depth` deepening, and `ABHAVA`-typed `detect_anupalabdhi_samsaya`).
-- `src/karaka_kg/runtime/` — **Layer 4 (Pure Local Agent Shell):** `KaranaToolContract` (`READ`/`DRAFT`/`IRREVERSIBLE` + `Rāja-Nivedana` HITL gate + HMAC receipts), `ApurvaLedger` (deferred outcome → `Saṁskāra` feedback), and `JivanayoniEventPulse` (dirty-slice SHA-256 event queue; zero forced `watchfiles`/LLM/HTTP deps).
+- `src/karaka_kg/runtime/` — **Layer 4 (Pure Local Agent Shell):** `KaranaToolContract` (`READ`/`DRAFT`/`IRREVERSIBLE` + `Rāja-Nivedana` HITL gate + HMAC receipts), `plugins.py` (4 starter `Karaṇa` plugins: `read_file`, `search_files`, `run_pytest`, `invoke_graph_harness`), `runner.py` (`AgentRunner` outer loop with SQLite persistence), `ApurvaLedger` (deferred outcome → `Saṁskāra` feedback), and `JivanayoniEventPulse` (dirty-slice SHA-256 event queue; zero forced `watchfiles`/LLM/HTTP deps).
 - `docs/` — [master-eog-svts-dual-graph.md](docs/master-eog-svts-dual-graph.md), [core-framework-architecture.md](docs/core-framework-architecture.md), [karaka-extraction-and-validation.md](docs/karaka-extraction-and-validation.md), and [architecture.html](docs/architecture.html).
 - `tests/test_architecture.py` — ArchUnit (`pytest-archon`) DAG isolation and LOC budget gates.
 
@@ -34,11 +34,11 @@
 - `eog/`: `< 350` non-comment LOC
 - `factory/`: `< 380` non-comment LOC (`charter < 80`, `context_gate < 80`, `contracts < 90`, `witness < 70`, `council < 200`)
 - `orchestrator/`: `< 300` non-comment LOC
-- `runtime/`: `< 240` non-comment LOC
-- Total `src/karaka_kg/`: `< 3400` non-comment LOC
+- `runtime/`: `< 380` non-comment LOC
+- Total `src/karaka_kg/`: `< 3600` non-comment LOC
 
 ## Verification
 ```bash
 PYTHONPATH=src pytest tests/test_architecture.py -q  # in CI with pytest-archon
-PYTHONPATH=src pytest -q --ignore=tests/test_architecture.py  # 148 passed
+PYTHONPATH=src pytest -q --ignore=tests/test_architecture.py  # 153 passed
 ```

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-import hashlib, hmac, time
+import hashlib, hmac, json, sqlite3, time
+from pathlib import Path
 from typing import List, Optional
 from pydantic import BaseModel
 
@@ -80,3 +81,27 @@ class StateLedger:
         if target_key is not None and not hmac.compare_digest(block.target_signature, LedgerBlock.sign_hash(block.block_hash, target_key)):
             return False
         return True
+
+    def save_sqlite(self, db_path: str | Path) -> Path:
+        """Persists append-only ledger blocks to SQLite for crash-safe receipt recovery."""
+        target = Path(db_path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(target) as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS ledger_blocks (block_index INTEGER PRIMARY KEY, data TEXT NOT NULL)")
+            conn.execute("DELETE FROM ledger_blocks")
+            conn.executemany(
+                "INSERT INTO ledger_blocks VALUES (?, ?)",
+                [(b.block_index, json.dumps(b.model_dump())) for b in self.blocks],
+            )
+        return target
+
+    @classmethod
+    def load_sqlite(cls, db_path: str | Path) -> "StateLedger":
+        """Reloads persisted ledger blocks from SQLite (call verify_chain_integrity() after load)."""
+        inst = cls()
+        with sqlite3.connect(db_path) as conn:
+            inst.blocks = [
+                LedgerBlock(**json.loads(raw))
+                for (raw,) in conn.execute("SELECT data FROM ledger_blocks ORDER BY block_index")
+            ]
+        return inst
