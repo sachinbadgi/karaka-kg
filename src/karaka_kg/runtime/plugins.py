@@ -50,9 +50,11 @@ def make_search_files_plugin(root_dir: str | Path, max_hits: int = 25) -> Karana
         needle = str(args["query"]).lower()
         hits: List[Dict[str, Any]] = []
         for path in sorted(root.rglob("*")):
-            if not path.is_file() or any(part in _SKIP_DIRS for part in path.parts):
+            if any(part in _SKIP_DIRS for part in path.parts):
                 continue
             try:
+                if not path.is_file():
+                    continue
                 text = path.read_text(encoding="utf-8")
             except (UnicodeDecodeError, OSError):
                 continue
