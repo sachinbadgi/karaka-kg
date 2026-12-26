@@ -45,7 +45,10 @@ def lint_spec_directory(directory: str, pattern: str = "**/*.yaml", strict_compl
     seen, sources, edges, bindings, lifecycles, errors, when_ids = {}, {}, [], [], [], [], set()
     treg, loaded_plugins = SVTSTypeRegistry(), set()
     load_plugins((), type_reg=treg, trusted_prefixes=("karaka_kg.", "symphony_svts."))
-    for path in sorted(Path(directory).glob(pattern)):
+    paths = sorted(Path(directory).glob(pattern))
+    if strict_completeness and not paths:
+        errors.append(f"Empty spec directory: no YAML files found in {directory}")
+    for path in paths:
         raw = read_yaml(path)
         spec = DomainSpec(domain=raw.get("domain", path.stem), **{k: v for k, v in raw.items() if k != "domain"})
         new_p = [p for p in spec.plugins if p not in loaded_plugins]
@@ -57,6 +60,17 @@ def lint_spec_directory(directory: str, pattern: str = "**/*.yaml", strict_compl
                 if not missing.startswith("symphony_svts"):
                     raise
             loaded_plugins.update(new_p)
+        layer = str(raw.get("layer") or "").lower()
+        is_how = layer == "how" or (not layer and path.stem.startswith("how"))
+        is_what = layer == "what" or (not layer and path.stem.startswith("what"))
+        is_when = layer == "when" or (not layer and path.stem.startswith("when"))
+        if strict_completeness:
+            if is_what and (not spec.nodes or not spec.bindings):
+                errors.append(f"{path}: Empty what spec: requires non-empty nodes and bindings")
+            elif is_how and not spec.nodes:
+                errors.append(f"{path}: Empty how spec: requires non-empty nodes")
+            elif is_when and not (raw.get("epochs") or spec.nodes or spec.temporal_baselines):
+                errors.append(f"{path}: Empty when spec: requires non-empty epochs or nodes")
         edges.extend((path, e) for e in spec.edges)
         bindings.extend((path, b) for b in spec.bindings)
         if raw.get("lifecycle"):
@@ -76,9 +90,6 @@ def lint_spec_directory(directory: str, pattern: str = "**/*.yaml", strict_compl
                         errors.append(f"{path}: Node '{nid}' conflicts on '{k}' ({seen[nid][k]!r} in {sources[nid]} vs {n[k]!r})")
                 seen[nid] = {**seen[nid], **n}
             ntype = n.get("type")
-            layer = str(raw.get("layer") or "").lower()
-            is_how = layer == "how" or (not layer and path.stem.startswith("how"))
-            is_what = layer == "what" or (not layer and path.stem.startswith("what"))
             if is_how and ntype in treg.what_types:
                 errors.append(f"{path}: What node '{nid}' ({ntype}) in how spec")
             elif is_what and ntype in treg.how_types:

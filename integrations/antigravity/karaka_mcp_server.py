@@ -139,7 +139,12 @@ def _dispatch_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             normalized.append({**c, "pocket_key": pk, "polarity": pol})
         return reconcile_samanvaya(normalized)
     if name == "karaka_emit_svts_specs":
-        out_dir = Path(str(args["out_dir"]))
+        raw_out = str(args.get("out_dir") or "").strip()
+        if not raw_out:
+            raise ValueError("out_dir must be a non-empty directory path.")
+        if not isinstance(args.get("brief"), dict):
+            raise ValueError("brief must be a JSON object.")
+        out_dir = Path(raw_out)
         run_vision_to_specs(args["brief"], out_dir)
         errors = lint_spec_directory(str(out_dir), strict_completeness=True)
         return {"out_dir": str(out_dir), "files": sorted(p.name for p in out_dir.iterdir()), "lint_errors": errors, "passed": not errors}
